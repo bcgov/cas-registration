@@ -302,12 +302,12 @@ class FacilityRlsTest(BaseTestCase):
                     DELETE from "erc"."facility"
                     WHERE id = %s
                 """,
-                (other_facility.id,),
+                (approved_facility.id,),
             )
             return cursor.rowcount
 
         assert_policies_for_industry_user(
-            Facility,
+            Operation,
             approved_user_operator.user,
             select_function=select_function,
             insert_function=insert_function,
