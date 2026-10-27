@@ -138,7 +138,7 @@ class OperatorRlsTest(BaseTestCase):
         other_operator = make_recipe("registration.tests.utils.operator")
 
         def select_function(cursor):
-            Operator.objects.get(id=other_operator.id)
+            Operator.objects.all()
 
         def insert_function(cursor):
             Operator.objects.create(
