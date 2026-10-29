@@ -52,27 +52,27 @@ class Rls:
 
     role_operation_policy_map = {
         RlsRoles.INDUSTRY_USER: [
-            {RlsOperations.SELECT.value: "true"},
+            {RlsOperations.SELECT.value: using_statement},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],
         RlsRoles.CAS_DIRECTOR: [
-            {RlsOperations.SELECT.value: "true"},
+            {RlsOperations.SELECT.value: using_statement},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],
         RlsRoles.CAS_ADMIN: [
-            {RlsOperations.SELECT.value: "true"},
+            {RlsOperations.SELECT.value: using_statement},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: "true"},
         ],
         RlsRoles.CAS_ANALYST: [
-            {RlsOperations.SELECT.value: "true"},
+            {RlsOperations.SELECT.value: using_statement},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],
         RlsRoles.CAS_VIEW_ONLY: [
-            {RlsOperations.SELECT.value: "true"},
+            {RlsOperations.SELECT.value: using_statement},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],
