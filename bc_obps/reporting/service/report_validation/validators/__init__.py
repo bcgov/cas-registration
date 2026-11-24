@@ -11,6 +11,8 @@ from . import (
     reporting_configuration_validator,
     supplementary_report_attachments_confirmation,
     supplementary_report_version_change,
+    report_regulated_product_presence,
+    report_emission_allocation_over_allocated_to_excluded,
 )
 from .required_fields import (
     required_fields_report_activity_data,
@@ -50,4 +52,11 @@ __all__ = [
     "required_fields_report_review_facility_information",
     "supplementary_report_attachments_confirmation",
     "supplementary_report_version_change",
+    "required_fields_report_non_attributable_emissions",
+    "required_fields_report_production_data",
+    "required_fields_report_emission_allocation",
+    "required_fields_report_additional_data",
+    "required_fields_report_new_entrant_information",
+    "required_fields_report_electricity_import_data",
+    "report_emission_allocation_over_allocated_to_excluded",
 ]
