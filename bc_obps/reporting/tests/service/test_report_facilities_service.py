@@ -25,10 +25,8 @@ class TestReportFacilitiesService(TestCase):
             _quantity=1,
         )
 
-    def test_get_report_facility_list_by_version_id(self):
-        facilities = ReportFacilitiesService.get_report_facility_list_by_version_id(
-            self.report_version.id
-        )
+    def test_get_facility_list_by_version_id(self):
+        facilities = ReportFacilitiesService.get_facility_list_by_version_id(self.report_version.id)
 
         self.assertEqual(len(facilities["facilities"]), len(self.facilities))
 

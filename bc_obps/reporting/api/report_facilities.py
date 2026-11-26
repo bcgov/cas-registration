@@ -19,10 +19,10 @@ from .router import router
     description="""Fetches the facility list for the operation associated with the given report version ID.""",
     auth=approved_industry_user_report_version_composite_auth,
 )
-def get_report_facility_list_by_version_id(
+def get_facility_list_by_version_id(
     request: HttpRequest, version_id: int
 ) -> tuple[Literal[200], dict]:
-    response_data = ReportFacilitiesService.get_report_facility_list_by_version_id(
+    response_data = ReportFacilitiesService.get_facility_list_by_version_id(
         version_id
     )
     return 200, response_data
