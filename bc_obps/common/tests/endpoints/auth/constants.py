@@ -74,7 +74,7 @@ ENDPOINTS = {
         },
         {
             "method": "get",
-            "endpoint_name": "get_report_facility_list_by_version_id",
+            "endpoint_name": "get_facility_list_by_version_id",
             "kwargs": {"version_id": MOCK_INT},
         },
         {
