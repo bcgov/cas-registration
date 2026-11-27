@@ -31,6 +31,7 @@ class FacilityReportOut(ModelSchema):
     is_sync_allowed: bool = True
     facility_activities: list[ActivitySchema] = []
     other_activities: list[ActivitySchema] = []
+    reported_activity_ids: list[int] = []
 
 
 class FacilityReportIn(ModelSchema):
