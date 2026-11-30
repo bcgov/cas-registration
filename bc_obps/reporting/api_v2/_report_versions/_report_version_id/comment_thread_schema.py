@@ -20,8 +20,8 @@ class CommentSchema(ModelSchema):
 
 class CommentThreadSchema(ModelSchema):
     version_id: int | None = Field(None, alias="report_version_id")
-    facility_id: UUID | None = None
-    facility_name: str | None = Field(None, alias="facility.name")
+    facility_report_id: int | None = None
+    facility_name: str | None = Field(None, alias="facility_report.facility_name")
     comments: list[CommentSchema]
 
     class Meta:
@@ -30,7 +30,7 @@ class CommentThreadSchema(ModelSchema):
 
 
 class FacilityListItem(Schema):
-    facility_id: UUID
+    id: int
     facility_name: str
 
 
@@ -46,7 +46,7 @@ class CommentThreadIn(Schema):
     Author and timestamp will be pre-populated by the backend.
     """
 
-    facility_id: UUID | None = None
+    facility_report_id: int | None = None
     comment: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 

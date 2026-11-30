@@ -48,6 +48,7 @@ class FacilityReportModelTest(BaseTestCase):
                 None,
                 0,
             ),
+            ("comment_threads", "comment thread", None, None),
         ]
 
     def test_immutable_after_report_version_submitted(self):

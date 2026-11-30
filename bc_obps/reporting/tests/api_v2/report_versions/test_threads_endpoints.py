@@ -11,7 +11,6 @@ class TestThreadsV2Endpoints(CommonTestSetup):
         self.facility = make_recipe(
             "registration.tests.utils.facility",
             operation=operation,
-            name="Test Facility",
         )
         self.report = make_recipe(
             "reporting.tests.utils.report",
@@ -20,6 +19,12 @@ class TestThreadsV2Endpoints(CommonTestSetup):
         )
         self.report_version = make_recipe(
             "reporting.tests.utils.report_version", report=self.report
+        )
+        self.facility_report = make_recipe(
+            "reporting.tests.utils.facility_report",
+            facility=self.facility,
+            report_version=self.report_version,
+            facility_name="Test Facility",
         )
         self.endpoint_under_test = (
             f"/api/reporting/v2/report-version/{self.report_version.id}/threads"
@@ -34,19 +39,17 @@ class TestThreadsV2Endpoints(CommonTestSetup):
         assert response.json() == {
             "payload": {
                 "threads": [],
-                "facilities": [],
+                "facilities": [
+                    {
+                        "id": self.facility_report.id,
+                        "facility_name": "Test Facility",
+                    }
+                ],
                 "can_create_comment_thread": True,
             }
         }
 
     def test_get_returns_correct_data_with_data(self):
-        # facility in the response is based on timeline entries
-        make_recipe(
-            "registration.tests.utils.facility_designated_operation_timeline",
-            facility=self.facility,
-            operation=self.facility.operation,
-            end_date=None,
-        )
         thread = make_recipe(
             "reporting.tests.utils.comment_thread",
             report=self.report,
@@ -73,7 +76,7 @@ class TestThreadsV2Endpoints(CommonTestSetup):
         response_thread = threads[0]
         assert response_thread["id"] == thread.id
         assert response_thread["version_id"] == self.report_version.id
-        assert response_thread["facility_id"] == str(thread.facility_id)
+        assert response_thread["facility_report_id"] == thread.facility_report_id
 
         response_comments = response_thread["comments"]
         assert len(response_comments) == 1
@@ -102,7 +105,7 @@ class TestThreadsV2Endpoints(CommonTestSetup):
             self,
             "cas_director",
             self.content_type,
-            {"comment": "Test comment", "facility_id": str(self.facility.id)},
+            {"comment": "Test comment", "facility_report_id": self.facility_report.id},
             self.endpoint_under_test,
         )
 
@@ -117,18 +120,18 @@ class TestThreadsV2Endpoints(CommonTestSetup):
 
         assert response.json() == {
             "version_id": self.report_version.id,
-            "facility_id": str(self.facility.id),
+            "facility_report_id": self.facility_report.id,
+            "facility_name": "Test Facility",
             "comments": [
                 {
                     "version_id": self.report_version.id,
                     "author": comment.created_by.get_full_name(),
                     "timestamp": NinjaJSONEncoder().default(comment.created_at),
+                    "user_can_edit": True,
                     "id": comment.id,
                     "comment": comment.comment,
-                    "user_can_edit": True,
                 }
             ],
-            "facility_name": "Test Facility",
             "id": thread.id,
             "resolved": False,
         }
@@ -139,7 +142,7 @@ class TestThreadsV2Endpoints(CommonTestSetup):
             "reporting.tests.utils.comment_thread",
             report=self.report,
             report_version=self.report_version,
-            facility=self.facility,
+            facility_report=self.facility_report,
         )
         endpoint = f"{self.endpoint_under_test}/{thread.id}/resolve"
 
