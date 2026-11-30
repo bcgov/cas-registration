@@ -135,8 +135,10 @@ test.describe("Compliance Summary: how emissions attributable for compliance was
       panel.getByRole("row", { name: /Cement equivalent/ }).getByRole("cell"),
     ).toHaveText(["1,000.0000", "1,000", "600", "600.0000"]);
     await expect(
-      panel.getByTestId("emissions-attributable-for-compliance-step2-total"),
-    ).toHaveText("total 8,100.0000");
+      panel
+        .getByTestId("emissions-attributable-for-compliance-step2-total")
+        .getByRole("cell"),
+    ).toHaveText("8,100.0000");
 
     await analyzeAccessibility(
       page,
@@ -257,8 +259,10 @@ test.describe("Compliance Summary: how emissions attributable for compliance was
       );
     }
     await expect(
-      section("Emissions attributable for reporting").locator("tfoot"),
-    ).toHaveText("total 27,800.0000");
+      section("Emissions attributable for reporting")
+        .locator("tfoot")
+        .getByRole("cell"),
+    ).toHaveText("27,800.0000");
 
     await expect(
       bodyRows("Excluded emissions by fuels").getByRole("cell"),
@@ -322,8 +326,10 @@ test.describe("Compliance Summary: how emissions attributable for compliance was
       ).toHaveText([label, value]);
     }
     await expect(
-      section("Allocated to unregulated products").locator("tfoot"),
-    ).toHaveText("total 2,000.0000");
+      section("Allocated to unregulated products")
+        .locator("tfoot")
+        .getByRole("cell"),
+    ).toHaveText("2,000.0000");
 
     // Step 2: only the regulated product is prorated
     await expect(
@@ -344,8 +350,10 @@ test.describe("Compliance Summary: how emissions attributable for compliance was
       }),
     ).toHaveCount(1);
     await expect(
-      panel.getByTestId("emissions-attributable-for-compliance-step2-total"),
-    ).toHaveText("total 13,500.0000");
+      panel
+        .getByTestId("emissions-attributable-for-compliance-step2-total")
+        .getByRole("cell"),
+    ).toHaveText("13,500.0000");
 
     await analyzeAccessibility(
       page,
@@ -412,8 +420,10 @@ test.describe("Compliance Summary: how emissions attributable for compliance was
       panel.getByTestId("emissions-attributable-for-compliance-step2-result"),
     ).toHaveText("= 3,000.0000 tCO2e");
     await expect(
-      panel.getByTestId("emissions-attributable-for-compliance-step2-total"),
-    ).toHaveText("total 3,000.0000");
+      panel
+        .getByTestId("emissions-attributable-for-compliance-step2-total")
+        .getByRole("cell"),
+    ).toHaveText("3,000.0000");
 
     await analyzeAccessibility(
       page,
