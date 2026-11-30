@@ -6,6 +6,7 @@ import {
 } from "@reporting/src/data/jsonSchema/facilities";
 import { actionHandler } from "@bciers/actions";
 import MultiStepFormWithTaskList from "@bciers/components/form/MultiStepFormWithTaskList";
+import SimpleModal from "@bciers/components/modal/SimpleModal";
 import { RJSFSchema } from "@rjsf/utils";
 import { NavigationInformation } from "@reporting/src/app/components/taskList/types";
 import { getUpdatedFacilityReportDetails } from "@reporting/src/app/utils/getUpdatedFacilityReportDetails";
@@ -26,6 +27,7 @@ interface Props {
   formsData: FacilityReviewFormData;
   schema: RJSFSchema;
   isSyncAllowed?: boolean;
+  reportedActivityIds?: number[];
 }
 
 export interface FacilityReviewFormData {
@@ -48,30 +50,34 @@ export const FacilityReview: React.FC<Props> = ({
   formsData,
   schema,
   isSyncAllowed = true,
+  reportedActivityIds = [],
 }) => {
   const [formData, setFormData] = useState<FacilityReviewFormData>(formsData);
+  const [formDataBeforeActivityRemoval, setFormDataBeforeActivityRemoval] =
+    useState<FacilityReviewFormData>();
   const { setErrors, renderedErrors } = useValidationErrors();
   const uiSchema = buildFacilityReviewUiSchema(operationId, facility_id);
   const { showSnackbar } = useSnackbar();
+  const activityNameToIdMap = new Map<string, number>(
+    [...facilityActivities, ...otherActivities].map(
+      (activity: ActivityData) => [activity.name, activity.id],
+    ),
+  );
+  const getSelectedActivityNames = (data: FacilityReviewFormData) => [
+    ...(data.facility_activities ?? []),
+    ...(data.other_activities ?? []),
+  ];
   const handleSubmit = async () => {
     const method = "POST";
     const endpoint = `reporting/report-version/${version_id}/facility-report/${facility_id}`;
     const pathToRevalidate = `reporting/reports/${version_id}/facilities/${facility_id}/review-facility-information`;
-    const selectedActivityNames = [
-      ...(formData.facility_activities ?? []),
-      ...(formData.other_activities ?? []),
-    ];
+    const selectedActivityNames = getSelectedActivityNames(formData);
     if (selectedActivityNames.length === 0) {
       const message = "You must select at least one activity.";
       setClientError(message, setErrors);
       return false;
     }
 
-    const activityNameToIdMap = new Map<string, number>(
-      [...facilityActivities, ...otherActivities].map(
-        (activity: ActivityData) => [activity.name, activity.id],
-      ),
-    );
     const updatedFormData = {
       ...formData,
       activities: selectedActivityNames.map((activityName: string) =>
@@ -107,8 +113,44 @@ export const FacilityReview: React.FC<Props> = ({
     showSnackbar("Changes synced successfully");
   };
 
+  const handleChange = (data: { formData: FacilityReviewFormData }) => {
+    const updatedFormData = { ...formData, ...data.formData };
+    const updatedActivityNames = getSelectedActivityNames(updatedFormData);
+    const hasRemovedReportedActivity = getSelectedActivityNames(formData).some(
+      (activityName: string) =>
+        !updatedActivityNames.includes(activityName) &&
+        reportedActivityIds.includes(
+          activityNameToIdMap.get(activityName) as number,
+        ),
+    );
+    if (hasRemovedReportedActivity) {
+      setFormDataBeforeActivityRemoval(formData);
+    }
+
+    setFormData(updatedFormData);
+  };
+
+  const cancelActivityRemoval = () => {
+    setFormData(formDataBeforeActivityRemoval as FacilityReviewFormData);
+    setFormDataBeforeActivityRemoval(undefined);
+  };
+
+  const confirmActivityRemoval = () => {
+    setFormDataBeforeActivityRemoval(undefined);
+  };
+
   return (
     <>
+      <SimpleModal
+        title="Confirmation"
+        open={formDataBeforeActivityRemoval !== undefined}
+        onCancel={cancelActivityRemoval}
+        onConfirm={confirmActivityRemoval}
+        confirmText="Remove activity"
+      >
+        Are you sure you want to remove this activity? If you proceed, any data
+        entered for this activity will be removed from this report.
+      </SimpleModal>
       <MultiStepFormWithTaskList
         schema={schema}
         uiSchema={{
@@ -124,14 +166,7 @@ export const FacilityReview: React.FC<Props> = ({
         }}
         formData={formData}
         onSubmit={handleSubmit}
-        onChange={
-          ((data: { formData: FacilityReviewFormData }) => {
-            setFormData((prevFormData: FacilityReviewFormData) => ({
-              ...prevFormData,
-              ...data.formData,
-            }));
-          }) as (data: object) => void
-        }
+        onChange={handleChange as (data: object) => void}
         continueUrl={navigationInformation.continueUrl}
         initialStep={navigationInformation.headerStepIndex}
         steps={navigationInformation.headerSteps}

@@ -109,4 +109,5 @@ export interface OperationReviewPageData {
   reporting_year: number;
   is_sync_allowed: boolean;
   reported_product_ids: number[];
+  reported_activity_ids: number[];
 }

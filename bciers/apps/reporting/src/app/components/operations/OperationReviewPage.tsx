@@ -49,6 +49,7 @@ export default async function OperationReviewPage({
       facilityId={data.facility_id}
       isSyncAllowed={isSyncAllowed}
       reportedProductIds={data.reported_product_ids}
+      reportedActivityIds={data.reported_activity_ids}
     />
   );
 }

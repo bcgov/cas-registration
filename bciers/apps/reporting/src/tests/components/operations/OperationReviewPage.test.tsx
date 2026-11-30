@@ -53,6 +53,7 @@ describe("OperationReviewPage", () => {
       facility_id: "facility-123",
       is_sync_allowed: true,
       reported_product_ids: [10],
+      reported_activity_ids: [20],
     };
     const fakeSchema = { schema: "my schema" };
 
@@ -81,6 +82,7 @@ describe("OperationReviewPage", () => {
     );
     expect(result.props.isSyncAllowed).toEqual(true);
     expect(result.props.reportedProductIds).toEqual([10]);
+    expect(result.props.reportedActivityIds).toEqual([20]);
 
     // Verify that the dependent functions were called with the expected parameters
     expect(getNavigationInformation).toHaveBeenCalledWith(

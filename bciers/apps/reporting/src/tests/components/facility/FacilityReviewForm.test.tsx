@@ -1,4 +1,10 @@
-import { render, act, waitFor, screen } from "@testing-library/react";
+import {
+  render,
+  act,
+  waitFor,
+  screen,
+  fireEvent,
+} from "@testing-library/react";
 import { actionHandler } from "@bciers/actions";
 import MultiStepFormWithTaskList from "@bciers/components/form/MultiStepFormWithTaskList";
 import {
@@ -245,6 +251,105 @@ describe("The FacilityReview component", () => {
     expect(
       calledProps.uiSchema.sync_button["ui:options"]?.onSync,
     ).toBeUndefined();
+  });
+
+  describe("when removing an activity with reported data", () => {
+    const formDataWithBothActivityLists: FacilityReviewFormData = {
+      ...mockFormData,
+      facility_activities: ["Activity 1"],
+      other_activities: ["Activity 2"],
+    };
+    const activityRemovalText =
+      "Are you sure you want to remove this activity? If you proceed, any data entered for this activity will be removed from this report.";
+
+    const renderWithReportedActivities = (reportedActivityIds: number[]) =>
+      render(
+        <FacilityReview
+          version_id={1000}
+          facility_id="abcd"
+          facilityActivities={mockActivitiesData}
+          otherActivities={mockOtherActivities}
+          navigationInformation={dummyNavigationInformation}
+          formsData={formDataWithBothActivityLists}
+          schema={mockSchema}
+          operationId="1234"
+          reportedActivityIds={reportedActivityIds}
+        />,
+      );
+
+    const latestFormProps = () =>
+      mockMultiStepFormWithTaskList.mock.lastCall?.[0];
+
+    const changeActivities = (
+      facilityActivities: string[],
+      otherActivities: string[],
+    ) =>
+      act(() =>
+        latestFormProps().onChange({
+          formData: {
+            ...formDataWithBothActivityLists,
+            facility_activities: facilityActivities,
+            other_activities: otherActivities,
+          },
+        }),
+      );
+
+    it.each([
+      ["facility_activities", 1, [[], ["Activity 2"]]],
+      ["other_activities", 2, [["Activity 1"], []]],
+    ] as const)(
+      "shows the modal when removing a reported activity from %s",
+      async (_field, reportedActivityId, [facilityActivities, others]) => {
+        renderWithReportedActivities([reportedActivityId]);
+
+        await changeActivities([...facilityActivities], [...others]);
+
+        expect(await screen.findByRole("dialog")).toHaveTextContent(
+          activityRemovalText,
+        );
+      },
+    );
+
+    it("does not show the modal when the removed activity has no reported data", async () => {
+      renderWithReportedActivities([2]);
+
+      await changeActivities([], ["Activity 2"]);
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(latestFormProps().formData.facility_activities).toEqual([]);
+    });
+
+    it("restores the activity when removal is cancelled", async () => {
+      renderWithReportedActivities([1]);
+
+      await changeActivities([], ["Activity 2"]);
+      fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+      expect(latestFormProps().formData).toStrictEqual(
+        formDataWithBothActivityLists,
+      );
+    });
+
+    it("removes the activity and saves the new list when removal is confirmed", async () => {
+      mockActionHandler.mockResolvedValue({});
+      renderWithReportedActivities([1]);
+
+      await changeActivities([], ["Activity 2"]);
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Remove activity" }),
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+      await act(() => latestFormProps().onSubmit());
+
+      const body = JSON.parse(mockActionHandler.mock.calls[0][3].body);
+      expect(body.activities).toEqual([2]);
+    });
   });
 
   it("schema includes info_note and sync_button when isSyncAllowed is true", () => {
