@@ -9,7 +9,9 @@ from reporting.tests.utils.report_access_validation import (
 
 
 class TestReportFacilityListEndpoint(CommonTestSetup):
-    @patch("reporting.service.report_facilities_service.ReportFacilitiesService.get_facility_list_by_version_id")
+    @patch(
+        "reporting.service.report_facilities_service.ReportFacilitiesService.get_facility_list_by_version_id"
+    )
     def test_returns_data_as_provided_by_the_service(
         self,
         mock_get_facility_list: MagicMock | AsyncMock,
@@ -34,7 +36,10 @@ class TestReportFacilityListEndpoint(CommonTestSetup):
         response = TestUtils.mock_get_with_auth_role(
             self,
             "industry_user",
-            custom_reverse_lazy("get_facility_list_by_version_id", kwargs={"version_id": report_version.id}),
+            custom_reverse_lazy(
+                "get_facility_list_by_version_id",
+                kwargs={"version_id": report_version.id},
+            ),
         )
 
         # Assert: Verify the response status

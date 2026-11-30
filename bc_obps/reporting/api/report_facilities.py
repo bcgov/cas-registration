@@ -22,7 +22,5 @@ from .router import router
 def get_facility_list_by_version_id(
     request: HttpRequest, version_id: int
 ) -> tuple[Literal[200], dict]:
-    response_data = ReportFacilitiesService.get_facility_list_by_version_id(
-        version_id
-    )
+    response_data = ReportFacilitiesService.get_facility_list_by_version_id(version_id)
     return 200, response_data

@@ -39,7 +39,9 @@ def get_comment_threads(
         report_id=report_id, user_guid=user.user_guid
     )
 
-    facility_reports = ReportFacilitiesService.get_facility_reports_by_version_id(version_id)
+    facility_reports = ReportFacilitiesService.get_facility_reports_by_version_id(
+        version_id
+    )
 
     facilities = facility_reports.values("facility_id", "facility_name")
     can_create_comment_thread = user.is_cas_analyst() or user.is_cas_director()
