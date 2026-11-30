@@ -400,7 +400,10 @@ describe("The ReportSections component", () => {
   });
 
   it("does not render the breakdown when the totals are missing", () => {
-    const summary = mockBaseData.report_compliance_summary;
+    const summary = {
+      ...mockBaseData.report_compliance_summary,
+      emissions_attributable_for_compliance_totals: undefined,
+    };
 
     render(
       <FinalReviewReportSections
