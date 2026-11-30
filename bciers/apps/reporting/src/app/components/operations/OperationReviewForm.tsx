@@ -46,6 +46,7 @@ interface Props {
   facilityId: string;
   isSyncAllowed: boolean;
   reportedProductIds: number[];
+  reportedActivityIds: number[];
 }
 
 export default function OperationReviewForm({
@@ -61,6 +62,7 @@ export default function OperationReviewForm({
   facilityId,
   isSyncAllowed,
   reportedProductIds,
+  reportedActivityIds,
 }: Readonly<Props>) {
   const [pendingChangeReportType, setPendingChangeReportType] =
     useState<string>();
@@ -68,6 +70,8 @@ export default function OperationReviewForm({
   const [formDataBeforeProductRemoval, setFormDataBeforeProductRemoval] =
     useState<any>();
   const [removedProductName, setRemovedProductName] = useState<string>();
+  const [formDataBeforeActivityRemoval, setFormDataBeforeActivityRemoval] =
+    useState<any>();
   const [pageSchema, setPageSchema] = useState(schema);
   const [representatives, setRepresentatives] = useState(allRepresentatives);
   const [hasReps, setHasReps] = useState(allRepresentatives.length > 0);
@@ -133,6 +137,17 @@ export default function OperationReviewForm({
       );
     }
 
+    const removedReportedActivityIds = (
+      formDataState?.activities ?? []
+    ).filter(
+      (id: number) =>
+        reportedActivityIds.includes(id) &&
+        !updatedFormData?.activities?.includes(id),
+    );
+    if (removedReportedActivityIds.length > 0) {
+      setFormDataBeforeActivityRemoval(formDataState);
+    }
+
     setFormDataState(updatedFormData);
   };
 
@@ -143,6 +158,15 @@ export default function OperationReviewForm({
 
   const confirmProductRemoval = () => {
     setFormDataBeforeProductRemoval(undefined);
+  };
+
+  const cancelActivityRemoval = () => {
+    setFormDataState(formDataBeforeActivityRemoval);
+    setFormDataBeforeActivityRemoval(undefined);
+  };
+
+  const confirmActivityRemoval = () => {
+    setFormDataBeforeActivityRemoval(undefined);
   };
 
   const handleSync = async () => {
@@ -250,6 +274,16 @@ export default function OperationReviewForm({
         Are you sure you want to remove <strong>{removedProductName}</strong>?
         If you proceed, any data entered for this product will be removed from
         this report.
+      </SimpleModal>
+      <SimpleModal
+        title="Confirmation"
+        open={formDataBeforeActivityRemoval !== undefined}
+        onCancel={cancelActivityRemoval}
+        onConfirm={confirmActivityRemoval}
+        confirmText="Remove activity"
+      >
+        Are you sure you want to remove this activity? If you proceed, any data
+        entered for this activity will be removed from this report.
       </SimpleModal>
       <MultiStepFormWithTaskList
         initialStep={navigationInfo.headerStepIndex}

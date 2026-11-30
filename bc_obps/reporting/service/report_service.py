@@ -257,8 +257,7 @@ class ReportService:
                 .values_list("facility_report_id", flat=True)
             )
 
-            # Remove deselected operation activities (and their reported data) from every facility report that has them selected,
-            # keeping the facility's other selections, including activities chosen from "Other activities"
+            # Remove deselected operation activities from every facility report that has them selected
             if removed_activity_ids:
                 for f in facility_reports.filter(
                     activities__id__in=removed_activity_ids

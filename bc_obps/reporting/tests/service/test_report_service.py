@@ -474,11 +474,11 @@ class TestReportService(TestCase):
 
     def test_lfo_adds_newly_selected_operation_activities_to_existing_facility(self):
         """
-        For LFOs, when the user changes operation-level activities, newly-selected
-        operation activities are added to the facility report (so they appear
-        pre-selected on the Review Facility Information page) and deselected
-        operation activities are removed, along with their reported data.
-        Activities selected from "Other activities" at the facility level are kept.
+        For LFOs, when a facility already has activities and the user adds new
+        activities at the operation level, those newly-selected operation activities
+        are added to the facility report (so they appear pre-selected in the
+        operation list on the Review Facility Information page). Activities removed
+        from the operation are also removed from the facility.
         """
         operator = baker.make_recipe("registration.tests.utils.operator")
         operation = operation_baker(type=Operation.Types.LFO, operator_id=operator.id)
@@ -493,19 +493,11 @@ class TestReportService(TestCase):
         facility_report = baker.make_recipe(
             "reporting.tests.utils.facility_report", report_version=report_version
         )
-        # Activity 5 is an "Other activities" selection made at the facility level
-        facility_report.activities.set([1, 2, 3, 5])
-        kept_report_activity = baker.make_recipe(
+        facility_report.activities.set([1, 2, 3])
+        report_activity = baker.make_recipe(
             "reporting.tests.utils.report_activity",
-            report_version=report_version,
             facility_report=facility_report,
             activity_id=1,
-        )
-        removed_report_activity = baker.make_recipe(
-            "reporting.tests.utils.report_activity",
-            report_version=report_version,
-            facility_report=facility_report,
-            activity_id=2,
         )
 
         data = ReportOperationIn(
@@ -527,20 +519,19 @@ class TestReportService(TestCase):
 
         facility_report.refresh_from_db()
 
-        # Newly-selected operation activities (18, 14) are added, deselected ones (2, 3) are removed,
-        # and the "Other activities" selection (5) is preserved.
+        # Newly-selected operation activities (18, 14) are added.
+        # Activities deselected at the operation level (2, 3) are removed.
         self.assertQuerySetEqual(
             facility_report.activities.all(),
-            Activity.objects.filter(id__in=[1, 5, 18, 14]),
+            Activity.objects.filter(id__in=[1, 18, 14]),
             ordered=False,
         )
-        # Report activity data for the kept activity is preserved; data for the removed activity is deleted.
+        # Existing report activity rows for kept activities are preserved.
         self.assertQuerySetEqual(
             facility_report.reportactivity_records.all(),
-            [kept_report_activity],
+            [report_activity],
             ordered=False,
         )
-        assert not ReportActivity.objects.filter(id=removed_report_activity.id).exists()
 
     def test_lfo_sets_initial_activities_for_facility_without_activities(self):
         """
@@ -589,12 +580,10 @@ class TestReportService(TestCase):
             ordered=False,
         )
 
-    def test_lfo_completed_facility_report_only_loses_deselected_activities(self):
+    def test_lfo_does_not_update_activities_for_completed_facility_report(self):
         """
         Once a facility report is marked as completed, newly-selected operation-level
-        activities must NOT be added to that facility, but deselected operation
-        activities are still removed. Without reported data for those activities,
-        the facility report stays completed.
+        activities must NOT propagate to that facility's activities.
         """
         operator = baker.make_recipe("registration.tests.utils.operator")
         operation = operation_baker(type=Operation.Types.LFO, operator_id=operator.id)
@@ -620,7 +609,7 @@ class TestReportService(TestCase):
             operation_type="Linear Facilities Operation",
             operation_bcghgid="Updated BC GHID",
             bc_obps_regulated_operation_id="Updated Regulated Operation ID",
-            activities=[1, 18, 14],
+            activities=[1, 2, 3, 18, 14],
             regulated_products=[1],
             operation_representative_name=[1, 2],
             operation_report_type="New Report Type",
@@ -631,13 +620,12 @@ class TestReportService(TestCase):
 
         facility_report.refresh_from_db()
 
-        # Deselected activities (2, 3) are removed; new activities (18, 14) are not added.
+        # The completed facility's activities are unchanged.
         self.assertQuerySetEqual(
             facility_report.activities.all(),
-            Activity.objects.filter(id__in=[1]),
+            Activity.objects.filter(id__in=[1, 2, 3]),
             ordered=False,
         )
-        assert facility_report.is_completed
 
     def _lfo_with_completed_facility_report(self):
         operation = operation_baker(

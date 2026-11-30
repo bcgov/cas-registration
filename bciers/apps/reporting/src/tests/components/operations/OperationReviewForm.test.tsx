@@ -135,18 +135,25 @@ describe("OperationReviewForm Component", () => {
         allRepresentatives={allRepresentatives}
         isSyncAllowed={false}
         reportedProductIds={[]}
+        reportedActivityIds={[]}
       />,
     );
   };
 
-  const renderFormWithReportedProducts = (
-    reportedProductIds: number[],
+  const renderFormWithReportedData = ({
+    reportedProductIds = [],
+    reportedActivityIds = [],
     operationType = "Single Facility Operation",
-  ) => {
+  }: {
+    reportedProductIds?: number[];
+    reportedActivityIds?: number[];
+    operationType?: string;
+  }) => {
     const productFormData = {
       ...formData,
       operation_type: operationType,
       operation_report_type: "Annual Report",
+      activities: [1, 2],
       regulated_products: [1, 2],
     };
     render(
@@ -174,11 +181,13 @@ describe("OperationReviewForm Component", () => {
         allRepresentatives={allRepresentatives}
         isSyncAllowed={false}
         reportedProductIds={reportedProductIds}
+        reportedActivityIds={reportedActivityIds}
       />,
     );
   };
 
   const productChip = (name: string) => screen.queryByRole("button", { name });
+  const activityChip = productChip;
 
   const removeFirstRegulatedProduct = async () => {
     await userEvent.click(
@@ -191,7 +200,7 @@ describe("OperationReviewForm Component", () => {
   it.each(["Single Facility Operation", "Linear Facilities Operation"])(
     "shows the product removal modal when removing a product with reported data (%s)",
     async (operationType) => {
-      renderFormWithReportedProducts([1], operationType);
+      renderFormWithReportedData({ reportedProductIds: [1], operationType });
 
       await removeFirstRegulatedProduct();
 
@@ -203,7 +212,7 @@ describe("OperationReviewForm Component", () => {
   );
 
   it("keeps the product selected when product removal is cancelled", async () => {
-    renderFormWithReportedProducts([1]);
+    renderFormWithReportedData({ reportedProductIds: [1] });
 
     await removeFirstRegulatedProduct();
     expect(await screen.findByText(productRemovalText)).toBeVisible();
@@ -217,7 +226,7 @@ describe("OperationReviewForm Component", () => {
   });
 
   it("removes the product and saves the new list when removal is confirmed", async () => {
-    renderFormWithReportedProducts([1]);
+    renderFormWithReportedData({ reportedProductIds: [1] });
 
     await removeFirstRegulatedProduct();
     expect(await screen.findByText(productRemovalText)).toBeVisible();
@@ -239,7 +248,7 @@ describe("OperationReviewForm Component", () => {
   });
 
   it("does not show the product removal modal when the product has no reported data", async () => {
-    renderFormWithReportedProducts([2]);
+    renderFormWithReportedData({ reportedProductIds: [2] });
 
     await removeFirstRegulatedProduct();
 
@@ -247,6 +256,77 @@ describe("OperationReviewForm Component", () => {
       expect(productChip("Product 1")).not.toBeInTheDocument();
     });
     expect(screen.queryByText(productRemovalText)).not.toBeInTheDocument();
+  });
+
+  const removeFirstActivity = async () => {
+    await userEvent.click(
+      within(activityChip("Activity 1") as HTMLElement).getByTestId(
+        "CancelIcon",
+      ),
+    );
+  };
+
+  const activityRemovalText = /Are you sure you want to remove this activity/i;
+
+  it.each(["Single Facility Operation", "Linear Facilities Operation"])(
+    "shows the activity removal modal when removing an activity with reported data (%s)",
+    async (operationType) => {
+      renderFormWithReportedData({ reportedActivityIds: [1], operationType });
+
+      await removeFirstActivity();
+
+      expect(await screen.findByText(activityRemovalText)).toBeVisible();
+      expect(screen.getByRole("dialog")).toHaveTextContent(
+        "Are you sure you want to remove this activity? If you proceed, any data entered for this activity will be removed from this report.",
+      );
+    },
+  );
+
+  it("keeps the activity selected when activity removal is cancelled", async () => {
+    renderFormWithReportedData({ reportedActivityIds: [1] });
+
+    await removeFirstActivity();
+    expect(await screen.findByText(activityRemovalText)).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText(activityRemovalText)).not.toBeInTheDocument();
+    });
+    expect(activityChip("Activity 1")).toBeVisible();
+  });
+
+  it("removes the activity and saves the new list when removal is confirmed", async () => {
+    renderFormWithReportedData({ reportedActivityIds: [1] });
+
+    await removeFirstActivity();
+    expect(await screen.findByText(activityRemovalText)).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove activity" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText(activityRemovalText)).not.toBeInTheDocument();
+    });
+    expect(activityChip("Activity 1")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(/Save & Continue/i));
+
+    await waitFor(() => {
+      expect(mockActionHandler).toHaveBeenCalledTimes(1);
+    });
+    const body = JSON.parse(mockActionHandler.mock.calls[0][3]?.body as string);
+    expect(body.activities).toEqual([2]);
+  });
+
+  it("does not show the activity removal modal when the activity has no reported data", async () => {
+    renderFormWithReportedData({ reportedActivityIds: [2] });
+
+    await removeFirstActivity();
+
+    await waitFor(() => {
+      expect(activityChip("Activity 1")).not.toBeInTheDocument();
+    });
+    expect(screen.queryByText(activityRemovalText)).not.toBeInTheDocument();
   });
 
   it("renders the form with the correct content", async () => {
@@ -466,6 +546,7 @@ describe("OperationReviewForm Component", () => {
         allRepresentatives={[]}
         isSyncAllowed={false}
         reportedProductIds={[]}
+        reportedActivityIds={[]}
       />,
     );
 
@@ -523,6 +604,7 @@ describe("OperationReviewForm Component", () => {
         allRepresentatives={[]}
         isSyncAllowed={true}
         reportedProductIds={[]}
+        reportedActivityIds={[]}
       />,
     );
 
@@ -597,6 +679,7 @@ describe("OperationReviewForm Component", () => {
         allRepresentatives={allRepresentatives}
         isSyncAllowed={true}
         reportedProductIds={[]}
+        reportedActivityIds={[]}
       />,
     );
 
@@ -638,6 +721,7 @@ describe("OperationReviewForm Component", () => {
         allRepresentatives={allRepresentatives}
         isSyncAllowed={false}
         reportedProductIds={[]}
+        reportedActivityIds={[]}
       />,
     );
 
@@ -689,6 +773,7 @@ describe("OperationReviewForm Component", () => {
         allRepresentatives={allRepresentatives}
         isSyncAllowed={true}
         reportedProductIds={[]}
+        reportedActivityIds={[]}
       />,
     );
 

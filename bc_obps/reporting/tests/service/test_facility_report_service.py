@@ -108,18 +108,33 @@ class TestFacilityReportService(TestCase):
         assert result.reported_activity_ids == sorted([a1.id, a2.id])
 
     @staticmethod
-    def test_get_reported_activities_excludes_other_versions():
-        report_activity = baker.make_recipe("reporting.tests.utils.report_activity")
-        other_report_activity = baker.make_recipe(
-            "reporting.tests.utils.report_activity"
+    def test_get_reported_activities_includes_all_facilities_and_excludes_other_versions():
+        def make_report_activity(facility_report):
+            # Keep the report activity's version consistent with its facility report's version
+            return baker.make_recipe(
+                "reporting.tests.utils.report_activity",
+                report_version=facility_report.report_version,
+                facility_report=facility_report,
+            )
+
+        facility_report = baker.make_recipe("reporting.tests.utils.facility_report")
+        second_facility_report = baker.make_recipe(
+            "reporting.tests.utils.facility_report",
+            report_version=facility_report.report_version,
+        )
+        report_activities = [
+            make_report_activity(fr) for fr in [facility_report, second_facility_report]
+        ]
+        other_version_report_activity = make_report_activity(
+            baker.make_recipe("reporting.tests.utils.facility_report")
         )
 
         result = FacilityReportService.get_reported_activities(
-            report_activity.report_version_id
+            facility_report.report_version_id
         )
 
-        assert list(result) == [report_activity]
-        assert other_report_activity not in result
+        assert set(result) == set(report_activities)
+        assert other_version_report_activity not in result
 
     def test_get_activities_throws_if_facility_report_does_not_exist(self):
         with self.assertRaises(ObjectDoesNotExist) as exception_context:
