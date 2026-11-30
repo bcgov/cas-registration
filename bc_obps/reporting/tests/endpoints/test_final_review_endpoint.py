@@ -1,4 +1,5 @@
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
 from model_bakery import baker
@@ -10,6 +11,8 @@ from reporting.models import (
     ReportEmissionAllocation,
 )
 from reporting.models.emission_category import EmissionCategory
+from registration.models import Operation
+from reporting.tests.schema.test_compliance_data_schema import build_compliance_data
 
 
 @pytest.mark.django_db
@@ -174,6 +177,46 @@ class TestReportFinalReview(CommonTestSetup):
         self.endpoint_under_test = (
             f"/report-version/{self.report_version.id}/final-review"
         )
+
+    @patch("rls.middleware.rls.RlsMiddleware._set_user_context")
+    @patch("reporting.schema.report_final_review.ComplianceService.get_calculated_compliance_data")
+    def test_final_review_includes_compliance_breakdown(self, mock_get_data, _):
+        self.report_operation.registration_purpose = Operation.Purposes.OBPS_REGULATED_OPERATION
+        self.report_operation.save()
+        mock_get_data.return_value = build_compliance_data()
+
+        response = TestUtils.mock_get_with_auth_role(
+            self,
+            "industry_user",
+            custom_reverse_lazy("get_report_final_review_data", kwargs={"version_id": self.report_version.id}),
+        )
+
+        assert response.status_code == 200
+        summary = response.json()["report_compliance_summary"]
+        assert summary["production_period"] == "annual"
+        assert summary["products"][0]["allocated_for_compliance_annual"] == 567.89
+        assert summary["emissions_attributable_for_compliance_totals"]["attributable_for_reporting_rows"] == [
+            {"activity": "Oil and gas", "source_type": "Flaring stacks", "fuel_name": None, "emissions": 100.0}
+        ]
+        mock_get_data.assert_called_once_with(
+            self.report_version.id, include_emissions_attributable_for_compliance_totals=True
+        )
+
+    @patch("rls.middleware.rls.RlsMiddleware._set_user_context")
+    @patch("reporting.schema.report_final_review.ComplianceService.get_calculated_compliance_data")
+    def test_final_review_excludes_electricity_import_compliance_summary(self, mock_get_data, _):
+        self.report_operation.registration_purpose = Operation.Purposes.ELECTRICITY_IMPORT_OPERATION
+        self.report_operation.save()
+
+        response = TestUtils.mock_get_with_auth_role(
+            self,
+            "industry_user",
+            custom_reverse_lazy("get_report_final_review_data", kwargs={"version_id": self.report_version.id}),
+        )
+
+        assert response.status_code == 200
+        assert response.json()["report_compliance_summary"] is None
+        mock_get_data.assert_not_called()
 
     def test_get_report_final_review_data_success(self):
         response = TestUtils.mock_get_with_auth_role(

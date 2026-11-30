@@ -25,7 +25,7 @@ from reporting.models import (
     ReportVersion,
     SourceType,
 )
-from reporting.schema.compliance_data import ComplianceDataSchemaOut
+from reporting.schema.compliance_data import ComplianceDataSchemaOut, ComplianceSummaryDataSchemaOut
 from reporting.schema.emission_category import EmissionSummarySchemaOut
 from reporting.schema.report_emission_allocation import (
     ReportEmissionAllocationSchemaOut,
@@ -38,6 +38,10 @@ from reporting.service.report_emission_allocation_service import (
     ReportEmissionAllocationService,
 )
 from reporting.service.report_version_service import ReportVersionService
+
+
+def _is_electricity_import(obj: ReportVersion) -> bool:
+    return obj.report_operation.registration_purpose == Operation.Purposes.ELECTRICITY_IMPORT_OPERATION
 
 
 class EmissionCategorySchema(ModelSchema):
@@ -504,13 +508,8 @@ class BaseReportVersionSchema(ModelSchema):
         return obj.report.reporting_year_id
 
     @staticmethod
-    def resolve_report_compliance_summary(
-        obj: ReportVersion,
-    ) -> ComplianceData | None:
-        if (
-            obj.report_operation.registration_purpose
-            == Operation.Purposes.ELECTRICITY_IMPORT_OPERATION
-        ):
+    def resolve_report_compliance_summary(obj: ReportVersion) -> Optional[ComplianceData]:
+        if _is_electricity_import(obj):
             return None
         data = ComplianceService.get_calculated_compliance_data(obj.id)
         return data if data else None
@@ -533,9 +532,9 @@ class BaseReportVersionSchema(ModelSchema):
 
 
 class FinalReviewVersionSchema(BaseReportVersionSchema):
-    facility_reports: (
-        dict[str, FacilityReportSchema] | list[FacilityReportLFOSchema]
-    ) = {}
+    facility_reports: Union[Dict[str, FacilityReportSchema], List[FacilityReportLFOSchema]] = {}
+    # override of report_compliance_summary in BaseReportVersionSchema - includes calculation breakdown
+    report_compliance_summary: Optional[ComplianceSummaryDataSchemaOut] = None
 
     @staticmethod
     def resolve_facility_reports(
@@ -548,6 +547,15 @@ class FinalReviewVersionSchema(BaseReportVersionSchema):
 
         facility = obj.facility_reports.first()
         return {facility.facility_name: facility} if facility else {}
+
+    @staticmethod
+    def resolve_report_compliance_summary(obj: ReportVersion) -> Optional[ComplianceData]:
+        if _is_electricity_import(obj):
+            return None
+        data = ComplianceService.get_calculated_compliance_data(
+            obj.id, include_emissions_attributable_for_compliance_totals=True
+        )
+        return data if data else None
 
 
 class ReviewChangesVersionSchema(BaseReportVersionSchema):

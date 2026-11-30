@@ -29,6 +29,11 @@ import {
   ReportingFlow,
   ReportingOrigin,
 } from "@reporting/src/app/components/taskList/types";
+import EmissionsAttributableForComplianceCalculationBreakdown from "@reporting/src/app/components/complianceSummary/EmissionsAttributableForComplianceCalculationBreakdown";
+import {
+  ComplianceSummaryFormProduct,
+  EmissionsAttributableForComplianceTotals,
+} from "@reporting/src/app/components/complianceSummary/types";
 import { flowHelpers } from "@reporting/src/app/components/taskList/flowHelpers";
 
 interface Props {
@@ -61,8 +66,40 @@ interface ReportSectionConfig {
     | ReportOperation;
   fields?: (reportData: ReportData) => ReportFieldConfig[];
   render?: () => React.JSX.Element | null;
+  renderChildren?: (reportData: ReportData) => React.ReactNode;
   id?: string;
 }
+
+const stringifyNumbers = <T,>(value: unknown): T => {
+  if (typeof value === "number") return String(value) as T;
+  if (Array.isArray(value)) return value.map(stringifyNumbers) as T;
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, stringifyNumbers(v)]),
+    ) as T;
+  return value as T;
+};
+
+const renderComplianceBreakdown = (
+  summary: ReportComplianceSummary,
+  reportingYear: number,
+) => (
+  <EmissionsAttributableForComplianceCalculationBreakdown
+    emissionsAttributableForComplianceTotals={stringifyNumbers<EmissionsAttributableForComplianceTotals>(
+      summary.emissions_attributable_for_compliance_totals,
+    )}
+    productionPeriod={summary.production_period}
+    isNewEntrant={summary.is_new_entrant}
+    products={stringifyNumbers<ComplianceSummaryFormProduct[]>(
+      summary.products,
+    )}
+    emissionsAttributableForCompliance={String(
+      summary.emissions_attributable_for_compliance,
+    )}
+    reportingYear={reportingYear}
+    alwaysExpanded
+  />
+);
 
 export const FinalReviewReportSections: React.FC<Props> = ({
   version_id,
@@ -214,6 +251,13 @@ export const FinalReviewReportSections: React.FC<Props> = ({
       getData: (reportData: ReportData) => reportData.report_compliance_summary,
       fields: (reportData: ReportData) =>
         complianceSummaryFields(reportData.report_compliance_summary?.products),
+      renderChildren: (reportData: ReportData) =>
+        reportData.report_compliance_summary
+          ?.emissions_attributable_for_compliance_totals &&
+        renderComplianceBreakdown(
+          reportData.report_compliance_summary,
+          reportData.reporting_year,
+        ),
     },
   ];
   return (
@@ -243,7 +287,9 @@ export const FinalReviewReportSections: React.FC<Props> = ({
               data={sectionData}
               fields={sectionFields}
               reportingYear={data.reporting_year}
-            />
+            >
+              {section.renderChildren?.(data)}
+            </SectionReview>
           </div>
         );
       })}

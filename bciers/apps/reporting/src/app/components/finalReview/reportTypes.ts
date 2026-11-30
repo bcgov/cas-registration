@@ -2,6 +2,21 @@ import {
   ActivityItem,
   ChangeType,
 } from "@reporting/src/app/components/changeReview/constants/types";
+import {
+  EmissionsAttributableForComplianceTotals,
+  ProductionPeriod,
+} from "@reporting/src/app/components/complianceSummary/types";
+
+type TextKey = "activity" | "source_type" | "fuel_name" | "product_name";
+
+// The Final Review API returns numbers where the compliance summary types use strings
+export type NumericValues<T> = T extends string
+  ? number
+  : T extends (infer U)[]
+    ? NumericValues<U>[]
+    : T extends object
+      ? { [K in keyof T]: K extends TextKey ? T[K] : NumericValues<T[K]> }
+      : T;
 
 // types/reportTypes.ts
 export interface ReportOperation {
@@ -53,6 +68,9 @@ export interface ReportComplianceSummary {
     compliance_period: number;
   };
   products: ComplianceProduct[];
+  production_period: ProductionPeriod;
+  is_new_entrant: boolean;
+  emissions_attributable_for_compliance_totals: NumericValues<EmissionsAttributableForComplianceTotals>;
 }
 
 export interface ComplianceProduct {
@@ -64,7 +82,11 @@ export interface ComplianceProduct {
   allocated_industrial_process_emissions: number;
   allocated_compliance_emissions: number;
   unit: string;
+  allocated_for_compliance_annual: number;
+  reduction_factor: number;
+  tightening_rate: number;
 }
+
 export interface ReportProduct {
   product: string;
   annual_production: number;

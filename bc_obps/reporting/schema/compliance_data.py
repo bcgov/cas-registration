@@ -84,8 +84,7 @@ class ReportProductComplianceSummarySchema(ReportProductComplianceSchema):
 
 class ComplianceSummaryDataSchemaOut(ComplianceDataSchemaOut):
     """
-    Compliance Summary page only: adds the data for the "How was this calculated?" breakdown.
-    Kept separate from ComplianceDataSchemaOut, which Final Review also uses.
+    Adds the data for the "How was this calculated?" breakdown, used by the Compliance Summary page and Final Review.
     """
 
     products: list[ReportProductComplianceSummarySchema]  # type: ignore[assignment]
