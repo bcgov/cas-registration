@@ -40,6 +40,11 @@ class ReportFacilitiesService:
 
         return {"facilities": facilities_list}
 
+    @staticmethod
+    @transaction.atomic
+    def get_facility_reports_by_version_id(version_id: int) -> QuerySet:
+        return FacilityReport.objects.filter(report_version_id=version_id)
+
     @classmethod
     @transaction.atomic
     def save_selected_facilities(
