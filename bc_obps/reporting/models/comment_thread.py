@@ -1,7 +1,7 @@
 from django.db import models
 from django.db.models import BooleanField, ForeignKey
-from registration.models.facility import Facility
 from registration.models.time_stamped_model import TimeStampedModel
+from reporting.models.facility_report import FacilityReport
 from reporting.models.rls_configs.comment_thread import (
     Rls as ThreadRls,
 )
@@ -22,13 +22,13 @@ class CommentThread(TimeStampedModel):
         related_name="comment_threads",
         db_comment="The report version this thread was started at. Foreign key to erc.report_version",
     )
-    facility = ForeignKey(
-        Facility,
-        on_delete=models.DO_NOTHING,  # Do not delete the thread if the facility is deleted
+    facility_report = ForeignKey(
+        FacilityReport,
+        on_delete=models.DO_NOTHING,  # Do not delete the thread if the facility report is deleted
         null=True,
         blank=True,
         related_name="comment_threads",
-        db_comment="The facility this thread is optionally associated with. Foreign key to registration.facility",
+        db_comment="The facility report this thread is optionally associated with. Foreign key to reporting.facility_report",
     )
     resolved = BooleanField(
         default=False,

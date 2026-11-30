@@ -12,7 +12,7 @@ class CommentThreadModelTest(BaseTestCase):
             *TIMESTAMP_COMMON_FIELDS,
             ("id", "ID", None, None),
             ("report", "report", None, None),
-            ("facility", "facility", None, None),
+            ("facility_report", "facility report", None, None),
             ("report_version", "report version", None, None),
             ("comments", "comment", None, None),
             ("resolved", "resolved", None, None),

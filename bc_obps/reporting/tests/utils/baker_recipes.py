@@ -357,7 +357,7 @@ comment_thread = Recipe(
     CommentThread,
     report=foreign_key(report),
     report_version=foreign_key(report_version),
-    facility=foreign_key(facility),
+    facility_report=foreign_key(facility_report),
 )
 
 comment = Recipe(

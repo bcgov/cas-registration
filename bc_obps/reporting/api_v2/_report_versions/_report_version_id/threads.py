@@ -43,7 +43,7 @@ def get_comment_threads(
         version_id
     )
 
-    facilities = facility_reports.values("facility_id", "facility_name")
+    facilities = facility_reports.values("id", "facility_name")
     can_create_comment_thread = user.is_cas_analyst() or user.is_cas_director()
 
     response = (
@@ -76,7 +76,7 @@ def create_thread(
         version_id=version_id,
         user_guid=user.user_guid,
         comment=payload.comment,
-        facility_id=payload.facility_id,
+        facility_report_id=payload.facility_report_id,
     )
 
     return 201, thread

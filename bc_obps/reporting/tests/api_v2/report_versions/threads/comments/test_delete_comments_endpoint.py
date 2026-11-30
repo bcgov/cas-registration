@@ -12,7 +12,7 @@ class TestDeleteCommentsV2Endpoints(CommonTestSetup):
         self.thread = make_recipe(
             "reporting.tests.utils.comment_thread",
             report_version_id=self.report_version.id,
-            facility_id=None,
+            facility_report_id=None,
         )
         self.comment = make_recipe(
             "reporting.tests.utils.comment",
@@ -58,7 +58,7 @@ class TestDeleteCommentsV2Endpoints(CommonTestSetup):
         assert data == {
             "id": self.thread.id,
             "version_id": self.report_version.id,
-            "facility_id": None,
+            "facility_report_id": None,
             "facility_name": None,
             "resolved": self.thread.resolved,
             "comments": [
