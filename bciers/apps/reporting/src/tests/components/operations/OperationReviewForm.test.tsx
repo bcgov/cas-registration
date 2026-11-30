@@ -140,15 +140,11 @@ describe("OperationReviewForm Component", () => {
     );
   };
 
-  const renderFormWithReportedData = ({
-    reportedProductIds = [],
-    reportedActivityIds = [],
+  const renderFormWithReportedProducts = (
+    reportedProductIds: number[],
     operationType = "Single Facility Operation",
-  }: {
-    reportedProductIds?: number[];
-    reportedActivityIds?: number[];
-    operationType?: string;
-  }) => {
+    reportedActivityIds: number[] = [],
+  ) => {
     const productFormData = {
       ...formData,
       operation_type: operationType,
@@ -187,7 +183,6 @@ describe("OperationReviewForm Component", () => {
   };
 
   const productChip = (name: string) => screen.queryByRole("button", { name });
-  const activityChip = productChip;
 
   const removeFirstRegulatedProduct = async () => {
     await userEvent.click(
@@ -200,7 +195,7 @@ describe("OperationReviewForm Component", () => {
   it.each(["Single Facility Operation", "Linear Facilities Operation"])(
     "shows the product removal modal when removing a product with reported data (%s)",
     async (operationType) => {
-      renderFormWithReportedData({ reportedProductIds: [1], operationType });
+      renderFormWithReportedProducts([1], operationType);
 
       await removeFirstRegulatedProduct();
 
@@ -212,7 +207,7 @@ describe("OperationReviewForm Component", () => {
   );
 
   it("keeps the product selected when product removal is cancelled", async () => {
-    renderFormWithReportedData({ reportedProductIds: [1] });
+    renderFormWithReportedProducts([1]);
 
     await removeFirstRegulatedProduct();
     expect(await screen.findByText(productRemovalText)).toBeVisible();
@@ -226,7 +221,7 @@ describe("OperationReviewForm Component", () => {
   });
 
   it("removes the product and saves the new list when removal is confirmed", async () => {
-    renderFormWithReportedData({ reportedProductIds: [1] });
+    renderFormWithReportedProducts([1]);
 
     await removeFirstRegulatedProduct();
     expect(await screen.findByText(productRemovalText)).toBeVisible();
@@ -248,7 +243,7 @@ describe("OperationReviewForm Component", () => {
   });
 
   it("does not show the product removal modal when the product has no reported data", async () => {
-    renderFormWithReportedData({ reportedProductIds: [2] });
+    renderFormWithReportedProducts([2]);
 
     await removeFirstRegulatedProduct();
 
@@ -260,54 +255,57 @@ describe("OperationReviewForm Component", () => {
 
   const removeFirstActivity = async () => {
     await userEvent.click(
-      within(activityChip("Activity 1") as HTMLElement).getByTestId(
+      within(productChip("Activity 1") as HTMLElement).getByTestId(
         "CancelIcon",
       ),
     );
   };
 
-  const activityRemovalText = /Are you sure you want to remove this activity/i;
+  const activityRemovalText = /Are you sure you want to remove Activity 1\?/i;
 
   it.each(["Single Facility Operation", "Linear Facilities Operation"])(
     "shows the activity removal modal when removing an activity with reported data (%s)",
     async (operationType) => {
-      renderFormWithReportedData({ reportedActivityIds: [1], operationType });
+      renderFormWithReportedProducts([], operationType, [1]);
 
       await removeFirstActivity();
 
-      expect(await screen.findByText(activityRemovalText)).toBeVisible();
-      expect(screen.getByRole("dialog")).toHaveTextContent(
-        "Are you sure you want to remove this activity? If you proceed, any data entered for this activity will be removed from this report.",
+      expect(await screen.findByRole("dialog")).toHaveTextContent(
+        activityRemovalText,
       );
     },
   );
 
   it("keeps the activity selected when activity removal is cancelled", async () => {
-    renderFormWithReportedData({ reportedActivityIds: [1] });
+    renderFormWithReportedProducts([], undefined, [1]);
 
     await removeFirstActivity();
-    expect(await screen.findByText(activityRemovalText)).toBeVisible();
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      activityRemovalText,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     await waitFor(() => {
-      expect(screen.queryByText(activityRemovalText)).not.toBeInTheDocument();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
-    expect(activityChip("Activity 1")).toBeVisible();
+    expect(productChip("Activity 1")).toBeVisible();
   });
 
   it("removes the activity and saves the new list when removal is confirmed", async () => {
-    renderFormWithReportedData({ reportedActivityIds: [1] });
+    renderFormWithReportedProducts([], undefined, [1]);
 
     await removeFirstActivity();
-    expect(await screen.findByText(activityRemovalText)).toBeVisible();
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      activityRemovalText,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Remove activity" }));
 
     await waitFor(() => {
-      expect(screen.queryByText(activityRemovalText)).not.toBeInTheDocument();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
-    expect(activityChip("Activity 1")).not.toBeInTheDocument();
+    expect(productChip("Activity 1")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText(/Save & Continue/i));
 
@@ -319,14 +317,14 @@ describe("OperationReviewForm Component", () => {
   });
 
   it("does not show the activity removal modal when the activity has no reported data", async () => {
-    renderFormWithReportedData({ reportedActivityIds: [2] });
+    renderFormWithReportedProducts([], undefined, [2]);
 
     await removeFirstActivity();
 
     await waitFor(() => {
-      expect(activityChip("Activity 1")).not.toBeInTheDocument();
+      expect(productChip("Activity 1")).not.toBeInTheDocument();
     });
-    expect(screen.queryByText(activityRemovalText)).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders the form with the correct content", async () => {

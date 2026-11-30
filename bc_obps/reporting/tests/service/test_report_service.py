@@ -11,8 +11,10 @@ from registration.tests.utils.bakers import (
     operator_baker,
 )
 from reporting.models import (
+    EmissionCategory,
     FacilityReport,
     ReportActivity,
+    ReportEmissionAllocation,
     ReportingYear,
     ReportOperation,
     ReportProduct,
@@ -654,17 +656,20 @@ class TestReportService(TestCase):
             **kwargs,
         )
 
-    def _allocate_emissions(self, report_product, allocated_quantity):
+    def _allocate_emissions(
+        self, report_product, allocated_quantity, emission_category=None
+    ):
+        report_emission_allocation, _ = ReportEmissionAllocation.objects.get_or_create(
+            report_version=report_product.report_version,
+            facility_report=report_product.facility_report,
+        )
         return make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
             report_version=report_product.report_version,
-            report_emission_allocation=make_recipe(
-                "reporting.tests.utils.report_emission_allocation",
-                report_version=report_product.report_version,
-                facility_report=report_product.facility_report,
-            ),
+            report_emission_allocation=report_emission_allocation,
             report_product=report_product,
             allocated_quantity=allocated_quantity,
+            **({"emission_category": emission_category} if emission_category else {}),
         )
 
     def _save_lfo_report_operation(self, report_version, regulated_products):
@@ -771,14 +776,31 @@ class TestReportService(TestCase):
                 assert facility_report.is_completed is expected_is_completed
                 assert not ReportProduct.objects.filter(id=report_product.id).exists()
 
-    def _report_activity_data(self, facility_report, activity_id):
-        """Creates reported activity data (report activity and raw activity data) for a facility report."""
+    def _report_activity_data(
+        self, facility_report, activity_id, emission_category=None
+    ):
+        """
+        Creates reported activity data (report activity and raw activity data) for a facility report,
+        with an emission in the given emission category, if any.
+        """
         report_activity = make_recipe(
             "reporting.tests.utils.report_activity",
             report_version=facility_report.report_version,
             facility_report=facility_report,
             activity_id=activity_id,
         )
+        if emission_category:
+            report_source_type = make_recipe(
+                "reporting.tests.utils.report_source_type",
+                report_version=facility_report.report_version,
+                report_activity=report_activity,
+            )
+            make_recipe(
+                "reporting.tests.utils.report_emission",
+                report_version=facility_report.report_version,
+                report_source_type=report_source_type,
+                report_fuel=None,
+            ).emission_categories.set([emission_category])
         raw_activity_data = make_recipe(
             "reporting.tests.utils.report_raw_activity_data",
             report_version=facility_report.report_version,
@@ -807,18 +829,28 @@ class TestReportService(TestCase):
             is_completed=True,
         )
         affected_facility_report.activities.set([1, 2, 5])
+        kept_category, removed_category = EmissionCategory.objects.order_by("id")[:2]
         kept_report_activity, kept_raw_data = self._report_activity_data(
-            affected_facility_report, activity_id=1
+            affected_facility_report, activity_id=1, emission_category=kept_category
         )
         other_report_activity, other_raw_data = self._report_activity_data(
             affected_facility_report, activity_id=5
         )
         removed_report_activity, removed_raw_data = self._report_activity_data(
-            affected_facility_report, activity_id=2
+            affected_facility_report, activity_id=2, emission_category=removed_category
+        )
+        affected_report_product = self._report_product(
+            affected_facility_report, product_id=1
         )
         affected_allocation = self._allocate_emissions(
-            self._report_product(affected_facility_report, product_id=1),
+            affected_report_product,
             allocated_quantity=10,
+            emission_category=removed_category,
+        )
+        kept_allocation = self._allocate_emissions(
+            affected_report_product,
+            allocated_quantity=10,
+            emission_category=kept_category,
         )
 
         # Only reported data for the kept activity (1)
@@ -846,7 +878,7 @@ class TestReportService(TestCase):
 
         self._save_lfo_report_operation(report_version, regulated_products=[1])
 
-        # The removed activity's selection, data and the facility's emission allocations are deleted
+        # The removed activity's selection, data and the emission allocations in its emissions' categories are deleted
         self.assertQuerySetEqual(
             affected_facility_report.activities.all(),
             Activity.objects.filter(id__in=[1, 5]),
@@ -856,6 +888,10 @@ class TestReportService(TestCase):
         assert not ReportRawActivityData.objects.filter(id=removed_raw_data.id).exists()
         assert not ReportProductEmissionAllocation.objects.filter(
             id=affected_allocation.id
+        ).exists()
+        # Emission allocations in other categories are preserved
+        assert ReportProductEmissionAllocation.objects.filter(
+            id=kept_allocation.id
         ).exists()
         # Data for kept and "Other activities" selections is preserved
         assert (
@@ -915,14 +951,19 @@ class TestReportService(TestCase):
             "reporting.tests.utils.facility_report", report_version=report_version
         )
         facility_report.activities.set([1, 2])
+        kept_category, removed_category = EmissionCategory.objects.order_by("id")[:2]
         kept_report_activity, kept_raw_data = self._report_activity_data(
-            facility_report, activity_id=1
+            facility_report, activity_id=1, emission_category=kept_category
         )
         removed_report_activity, removed_raw_data = self._report_activity_data(
-            facility_report, activity_id=2
+            facility_report, activity_id=2, emission_category=removed_category
         )
+        report_product = self._report_product(facility_report, product_id=1)
         allocation = self._allocate_emissions(
-            self._report_product(facility_report, product_id=1), allocated_quantity=10
+            report_product, allocated_quantity=10, emission_category=removed_category
+        )
+        kept_allocation = self._allocate_emissions(
+            report_product, allocated_quantity=10, emission_category=kept_category
         )
 
         ReportService.save_report_operation(
@@ -951,6 +992,9 @@ class TestReportService(TestCase):
         assert not ReportRawActivityData.objects.filter(id=removed_raw_data.id).exists()
         assert not ReportProductEmissionAllocation.objects.filter(
             id=allocation.id
+        ).exists()
+        assert ReportProductEmissionAllocation.objects.filter(
+            id=kept_allocation.id
         ).exists()
         assert ReportActivity.objects.filter(id=kept_report_activity.id).exists()
         assert ReportRawActivityData.objects.filter(id=kept_raw_data.id).exists()

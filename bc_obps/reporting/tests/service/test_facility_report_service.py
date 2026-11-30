@@ -4,6 +4,7 @@ from django.test import TestCase
 from model_bakery import baker
 from registration.models.activity import Activity
 from reporting.models import (
+    EmissionCategory,
     ReportActivity,
     ReportEmission,
     ReportFuel,
@@ -253,10 +254,14 @@ class TestFacilityReportService(TestCase):
             "reporting.tests.utils.report_fuel", report_unit_id=unit_2.id
         )
         emission_1 = baker.make_recipe(
-            "reporting.tests.utils.report_emission", report_fuel_id=fuel_1.id
+            "reporting.tests.utils.report_emission",
+            report_source_type_id=source_type_1.id,
+            report_fuel_id=fuel_1.id,
         )
         emission_2 = baker.make_recipe(
-            "reporting.tests.utils.report_emission", report_fuel_id=fuel_2.id
+            "reporting.tests.utils.report_emission",
+            report_source_type_id=source_type_2.id,
+            report_fuel_id=fuel_2.id,
         )
         baker.make_recipe(
             "reporting.tests.utils.report_methodology", report_emission_id=emission_1.id
@@ -264,13 +269,22 @@ class TestFacilityReportService(TestCase):
         baker.make_recipe(
             "reporting.tests.utils.report_methodology", report_emission_id=emission_2.id
         )
+        kept_category, removed_category = EmissionCategory.objects.order_by("id")[:2]
+        emission_1.emission_categories.set([kept_category])
+        emission_2.emission_categories.set([removed_category])
         report_emission_allocation = baker.make_recipe(
             "reporting.tests.utils.report_emission_allocation",
             facility_report_id=facility_report.id,
         )
+        kept_allocation = baker.make_recipe(
+            "reporting.tests.utils.report_product_emission_allocation",
+            report_emission_allocation=report_emission_allocation,
+            emission_category=kept_category,
+        )
         baker.make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
             report_emission_allocation=report_emission_allocation,
+            emission_category=removed_category,
         )
 
         data = SaveFacilityReportData(
@@ -304,16 +318,16 @@ class TestFacilityReportService(TestCase):
             ReportMethodology.objects.filter(report_emission_id=emission_2.id).count()
             == 0
         )
-        # ReportProductEmissionAllocation objects are not cascaded by the ReportActivity delete, but should also be cleared & re-entered if an activity is removed from the set
+        # ReportProductEmissionAllocation objects are not cascaded by the ReportActivity delete, but allocations in the removed emissions' categories
+        # must be cleared & re-entered; allocations in other categories are kept
         report_emission_allocation_obj = ReportEmissionAllocation.objects.filter(
             facility_report_id=facility_report.id
         ).first()
-        assert (
+        assert list(
             ReportProductEmissionAllocation.objects.filter(
                 report_emission_allocation=report_emission_allocation_obj
-            ).count()
-            == 0
-        )
+            )
+        ) == [kept_allocation]
 
     @staticmethod
     def test_deleting_report_activity_data_cascades_correctly():
@@ -416,3 +430,34 @@ class TestFacilityReportService(TestCase):
         assert not ReportRawActivityData.objects.filter(
             facility_report=facility_report, activity=activity_2
         ).exists()
+
+    @staticmethod
+    def test_saves_facility_report_keeps_completion_when_reported_activity_data_is_removed():
+        activity_1 = activity_baker()
+        activity_2 = activity_baker()
+        facility_report = baker.make_recipe(
+            "reporting.tests.utils.facility_report", is_completed=True
+        )
+        facility_report.activities.set([activity_1, activity_2])
+        report_activity = baker.make_recipe(
+            "reporting.tests.utils.report_activity",
+            report_version=facility_report.report_version,
+            facility_report=facility_report,
+            activity=activity_2,
+        )
+
+        FacilityReportService.save_facility_report(
+            report_version_id=facility_report.report_version_id,
+            facility_id=facility_report.facility_id,
+            data=SaveFacilityReportData(
+                facility_name=facility_report.facility_name,
+                facility_type=facility_report.facility_type,
+                activities=[activity_1.id],
+                regulated_products=[],
+            ),
+        )
+
+        # The removed activity's data is deleted, but completion is left to the user, so saving Review operation information does not re-add the activity
+        facility_report.refresh_from_db()
+        assert not ReportActivity.objects.filter(id=report_activity.id).exists()
+        assert facility_report.is_completed
