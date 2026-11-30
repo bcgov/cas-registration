@@ -24,11 +24,26 @@ class TestReportFacilitiesService(TestCase):
             end_date=None,
             _quantity=1,
         )
+        self.facility_report = baker.make(
+            FacilityReport,
+            report_version=self.report_version,
+            facility=self.facilities[0].facility,
+        )
 
     def test_get_facility_list_by_version_id(self):
-        facilities = ReportFacilitiesService.get_facility_list_by_version_id(self.report_version.id)
+        facilities = ReportFacilitiesService.get_facility_list_by_version_id(
+            self.report_version.id
+        )
 
         self.assertEqual(len(facilities["facilities"]), len(self.facilities))
+
+    def test_get_facility_reports_by_version_id(self):
+        facility_reports = ReportFacilitiesService.get_facility_reports_by_version_id(
+            self.report_version.id
+        )
+
+        self.assertEqual(len(facility_reports), 1)
+        self.assertEqual(facility_reports[0], self.facility_report)
 
     def test_get_all_facilities_for_review(self):
         result = ReportFacilitiesService.get_all_facilities_for_review(
