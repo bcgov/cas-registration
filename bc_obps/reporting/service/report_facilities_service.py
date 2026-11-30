@@ -15,7 +15,7 @@ from reporting.service.sync_validation_service import SyncValidationService
 class ReportFacilitiesService:
     @staticmethod
     @transaction.atomic
-    def get_facility_list_by_version_id(version_id: int) -> Dict[str, List[str]]:
+    def get_facility_list_by_version_id(version_id: int) -> dict[str, list[str]]:
         """
         Get facilities associated with a report version's operation.
 
