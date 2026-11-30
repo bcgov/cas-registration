@@ -360,6 +360,12 @@ export class CurrentReportsPOM {
     );
   }
 
+  async gotoFinalReview(reportId: string | number) {
+    await this.page.goto(
+      `${this.url}/${reportId}/${ReportRoutes.FINAL_REVIEW}`,
+    );
+  }
+
   // -----------------
   // helpers
   // -----------------
