@@ -244,14 +244,12 @@ class ReportService:
                 report_version_id, facility_report_ids
             )
 
-            # Facility reports with reported data for a removed product, identified before that data is pruned
+            # Facility reports with reported data for a removed product or activity, identified before that data is pruned
             facility_report_ids_losing_data = set(
                 ReportProductService.get_reported_products(report_version_id)
                 .exclude(product_id__in=data.regulated_products)
                 .values_list("facility_report_id", flat=True)
-            )
-            # Facility reports with reported data for a removed activity, identified before that data is pruned
-            facility_report_ids_losing_data |= set(
+            ) | set(
                 FacilityReportService.get_reported_activities(report_version_id)
                 .filter(activity_id__in=removed_activity_ids)
                 .values_list("facility_report_id", flat=True)
@@ -283,7 +281,7 @@ class ReportService:
                     facility_report=f, regulated_products=data.regulated_products
                 )
 
-            # Facilities that lost reported product or activity data must re-allocate their emissions, so they are no longer complete
+            # Facilities that lost reported data may need to re-allocate their emissions, so they are no longer complete
             facility_reports.filter(
                 id__in=facility_report_ids_losing_data, is_completed=True
             ).update(is_completed=False)

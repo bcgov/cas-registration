@@ -260,7 +260,7 @@ describe("The FacilityReview component", () => {
       other_activities: ["Activity 2"],
     };
     const activityRemovalText =
-      "Are you sure you want to remove this activity? If you proceed, any data entered for this activity will be removed from this report.";
+      /Are you sure you want to remove Activity \d\?/i;
 
     const renderWithReportedActivities = (reportedActivityIds: number[]) =>
       render(

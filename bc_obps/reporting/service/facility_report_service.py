@@ -9,6 +9,7 @@ from registration.models import Activity, Facility
 from registration.service.activity_service import ActivityService
 from reporting.models import (
     ReportActivity,
+    ReportEmission,
     ReportProduct,
     ReportProductEmissionAllocation,
 )
@@ -169,11 +170,18 @@ class FacilityReportService:
         ).exclude(activity_id__in=activities)
 
         if report_activities_to_prune:
+            # Emission categories of the removed activities' emissions, identified before the cascade deletes those emissions
+            affected_emission_category_ids = set(
+                ReportEmission.objects.filter(
+                    report_source_type__report_activity__in=report_activities_to_prune
+                ).values_list("emission_categories__id", flat=True)
+            ) - {None}
             # If activities are removed from a facility_report, then the corresponding report_activity data must be delete-cascaded
             report_activities_to_prune.delete()
-            # If activities are removed from a facility report, then the allocation of emissions to all products must be deleted & re-allocated by the user
+            # The totals of the removed emissions' categories change, so only those categories' product allocations must be deleted & re-allocated by the user
             ReportProductEmissionAllocation.objects.filter(
-                report_emission_allocation__facility_report_id=facility_report.id
+                report_emission_allocation__facility_report_id=facility_report.id,
+                emission_category_id__in=affected_emission_category_ids,
             ).delete()
             # If activities are removed from a facility_report, then the corresponding raw activity data must be delete-cascaded
             ReportRawActivityData.objects.filter(
