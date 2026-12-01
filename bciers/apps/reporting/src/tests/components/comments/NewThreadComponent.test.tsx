@@ -19,11 +19,11 @@ describe("The new comment thread component", () => {
         version_id={42}
         facilities={[
           {
-            facility_id: "00000000-0000-0000-0000-000000000001",
+            id: 1,
             facility_name: "Facility One",
           },
           {
-            facility_id: "00000000-0000-0000-0000-000000000002",
+            id: 2,
             facility_name: "Facility Two",
           },
         ]}
@@ -73,7 +73,7 @@ describe("The new comment thread component", () => {
         version_id={42}
         facilities={[
           {
-            facility_id: "10000000-0000-0000-0000-000000000001",
+            id: 100,
             facility_name: "Facility A Million",
           },
         ]}
@@ -96,7 +96,7 @@ describe("The new comment thread component", () => {
     expect(mockPostCommentThread).toHaveBeenCalledExactlyOnceWith(
       42,
       "A new comment",
-      "10000000-0000-0000-0000-000000000001",
+      100,
     );
 
     expect(onThreadCreated).toHaveBeenCalledExactlyOnceWith(
