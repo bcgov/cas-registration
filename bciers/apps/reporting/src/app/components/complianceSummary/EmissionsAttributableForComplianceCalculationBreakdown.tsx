@@ -16,6 +16,8 @@ interface Props {
   products: ComplianceSummaryFormProduct[];
   emissionsAttributableForCompliance: string;
   reportingYear: number;
+  // alwaysExpanded indicates whether the section should be collapsible (false) (i.e., on the Compliance Summary page)
+  // or not (i.e., on the Final Review page)
   alwaysExpanded?: boolean;
 }
 

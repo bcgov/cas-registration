@@ -97,7 +97,7 @@ const renderComplianceBreakdown = (
       summary.emissions_attributable_for_compliance,
     )}
     reportingYear={reportingYear}
-    alwaysExpanded
+    alwaysExpanded={true}
   />
 );
 
