@@ -1,6 +1,11 @@
 from django.utils import timezone
 from model_bakery.recipe import Recipe, foreign_key, seq
-from registration.models import Activity, OperationDesignatedOperatorTimeline
+from registration.models import (
+    Activity,
+    FacilityDesignatedOperationTimeline,
+    FacilitySnapshot,
+    OperationDesignatedOperatorTimeline,
+)
 from registration.models.address import Address
 from registration.models.app_role import AppRole
 from registration.models.bc_greenhouse_gas_id import BcGreenhouseGasId
@@ -12,7 +17,6 @@ from registration.models.document import Document
 from registration.models.document_type import DocumentType
 from registration.models.event.transfer_event import TransferEvent
 from registration.models.facility import Facility
-from registration.models import FacilitySnapshot
 from registration.models.multiple_operator import MultipleOperator
 from registration.models.naics_code import NaicsCode
 from registration.models.operation import Operation

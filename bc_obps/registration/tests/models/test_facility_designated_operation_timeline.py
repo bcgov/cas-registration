@@ -8,7 +8,9 @@ from registration.tests.constants import (
 class FacilityDesignatedOperationTimelineModelTest(BaseTestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.test_object = make_recipe('registration.tests.utils.facility_designated_operation_timeline')
+        cls.test_object = make_recipe(
+            "registration.tests.utils.facility_designated_operation_timeline"
+        )
         cls.field_data = [
             *TIMESTAMP_COMMON_FIELDS,
             ("id", "ID", None, None),

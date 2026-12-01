@@ -4,7 +4,9 @@ from model_bakery import baker
 from registration.tests.utils.helpers import CommonTestSetup, TestUtils
 from registration.utils import custom_reverse_lazy
 from reporting.models.report_verification import ReportVerification
-from reporting.schema.report_verification import ReportVerificationIn
+from reporting.schema.report_verification import (
+    ReportVerificationIn,
+)
 from reporting.tests.utils.report_access_validation import (
     assert_report_version_ownership_is_validated,
 )

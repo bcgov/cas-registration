@@ -74,13 +74,13 @@ class OperationModelTest(BaseTestCase):
         )
         cls.test_object.regulated_products.set(
             [
-                baker.make_recipe(
+                make_recipe(
                     "registration.tests.utils.regulated_product",
                     name="test",
                     unit="test unit",
                     is_regulated=True,
                 ),
-                baker.make_recipe(
+                make_recipe(
                     "registration.tests.utils.regulated_product",
                     name="test2",
                     unit="test2 unit2",

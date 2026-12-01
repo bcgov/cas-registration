@@ -192,15 +192,25 @@ class TestFacilityReportEndpoints(CommonTestSetup):
             )
 
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("get_facility_report_form_data", facility_id="uuid")
+            assert_report_version_ownership_is_validated(
+                "get_facility_report_form_data", facility_id="uuid"
+            )
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("get_ordered_facility_report_activities", facility_id="uuid")
+            assert_report_version_ownership_is_validated(
+                "get_ordered_facility_report_activities", facility_id="uuid"
+            )
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("save_facility_report", method="post", facility_id="uuid")
+            assert_report_version_ownership_is_validated(
+                "save_facility_report", method="post", facility_id="uuid"
+            )
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("get_facility_report_by_version_id")
+            assert_report_version_ownership_is_validated(
+                "get_facility_report_by_version_id"
+            )
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("save_facility_report_list", method="patch")
+            assert_report_version_ownership_is_validated(
+                "save_facility_report_list", method="patch"
+            )
 
     @patch(
         "reporting.service.sync_validation_service.SyncValidationService.is_sync_allowed"

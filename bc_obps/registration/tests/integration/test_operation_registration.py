@@ -5,9 +5,7 @@ from common.lib import pgtrigger
 from django.core.files.base import ContentFile
 from django.db.models import Q
 from model_bakery import baker
-from common.lib import pgtrigger
-
-from registration.models import FacilityDesignatedOperationTimeline, Operation, Facility
+from registration.models import Facility, FacilityDesignatedOperationTimeline, Operation
 from registration.models.document import Document
 from registration.tests.utils.helpers import CommonTestSetup, TestUtils
 from registration.utils import custom_reverse_lazy
@@ -20,7 +18,9 @@ class TestOperationRegistration(CommonTestSetup):
         )
         # add some random contacts and facilities so we can test that they are not overridden
         random_contacts = baker.make_recipe(
-            'registration.tests.utils.contact', _quantity=5, operator=self.approved_user_operator.operator
+            "registration.tests.utils.contact",
+            _quantity=5,
+            operator=self.approved_user_operator.operator,
         )
         self.operation = baker.make_recipe(
             "registration.tests.utils.operation",
@@ -30,7 +30,7 @@ class TestOperationRegistration(CommonTestSetup):
             type=operation_type,
         )
         baker.make_recipe(
-            'registration.tests.utils.operation_designated_operator_timeline',
+            "registration.tests.utils.operation_designated_operator_timeline",
             operator=self.approved_user_operator.operator,
             operation=self.operation,
         )

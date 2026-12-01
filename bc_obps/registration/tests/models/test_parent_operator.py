@@ -1,4 +1,6 @@
 from common.tests.utils.helpers import BaseTestCase
+from model_bakery.baker import make_recipe
+from registration.models import ParentOperator
 from registration.tests.constants import (
     ADDRESS_FIXTURE,
     CONTACT_FIXTURE,
@@ -7,9 +9,10 @@ from registration.tests.constants import (
     USER_FIXTURE,
 )
 from registration.tests.utils.bakers import parent_operator_baker
-from rls.tests.helpers import assert_policies_for_cas_roles, assert_policies_for_industry_user
-from model_bakery.baker import make_recipe
-from registration.models import ParentOperator
+from rls.tests.helpers import (
+    assert_policies_for_cas_roles,
+    assert_policies_for_industry_user,
+)
 
 
 class ParentOperatorModelTest(BaseTestCase):
@@ -47,14 +50,19 @@ class ParentOperatorModelTest(BaseTestCase):
 
 
 class ParentOperatorRlsTest(BaseTestCase):
-
     def test_parent_operator_rls_industry_user(self):
-        approved_user_operator = make_recipe('registration.tests.utils.approved_user_operator')
-        approved_parent = make_recipe(
-            'registration.tests.utils.canadian_parent_operator', child_operator=approved_user_operator.operator
+        approved_user_operator = make_recipe(
+            "registration.tests.utils.approved_user_operator"
         )
-        other_operator = make_recipe('registration.tests.utils.operator')
-        other_parent = make_recipe('registration.tests.utils.canadian_parent_operator', child_operator=other_operator)
+        approved_parent = make_recipe(
+            "registration.tests.utils.canadian_parent_operator",
+            child_operator=approved_user_operator.operator,
+        )
+        other_operator = make_recipe("registration.tests.utils.operator")
+        other_parent = make_recipe(
+            "registration.tests.utils.canadian_parent_operator",
+            child_operator=other_operator,
+        )
 
         def select_function(cursor):
             ParentOperator.objects.get(id=approved_parent.id)
@@ -65,10 +73,10 @@ class ParentOperatorRlsTest(BaseTestCase):
         def insert_function(cursor):
             ParentOperator.objects.create(
                 child_operator=approved_user_operator.operator,
-                legal_name='test',
-                trade_name='test',
+                legal_name="test",
+                trade_name="test",
                 cra_business_number=888888888,
-                bc_corporate_registry_number='v8888888',
+                bc_corporate_registry_number="v8888888",
             )
 
         def forbidden_insert_function(cursor):
@@ -114,9 +122,13 @@ class ParentOperatorRlsTest(BaseTestCase):
 
     def test_parent_operator_rls_cas_user(self):
         test_quantity = 2
-        operator = make_recipe('registration.tests.utils.operator')
-        make_recipe("registration.tests.utils.canadian_parent_operator", child_operator=operator)
-        make_recipe("registration.tests.utils.canadian_parent_operator", child_operator=operator)
+        operator = make_recipe("registration.tests.utils.operator")
+        make_recipe(
+            "registration.tests.utils.canadian_parent_operator", child_operator=operator
+        )
+        make_recipe(
+            "registration.tests.utils.canadian_parent_operator", child_operator=operator
+        )
 
         def select_function(cursor):
             assert ParentOperator.objects.count() == test_quantity

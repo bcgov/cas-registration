@@ -1,4 +1,5 @@
 from model_bakery import baker
+from registration.models import Contact
 from registration.models.operation import Operation
 from registration.tests.service.operation_service.test_operation_service import (
     set_up_valid_mock_operation,
@@ -6,8 +7,6 @@ from registration.tests.service.operation_service.test_operation_service import 
 from registration.tests.utils.bakers import operator_baker
 from registration.tests.utils.helpers import CommonTestSetup, TestUtils
 from registration.utils import custom_reverse_lazy
-from model_bakery import baker
-from registration.models import Contact
 
 
 class TestOperationRegistrationSubmissionEndpoint(CommonTestSetup):
@@ -80,7 +79,7 @@ class TestOperationRegistrationSubmissionEndpoint(CommonTestSetup):
         # RLS needs these to be set properly. The set_up_valid_mock_operation() function doesn't do this properly because we set the operation.operator above after that call.
         Contact.objects.all().update(operator=operation.operator)
         baker.make_recipe(
-            'registration.tests.utils.operation_designated_operator_timeline',
+            "registration.tests.utils.operation_designated_operator_timeline",
             operator=approved_user_operator.operator,
             operation=operation,
         )

@@ -1,11 +1,15 @@
 from registration.enums.enums import RegistrationTableNames
-from rls.enums import RlsRoles, RlsOperations
-from rls.utils.helpers import generate_rls_grants, generate_rls_policies, generate_policy_mapping
+from rls.enums import RlsOperations, RlsRoles
+from rls.utils.helpers import (
+    generate_policy_mapping,
+    generate_rls_grants,
+    generate_rls_policies,
+)
 
 
 class Rls:
     enable_rls = True
-    schema = 'erc'
+    schema = "erc"
     table = RegistrationTableNames.FACILITY_SNAPSHOT
     role_grants_mapping = {
         RlsRoles.INDUSTRY_USER: [
@@ -17,7 +21,9 @@ class Rls:
         RlsRoles.CAS_ANALYST: [RlsOperations.SELECT, RlsOperations.INSERT],
         RlsRoles.CAS_VIEW_ONLY: [RlsOperations.SELECT],
     }
-    grants = generate_rls_grants(role_grants_mapping, RegistrationTableNames.FACILITY_SNAPSHOT)
+    grants = generate_rls_grants(
+        role_grants_mapping, RegistrationTableNames.FACILITY_SNAPSHOT
+    )
 
     industry_user_using_statement = """
         exists (

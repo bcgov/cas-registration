@@ -1,9 +1,10 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timezone
 
 from common.tests.utils.helpers import BaseTestCase
 from django.db import IntegrityError, ProgrammingError, transaction
 from django.test import TestCase
 from model_bakery import baker
+from model_bakery.baker import make_recipe
 from registration.models import BusinessRole, Contact
 from registration.tests.constants import (
     ADDRESS_FIXTURE,
@@ -12,10 +13,10 @@ from registration.tests.constants import (
     TIMESTAMP_COMMON_FIELDS,
     USER_FIXTURE,
 )
-from model_bakery import baker
-from datetime import datetime, timezone
-from model_bakery.baker import make_recipe
-from rls.tests.helpers import assert_policies_for_cas_roles, assert_policies_for_industry_user
+from rls.tests.helpers import (
+    assert_policies_for_cas_roles,
+    assert_policies_for_industry_user,
+)
 
 
 class ContactModelTest(BaseTestCase):
@@ -153,13 +154,18 @@ class ContactTriggerTests(TestCase):
 
 
 class ContactRlsTest(BaseTestCase):
-
     def test_contact_rls_industry_user(self):
-        approved_user_operator = make_recipe('registration.tests.utils.approved_user_operator')
+        approved_user_operator = make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
         approved_operator = approved_user_operator.operator
-        other_operator = make_recipe('registration.tests.utils.operator')
-        approved_contact = make_recipe('registration.tests.utils.contact', operator=approved_operator)
-        other_contact = make_recipe('registration.tests.utils.contact', operator=other_operator)
+        other_operator = make_recipe("registration.tests.utils.operator")
+        approved_contact = make_recipe(
+            "registration.tests.utils.contact", operator=approved_operator
+        )
+        other_contact = make_recipe(
+            "registration.tests.utils.contact", operator=other_operator
+        )
 
         def select_function(cursor):
             Contact.objects.get(id=approved_contact.id)
@@ -223,7 +229,7 @@ class ContactRlsTest(BaseTestCase):
         )
 
     def test_contact_rls_cas_user(self):
-        other_operator = make_recipe('registration.tests.utils.operator')
+        other_operator = make_recipe("registration.tests.utils.operator")
         test_quantity = 2
         make_recipe(
             "registration.tests.utils.contact",

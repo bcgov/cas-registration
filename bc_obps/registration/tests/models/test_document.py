@@ -2,7 +2,10 @@ from common.tests.utils.helpers import BaseTestCase
 from model_bakery.baker import make_recipe
 from registration.models import Document, DocumentType
 from registration.tests.constants import DOCUMENT_FIXTURE, TIMESTAMP_COMMON_FIELDS
-from rls.tests.helpers import assert_policies_for_cas_roles, assert_policies_for_industry_user
+from rls.tests.helpers import (
+    assert_policies_for_cas_roles,
+    assert_policies_for_industry_user,
+)
 
 
 class DocumentModelTest(BaseTestCase):
@@ -28,14 +31,24 @@ class DocumentModelTest(BaseTestCase):
 
 
 class DocumentRlsTest(BaseTestCase):
-
     def test_document_rls_industry_user(self):
-        approved_user_operator = make_recipe('registration.tests.utils.approved_user_operator')
-        approved_operation = make_recipe('registration.tests.utils.operation', operator=approved_user_operator.operator)
-        approved_document = make_recipe('registration.tests.utils.document', operation=approved_operation)
-        other_operator = make_recipe('registration.tests.utils.operator')
-        other_operation = make_recipe('registration.tests.utils.operation', operator=other_operator)
-        other_document = make_recipe('registration.tests.utils.document', operation=other_operation)
+        approved_user_operator = make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
+        approved_operation = make_recipe(
+            "registration.tests.utils.operation",
+            operator=approved_user_operator.operator,
+        )
+        approved_document = make_recipe(
+            "registration.tests.utils.document", operation=approved_operation
+        )
+        other_operator = make_recipe("registration.tests.utils.operator")
+        other_operation = make_recipe(
+            "registration.tests.utils.operation", operator=other_operator
+        )
+        other_document = make_recipe(
+            "registration.tests.utils.document", operation=other_operation
+        )
 
         def select_function(cursor):
             Document.objects.get(id=approved_document.id)
@@ -45,7 +58,7 @@ class DocumentRlsTest(BaseTestCase):
 
         def insert_function(cursor):
             Document.objects.create(
-                file='file.pdf',
+                file="file.pdf",
                 type=DocumentType.objects.first(),
                 operation=approved_operation,
             )
