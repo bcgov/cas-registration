@@ -1,6 +1,7 @@
 from registration.enums.enums import RegistrationTableNames
 from rls.enums import RlsOperations, RlsRoles
 from rls.utils.helpers import (
+    generate_m2m_rls,
     generate_policy_mapping,
     generate_rls_grants,
     generate_rls_policies,
@@ -109,9 +110,13 @@ class Rls:
             {RlsOperations.INSERT.value: industry_user_using_statement},
             {RlsOperations.UPDATE.value: industry_user_using_statement},
         ],
-        RlsRoles.CAS_DIRECTOR: [{RlsOperations.SELECT.value: "true", RlsOperations.UPDATE.value: "true"}],
+        RlsRoles.CAS_DIRECTOR: [
+            {RlsOperations.SELECT.value: "true", RlsOperations.UPDATE.value: "true"}
+        ],
         RlsRoles.CAS_ADMIN: [{RlsOperations.SELECT.value: "true"}],
-        RlsRoles.CAS_ANALYST: [{RlsOperations.SELECT.value: "true", RlsOperations.UPDATE.value: "true"}],
+        RlsRoles.CAS_ANALYST: [
+            {RlsOperations.SELECT.value: "true", RlsOperations.UPDATE.value: "true"}
+        ],
         RlsRoles.CAS_VIEW_ONLY: [{RlsOperations.SELECT.value: "true"}],
     }
 
