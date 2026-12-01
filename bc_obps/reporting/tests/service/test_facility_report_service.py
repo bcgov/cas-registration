@@ -330,6 +330,41 @@ class TestFacilityReportService(TestCase):
         ) == [kept_allocation]
 
     @staticmethod
+    def test_save_facility_report_marks_incomplete_only_when_reported_activity_data_removed():
+        for saved_activity_ids, expected_is_completed in [
+            # Removing an activity without reported data keeps the facility complete
+            ([1, 2], True),
+            # Removing an activity with reported data marks the facility incomplete
+            ([2, 3], False),
+        ]:
+            facility_report = baker.make_recipe(
+                "reporting.tests.utils.facility_report", is_completed=True
+            )
+            facility_report.activities.set([1, 2, 3])
+            baker.make_recipe(
+                "reporting.tests.utils.report_activity",
+                report_version=facility_report.report_version,
+                facility_report=facility_report,
+                activity_id=1,
+            )
+
+            data = SaveFacilityReportData(
+                facility_name=facility_report.facility_name,
+                facility_type=facility_report.facility_type,
+                facility_bcghgid=facility_report.facility_bcghgid,
+                activities=saved_activity_ids,
+                regulated_products=[],
+            )
+            FacilityReportService.save_facility_report(
+                report_version_id=facility_report.report_version_id,
+                facility_id=facility_report.facility_id,
+                data=data,
+            )
+
+            facility_report.refresh_from_db()
+            assert facility_report.is_completed is expected_is_completed
+
+    @staticmethod
     def test_deleting_report_activity_data_cascades_correctly():
         cascading_models_names = {
             m.__name__ for m in get_cascading_models(ReportActivity)
@@ -430,34 +465,3 @@ class TestFacilityReportService(TestCase):
         assert not ReportRawActivityData.objects.filter(
             facility_report=facility_report, activity=activity_2
         ).exists()
-
-    @staticmethod
-    def test_saves_facility_report_keeps_completion_when_reported_activity_data_is_removed():
-        activity_1 = activity_baker()
-        activity_2 = activity_baker()
-        facility_report = baker.make_recipe(
-            "reporting.tests.utils.facility_report", is_completed=True
-        )
-        facility_report.activities.set([activity_1, activity_2])
-        report_activity = baker.make_recipe(
-            "reporting.tests.utils.report_activity",
-            report_version=facility_report.report_version,
-            facility_report=facility_report,
-            activity=activity_2,
-        )
-
-        FacilityReportService.save_facility_report(
-            report_version_id=facility_report.report_version_id,
-            facility_id=facility_report.facility_id,
-            data=SaveFacilityReportData(
-                facility_name=facility_report.facility_name,
-                facility_type=facility_report.facility_type,
-                activities=[activity_1.id],
-                regulated_products=[],
-            ),
-        )
-
-        # The removed activity's data is deleted, but completion is left to the user, so saving Review operation information does not re-add the activity
-        facility_report.refresh_from_db()
-        assert not ReportActivity.objects.filter(id=report_activity.id).exists()
-        assert facility_report.is_completed

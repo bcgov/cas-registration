@@ -535,6 +535,59 @@ class TestReportService(TestCase):
             ordered=False,
         )
 
+    def test_lfo_does_not_re_add_operation_activities_deselected_at_facility_level(
+        self,
+    ):
+        """
+        For LFOs, an operation activity the user deselected at the facility level
+        must not be re-added when the operation is saved again; only newly selected
+        operation activities are added to the facility.
+        """
+        operator = baker.make_recipe("registration.tests.utils.operator")
+        operation = operation_baker(type=Operation.Types.LFO, operator_id=operator.id)
+        report = baker.make_recipe("reporting.tests.utils.report", operation=operation)
+        report_version = baker.make_recipe(
+            "reporting.tests.utils.report_version", report=report
+        )
+        report_operation = baker.make_recipe(
+            "reporting.tests.utils.report_operation", report_version=report_version
+        )
+        report_operation.activities.set([1, 2])
+        facility_report = baker.make_recipe(
+            "reporting.tests.utils.facility_report", report_version=report_version
+        )
+        # Operation activity 2 was deselected at the facility level
+        facility_report.activities.set([1])
+
+        for activities, expected_facility_activity_ids in [
+            # Saving the operation without changing its activities keeps the deselection
+            ([1, 2], [1]),
+            # Selecting a new operation activity adds only that activity
+            ([1, 2, 18], [1, 18]),
+        ]:
+            data = ReportOperationIn(
+                operator_legal_name="Updated Legal Name",
+                operator_trade_name="Updated Trade Name",
+                operation_name="Updated Operation Name",
+                operation_type="Linear Facilities Operation",
+                operation_bcghgid="Updated BC GHID",
+                bc_obps_regulated_operation_id="Updated Regulated Operation ID",
+                activities=activities,
+                regulated_products=[1],
+                operation_representative_name=[1, 2],
+                operation_report_type="New Report Type",
+                registration_purpose="OBPS Regulated Operation",
+            )
+
+            ReportService.save_report_operation(report_version.id, data)
+
+            facility_report.refresh_from_db()
+            self.assertQuerySetEqual(
+                facility_report.activities.all(),
+                Activity.objects.filter(id__in=expected_facility_activity_ids),
+                ordered=False,
+            )
+
     def test_lfo_sets_initial_activities_for_facility_without_activities(self):
         """
         Test that for LFOs, when a facility has no activities yet,

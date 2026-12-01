@@ -163,7 +163,11 @@ class FacilityReportService:
     @classmethod
     def set_activities_for_facility_report(
         cls, facility_report: FacilityReport, activities: list[int]
-    ) -> None:
+    ) -> bool:
+        """
+        Sets the facility report's activities and deletes the reported data of removed activities.
+        Returns True if reported activity data was deleted.
+        """
         facility_report.activities.set(Activity.objects.filter(id__in=activities))
         report_activities_to_prune = ReportActivity.objects.filter(
             facility_report_id=facility_report.id
@@ -187,6 +191,9 @@ class FacilityReportService:
             ReportRawActivityData.objects.filter(
                 facility_report_id=facility_report.id
             ).exclude(activity_id__in=activities).delete()
+            return True
+
+        return False
 
     @classmethod
     def prune_report_product_data_for_facility_report(
@@ -233,9 +240,12 @@ class FacilityReportService:
         facility_report.facility_type = data.facility_type.strip()
         # Update ManyToMany fields (activities, report_products)
         if hasattr(data, "activities"):
-            cls.set_activities_for_facility_report(
+            has_removed_reported_activity_data = cls.set_activities_for_facility_report(
                 facility_report=facility_report, activities=data.activities
             )
+            # A facility that lost reported activity data may need to re-allocate its emissions, so it is no longer complete
+            if has_removed_reported_activity_data:
+                facility_report.is_completed = False
         if hasattr(data, "regulated_products"):
             cls.prune_report_product_data_for_facility_report(
                 facility_report=facility_report,
