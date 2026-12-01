@@ -219,10 +219,12 @@ class ReportService:
             data.bc_obps_regulated_operation_id
         )
 
-        # Operation activities being deselected, identified before the operation's activities are replaced
-        removed_activity_ids = set(
+        # Operation activities being selected or deselected, identified before the operation's activities are replaced
+        previous_activity_ids = set(
             report_operation.activities.values_list("id", flat=True)
-        ) - set(data.activities)
+        )
+        added_activity_ids = set(data.activities) - previous_activity_ids
+        removed_activity_ids = previous_activity_ids - set(data.activities)
 
         # Fetch and set ManyToMany fields
         activities = Activity.objects.filter(id__in=data.activities)
@@ -270,11 +272,11 @@ class ReportService:
                     )
 
             for f in facility_reports:
-                # For facility reports that haven't yet been marked Completed,
-                # add all operation-level activities as defaults (without removing any existing facility-level selections the user may have made)
-                if not f.is_completed:
+                # For facility reports that haven't yet been marked Completed, add only the newly selected operation activities as defaults,
+                # so activities the user deselected at the facility level are not re-added
+                if not f.is_completed and added_activity_ids:
                     FacilityReportService.add_activities_to_facility_report(
-                        facility_report=f, activities=data.activities
+                        facility_report=f, activities=list(added_activity_ids)
                     )
                 # Always update regulated products
                 FacilityReportService.prune_report_product_data_for_facility_report(
