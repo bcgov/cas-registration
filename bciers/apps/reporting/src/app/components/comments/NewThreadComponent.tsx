@@ -22,7 +22,7 @@ const NewThreadComponent: React.FC<Props> = ({
 }) => {
   const [newThreadData, setNewThreadData] = useState<{
     comment?: string;
-    facility?: string;
+    facility?: number;
   }>({});
 
   const { errors, setErrors, renderedErrors } = useValidationErrors();
@@ -79,13 +79,13 @@ const NewThreadComponent: React.FC<Props> = ({
           select
           fullWidth
           label="Facility (optional)"
-          defaultValue=""
+          value={newThreadData.facility ?? ""}
           onChange={changeHandlerFactory("facility")}
           error={hasFieldError("facility")}
         >
           <MenuItem value="">Select Facility</MenuItem>
           {facilities.map((facility) => (
-            <MenuItem key={facility.facility_id} value={facility.facility_id}>
+            <MenuItem key={facility.id} value={facility.id}>
               {facility.facility_name}
             </MenuItem>
           ))}

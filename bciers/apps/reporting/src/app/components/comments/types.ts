@@ -13,13 +13,13 @@ export type Thread = {
   id: number;
   version_id: number;
   facility_name?: string;
-  facility_id?: string;
+  facility_report_id?: number;
   comments: Comment[];
   resolved: boolean;
 };
 
 export type FacilityItem = {
-  facility_id: string;
+  id: number;
   facility_name: string;
 };
 
