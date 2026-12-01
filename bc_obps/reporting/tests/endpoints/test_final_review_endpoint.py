@@ -178,11 +178,10 @@ class TestReportFinalReview(CommonTestSetup):
             f"/report-version/{self.report_version.id}/final-review"
         )
 
-    @patch("rls.middleware.rls.RlsMiddleware._set_user_context")
     @patch(
         "reporting.schema.report_final_review.ComplianceService.get_calculated_compliance_data"
     )
-    def test_final_review_includes_compliance_breakdown(self, mock_get_data, _):
+    def test_final_review_includes_compliance_breakdown(self, mock_get_data):
         self.report_operation.registration_purpose = (
             Operation.Purposes.OBPS_REGULATED_OPERATION
         )
@@ -217,12 +216,11 @@ class TestReportFinalReview(CommonTestSetup):
             include_emissions_attributable_for_compliance_totals=True,
         )
 
-    @patch("rls.middleware.rls.RlsMiddleware._set_user_context")
     @patch(
         "reporting.schema.report_final_review.ComplianceService.get_calculated_compliance_data"
     )
     def test_final_review_excludes_electricity_import_compliance_summary(
-        self, mock_get_data, _
+        self, mock_get_data
     ):
         self.report_operation.registration_purpose = (
             Operation.Purposes.ELECTRICITY_IMPORT_OPERATION
