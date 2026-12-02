@@ -50,6 +50,13 @@ def _is_electricity_import(obj: ReportVersion) -> bool:
     )
 
 
+def _is_reporting_only(obj: ReportVersion) -> bool:
+    return (
+        obj.report_operation.registration_purpose
+        == Operation.Purposes.REPORTING_OPERATION
+    )
+
+
 class EmissionCategorySchema(ModelSchema):
     class Meta:
         model = EmissionCategory
@@ -517,7 +524,7 @@ class BaseReportVersionSchema(ModelSchema):
     def resolve_report_compliance_summary(
         obj: ReportVersion,
     ) -> ComplianceData | None:
-        if _is_electricity_import(obj):
+        if _is_electricity_import(obj) or _is_reporting_only(obj):
             return None
         data = ComplianceService.get_calculated_compliance_data(obj.id)
         return data if data else None
@@ -562,7 +569,7 @@ class FinalReviewVersionSchema(BaseReportVersionSchema):
     def resolve_report_compliance_summary(
         obj: ReportVersion,
     ) -> ComplianceData | None:
-        if _is_electricity_import(obj):
+        if _is_electricity_import(obj) or _is_reporting_only(obj):
             return None
         data = ComplianceService.get_calculated_compliance_data(
             obj.id, include_emissions_attributable_for_compliance_totals=True

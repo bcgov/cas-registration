@@ -321,7 +321,12 @@ const EmissionsAttributableForComplianceCalculationBreakdown: React.FC<
 
   return (
     <div className="mb-4">
-      {!alwaysExpanded && (
+      {alwaysExpanded ? (
+        <div className="inline-flex items-center gap-1 text-bc-link-blue text-base">
+          <CalculateOutlined fontSize="small" aria-hidden="true" />
+          How was this calculated?
+        </div>
+      ) : (
         <button
           type="button"
           className="inline-flex items-center gap-1 text-bc-link-blue cursor-pointer border-none bg-transparent p-0 text-base"
