@@ -142,6 +142,32 @@ describe("The ReportSections component", () => {
         compliance_period: 2024,
       },
       products: [],
+      production_period: "annual" as const,
+      is_new_entrant: false,
+      emissions_attributable_for_compliance_totals: {
+        attributable_for_reporting: 1000,
+        excluded_by_fuels: 100,
+        non_useful_venting: 50,
+        fugitive: 25,
+        remaining_npnc: 10,
+        allocated_to_unregulated_products: 0,
+        annual_emissions_attributable_for_compliance: 815,
+        unregulated_products_excluded_by_fuels: 0,
+        unregulated_products_non_useful_venting: 0,
+        unregulated_products_fugitive: 0,
+        attributable_for_reporting_rows: [
+          {
+            activity: "Oil and gas",
+            source_type: "Flaring stacks",
+            emissions: 1000,
+          },
+        ],
+        excluded_by_fuels_rows: [],
+        non_useful_venting_rows: [],
+        fugitive_rows: [],
+        remaining_npnc_rows: [],
+        unregulated_product_rows: [],
+      },
     },
     operation_emission_summary: {
       attributable_for_reporting: 1000,
@@ -348,6 +374,71 @@ describe("The ReportSections component", () => {
     );
 
     expect(screen.getByText("Compliance Summary")).toBeInTheDocument();
+  });
+
+  it("renders the always-expanded calculation breakdown in the compliance summary", () => {
+    render(
+      <FinalReviewReportSections
+        data={mockBaseData as any}
+        version_id={1}
+        flow={ReportingFlow.SFO}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "How was this calculated?" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByTestId(
+        "emissions-attributable-for-compliance-calculation-breakdown",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByTestId("emissions-attributable-for-compliance-step1-result"),
+    ).toHaveTextContent("= 800.0000 tCO2e");
+    expect(screen.getByText("Oil and gas")).toBeVisible();
+  });
+
+  it("does not render the breakdown when the totals are missing", () => {
+    const summary = {
+      ...mockBaseData.report_compliance_summary,
+      emissions_attributable_for_compliance_totals: undefined,
+    };
+
+    render(
+      <FinalReviewReportSections
+        data={{ ...mockBaseData, report_compliance_summary: summary } as any}
+        version_id={1}
+        flow={ReportingFlow.SFO}
+      />,
+    );
+
+    expect(screen.getByText("Compliance Summary")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId(
+        "emissions-attributable-for-compliance-calculation-breakdown",
+      ),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["EIO", ReportingFlow.EIO],
+    ["reporting-only", ReportingFlow.ReportingOnlySFO],
+  ])("does not render the breakdown for the %s flow", (_, flow) => {
+    render(
+      <FinalReviewReportSections
+        data={mockBaseData as any}
+        version_id={1}
+        flow={flow}
+      />,
+    );
+
+    expect(screen.queryByText("Compliance Summary")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId(
+        "emissions-attributable-for-compliance-calculation-breakdown",
+      ),
+    ).not.toBeInTheDocument();
   });
 
   it("renders non-attributable emissions when records exist", () => {

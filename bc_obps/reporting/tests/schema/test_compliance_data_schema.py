@@ -137,7 +137,7 @@ class TestComplianceDataSchema(SimpleTestCase):
             "tightening_rate": 99999.99,  # Use overridden value
         }
 
-        # Breakdown fields belong to the Compliance Summary schema only (Final Review uses this one)
+        # Breakdown fields are only added by ComplianceSummaryDataSchemaOut
         dumped = schema_under_test.model_dump()
         assert "emissions_attributable_for_compliance_totals" not in dumped
         assert "production_period" not in dumped

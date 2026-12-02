@@ -434,4 +434,86 @@ test.describe("Compliance Summary: how emissions attributable for compliance was
       variant: "EAFC breakdown expanded - opted out",
     });
   });
+
+  for (const scenario of [
+    {
+      name: "annual",
+      reportId: ReportIDs.EARNED_CREDITS,
+      substitution: "= 250,000.0000 - 0 - 0 - 0 - 0",
+      result: "= 250,000.0000 tCO2e",
+      prorationHeadings: [],
+      prorationResults: [],
+    },
+    {
+      name: "partial-year",
+      reportId: ReportIDs.OBLIGATION_NOT_MET_2024,
+      substitution: "= 11,000.0000 - 0 - 0 - 0 - 0",
+      result: "= 11,000.0000 tCO2e",
+      prorationHeadings: ["Prorate to April 1 - December 31, 2024"],
+      prorationResults: ["= 8,100.0000 tCO2e"],
+    },
+  ]) {
+    test(`Final Review displays the ${scenario.name} calculation breakdown`, async ({
+      page,
+    }) => {
+      const grid = new CurrentReportsPOM(page);
+      await grid.gotoFinalReview(scenario.reportId);
+      const report = new CurrentReportPOM(page);
+      await report.verifyFinalReview();
+
+      const summary = page.locator("#compliance-summary");
+      const panel = summary.getByTestId(
+        "emissions-attributable-for-compliance-calculation-breakdown",
+      );
+      await expect(panel).toBeVisible();
+      await expect(report.eafcBreakdownToggle).toHaveCount(0);
+      await expect(
+        panel.getByTestId("emissions-attributable-for-compliance-formula"),
+      ).toHaveText(EAFC_FORMULA);
+      await expect(
+        panel.getByTestId("emissions-attributable-for-compliance-substitution"),
+      ).toHaveText(scenario.substitution);
+      await expect(
+        panel.getByTestId("emissions-attributable-for-compliance-step1-result"),
+      ).toHaveText(scenario.result);
+
+      await expect(
+        panel.getByRole("heading", { name: /^Prorate to/ }),
+      ).toHaveText(scenario.prorationHeadings);
+      await expect(
+        panel.getByTestId("emissions-attributable-for-compliance-step2-result"),
+      ).toHaveText(scenario.prorationResults);
+
+      await page.emulateMedia({ media: "print" });
+      await expect(panel).toBeVisible();
+      await expect(
+        panel.getByTestId("emissions-attributable-for-compliance-step1-result"),
+      ).toBeVisible();
+    });
+  }
+
+  test("Final Review displays the new entrant note", async ({ page }) => {
+    const grid = new CurrentReportsPOM(page);
+    await grid.gotoFinalReview(ReportIDs.NEW_ENTRANT);
+    const report = new CurrentReportPOM(page);
+    await report.verifyFinalReview();
+
+    const panel = page
+      .locator("#compliance-summary")
+      .getByTestId(
+        "emissions-attributable-for-compliance-calculation-breakdown",
+      );
+    await expect(panel).toBeVisible();
+    await expect(report.eafcBreakdownToggle).toHaveCount(0);
+    await expect(
+      panel.getByTestId(
+        "emissions-attributable-for-compliance-new-entrant-note",
+      ),
+    ).toHaveText(
+      "Note: New entrant operations have no compliance obligation, so emissions attributable for compliance = 0.",
+    );
+    await expect(
+      panel.getByTestId("emissions-attributable-for-compliance-formula"),
+    ).toHaveCount(0);
+  });
 });

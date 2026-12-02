@@ -16,6 +16,9 @@ interface Props {
   products: ComplianceSummaryFormProduct[];
   emissionsAttributableForCompliance: string;
   reportingYear: number;
+  // alwaysExpanded indicates whether the section should be collapsible (false) (i.e., on the Compliance Summary page)
+  // or not (i.e., on the Final Review page)
+  alwaysExpanded?: boolean;
 }
 
 type Section = {
@@ -262,9 +265,11 @@ const EmissionsAttributableForComplianceCalculationBreakdown: React.FC<
   products,
   emissionsAttributableForCompliance,
   reportingYear,
+  alwaysExpanded = false,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const panelId = useId();
+  const showPanel = alwaysExpanded || isExpanded;
 
   const isPartialYear = productionPeriod !== "annual";
   const showsAnnualEmissionsAttributableForCompliance = isPartialYear;
@@ -316,33 +321,40 @@ const EmissionsAttributableForComplianceCalculationBreakdown: React.FC<
 
   return (
     <div className="mb-4">
-      <button
-        type="button"
-        className="inline-flex items-center gap-1 text-bc-link-blue cursor-pointer border-none bg-transparent p-0 text-base"
-        aria-expanded={isExpanded}
-        aria-controls={panelId}
-        onClick={() => setIsExpanded((prev) => !prev)}
-      >
-        <CalculateOutlined fontSize="small" aria-hidden="true" />
-        How was this calculated?
-        {isExpanded ? (
-          <ExpandLess
-            fontSize="small"
-            aria-hidden="true"
-            data-testid="emissions-attributable-for-compliance-toggle-collapse-icon"
-          />
-        ) : (
-          <ExpandMore
-            fontSize="small"
-            aria-hidden="true"
-            data-testid="emissions-attributable-for-compliance-toggle-expand-icon"
-          />
-        )}
-      </button>
+      {alwaysExpanded ? (
+        <div className="inline-flex items-center gap-1 text-bc-link-blue text-base">
+          <CalculateOutlined fontSize="small" aria-hidden="true" />
+          How was this calculated?
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 text-bc-link-blue cursor-pointer border-none bg-transparent p-0 text-base"
+          aria-expanded={isExpanded}
+          aria-controls={panelId}
+          onClick={() => setIsExpanded((prev) => !prev)}
+        >
+          <CalculateOutlined fontSize="small" aria-hidden="true" />
+          How was this calculated?
+          {isExpanded ? (
+            <ExpandLess
+              fontSize="small"
+              aria-hidden="true"
+              data-testid="emissions-attributable-for-compliance-toggle-collapse-icon"
+            />
+          ) : (
+            <ExpandMore
+              fontSize="small"
+              aria-hidden="true"
+              data-testid="emissions-attributable-for-compliance-toggle-expand-icon"
+            />
+          )}
+        </button>
+      )}
 
       <div
         id={panelId}
-        hidden={!isExpanded}
+        hidden={!showPanel}
         className="mt-2 p-6 border border-solid border-bc-bg-blue rounded bg-bc-white"
         data-testid="emissions-attributable-for-compliance-calculation-breakdown"
       >

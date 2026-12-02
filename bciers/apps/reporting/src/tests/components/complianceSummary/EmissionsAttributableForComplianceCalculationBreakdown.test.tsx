@@ -141,6 +141,22 @@ describe("EmissionsAttributableForComplianceCalculationBreakdown", () => {
     ).not.toBeVisible();
   });
 
+  it("renders the panel without a toggle when always expanded", () => {
+    renderBreakdown({ alwaysExpanded: true });
+
+    expect(
+      screen.queryByRole("button", { name: "How was this calculated?" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByTestId(
+        "emissions-attributable-for-compliance-calculation-breakdown",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByTestId("emissions-attributable-for-compliance-formula"),
+    ).toBeVisible();
+  });
+
   it("links the toggle button to the panel", () => {
     renderBreakdown();
 
