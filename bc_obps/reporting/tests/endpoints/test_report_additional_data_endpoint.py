@@ -4,7 +4,9 @@ from model_bakery import baker
 from registration.tests.utils.helpers import CommonTestSetup, TestUtils
 from registration.utils import custom_reverse_lazy
 from reporting.schema.report_additional_data import ReportAdditionalDataIn
-from reporting.tests.utils.report_access_validation import assert_report_version_ownership_is_validated
+from reporting.tests.utils.report_access_validation import (
+    assert_report_version_ownership_is_validated,
+)
 from rls.utils.manager import RlsManager
 
 
@@ -110,6 +112,10 @@ class TestReportAdditionalDataApi(CommonTestSetup):
 
     def test_validates_report_version_id(self):
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("get_report_additional_data_by_version_id")
+            assert_report_version_ownership_is_validated(
+                "get_report_additional_data_by_version_id"
+            )
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("save_report_additional_data", method="post")
+            assert_report_version_ownership_is_validated(
+                "save_report_additional_data", method="post"
+            )

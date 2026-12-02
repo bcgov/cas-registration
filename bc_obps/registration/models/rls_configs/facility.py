@@ -1,6 +1,11 @@
 from registration.enums.enums import RegistrationTableNames
-from rls.enums import RlsRoles, RlsOperations
-from rls.utils.helpers import generate_rls_grants, generate_m2m_rls, generate_policy_mapping, generate_rls_policies
+from rls.enums import RlsOperations, RlsRoles
+from rls.utils.helpers import (
+    generate_m2m_rls,
+    generate_policy_mapping,
+    generate_rls_grants,
+    generate_rls_policies,
+)
 from rls.utils.m2m import M2MPolicyStatements
 
 
@@ -44,7 +49,9 @@ class Rls:
             using_statement="true", delete_using_statement="true"
         ),
     }
-    m2m_rls_list = generate_m2m_rls(m2m_models_grants_mapping, m2m_models_policies_mapping)
+    m2m_rls_list = generate_m2m_rls(
+        m2m_models_grants_mapping, m2m_models_policies_mapping
+    )
 
     industry_user_using_statement = """
         exists (
@@ -59,18 +66,21 @@ class Rls:
 
     role_operation_policy_map = {
         RlsRoles.INDUSTRY_USER: [
-            {RlsOperations.SELECT.value: 'true'},
+            {RlsOperations.SELECT.value: "true"},
             {RlsOperations.INSERT.value: industry_user_using_statement},
             {RlsOperations.UPDATE.value: industry_user_using_statement},
             {RlsOperations.DELETE.value: industry_user_using_statement},
         ],
-        RlsRoles.CAS_DIRECTOR: [{RlsOperations.SELECT.value: "true", RlsOperations.UPDATE.value: "true"}],
+        RlsRoles.CAS_DIRECTOR: [
+            {RlsOperations.SELECT.value: "true", RlsOperations.UPDATE.value: "true"}
+        ],
         RlsRoles.CAS_ADMIN: [{RlsOperations.SELECT.value: "true"}],
-        RlsRoles.CAS_ANALYST: [{RlsOperations.SELECT.value: "true", RlsOperations.UPDATE.value: "true"}],
+        RlsRoles.CAS_ANALYST: [
+            {RlsOperations.SELECT.value: "true", RlsOperations.UPDATE.value: "true"}
+        ],
         RlsRoles.CAS_VIEW_ONLY: [{RlsOperations.SELECT.value: "true"}],
     }
 
     role_policy_mapping = generate_policy_mapping(
         role_operation_policy_mapping=role_operation_policy_map,
     )
-

@@ -24,7 +24,7 @@ class TestOperationRegistrationOptedInOperationEndpoints(CommonTestSetup):
         )
 
         assert response.status_code == 404
-        assert response.json()['message'] == "Not Found"
+        assert response.json()["message"] == "Not Found"
 
     def test_get_opted_in_operation_detail_endpoint_success(self):
         approved_user_operator = baker.make_recipe(
@@ -90,7 +90,7 @@ class TestOperationRegistrationOptedInOperationEndpoints(CommonTestSetup):
             ),
         )
         assert response.status_code == 404
-        assert response.json()['message'] == "Not Found"
+        assert response.json()["message"] == "Not Found"
 
     def test_update_opted_in_operation_detail_endpoint_success(self):
         approved_user_operator = baker.make_recipe(

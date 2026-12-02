@@ -1,6 +1,7 @@
 from common.tests.utils.helpers import BaseTestCase
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from model_bakery.baker import make_recipe
 from registration.models import (
     Operator,
     User,
@@ -14,8 +15,10 @@ from registration.tests.constants import (
     USER_FIXTURE,
 )
 from registration.tests.utils.bakers import user_operator_baker
-from model_bakery.baker import make_recipe
-from rls.tests.helpers import assert_policies_for_cas_roles, assert_policies_for_industry_user
+from rls.tests.helpers import (
+    assert_policies_for_cas_roles,
+    assert_policies_for_industry_user,
+)
 
 
 class UserOperatorModelTest(BaseTestCase):
@@ -88,18 +91,21 @@ class UserOperatorModelTest(BaseTestCase):
 
 
 class UserOperatorRlsTest(BaseTestCase):
-
     def test_user_operator_rls_industry_user(self):
-        user = make_recipe('registration.tests.utils.industry_operator_user')
-        other_user = make_recipe('registration.tests.utils.industry_operator_user')
-        approved_user_operator = make_recipe('registration.tests.utils.approved_user_operator')
-        other_user_operator = make_recipe('registration.tests.utils.user_operator')
+        user = make_recipe("registration.tests.utils.industry_operator_user")
+        other_user = make_recipe("registration.tests.utils.industry_operator_user")
+        approved_user_operator = make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
+        other_user_operator = make_recipe("registration.tests.utils.user_operator")
 
         def select_function(cursor):
             UserOperator.objects.get(id=other_user_operator.id)
 
         def insert_function(cursor):
-            UserOperator.objects.create(user=user, operator=approved_user_operator.operator)
+            UserOperator.objects.create(
+                user=user, operator=approved_user_operator.operator
+            )
 
         def forbidden_insert_function(cursor):
             cursor.execute(
@@ -188,4 +194,8 @@ class UserOperatorRlsTest(BaseTestCase):
             )
             return cursor.rowcount
 
-        assert_policies_for_cas_roles(UserOperator, select_function=select_function, update_function=update_function)
+        assert_policies_for_cas_roles(
+            UserOperator,
+            select_function=select_function,
+            update_function=update_function,
+        )

@@ -1,13 +1,18 @@
+import uuid
+
 from common.tests.utils.helpers import BaseTestCase
 from django.core.exceptions import ValidationError
+from django.db import connection
 from registration.models import (
     AppRole,
     User,
 )
-from registration.tests.constants import DOCUMENT_FIXTURE, TIMESTAMP_COMMON_FIELDS, USER_FIXTURE
-from django.db import connection
+from registration.tests.constants import (
+    DOCUMENT_FIXTURE,
+    TIMESTAMP_COMMON_FIELDS,
+    USER_FIXTURE,
+)
 from rls.middleware.rls import RlsMiddleware
-import uuid
 
 
 class UserModelTest(BaseTestCase):
@@ -640,17 +645,23 @@ class UserRlsTest(BaseTestCase):
             return cursor.rowcount
 
         with connection.cursor() as cursor:
-            for role in ['industry_user', 'cas_analyst', 'cas_director', 'cas_view_only', 'cas_admin']:
-                set_role_statement = f'set role {role}'
+            for role in [
+                "industry_user",
+                "cas_analyst",
+                "cas_director",
+                "cas_view_only",
+                "cas_admin",
+            ]:
+                set_role_statement = f"set role {role}"
                 cursor.execute(set_role_statement)
                 assert select_function(cursor) == 1
                 assert update_function(cursor) == 1
-                if role != 'cas_admin':
+                if role != "cas_admin":
                     assert forbidden_update_function(cursor) == 0
-                cursor.execute('set role postgres')
+                cursor.execute("set role postgres")
                 insert_guid = str(uuid.uuid4())
                 cursor.execute(
-                    'set my.guid = %s',
+                    "set my.guid = %s",
                     [
                         insert_guid,
                     ],

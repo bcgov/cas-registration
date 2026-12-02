@@ -1,11 +1,15 @@
 from registration.enums.enums import RegistrationTableNames
-from rls.enums import RlsRoles, RlsOperations
-from rls.utils.helpers import generate_rls_grants, generate_rls_policies, generate_policy_mapping
+from rls.enums import RlsOperations, RlsRoles
+from rls.utils.helpers import (
+    generate_policy_mapping,
+    generate_rls_grants,
+    generate_rls_policies,
+)
 
 
 class Rls:
     enable_rls = True
-    schema = 'erc'
+    schema = "erc"
     table = RegistrationTableNames.OPERATOR
     role_grants_mapping = {
         RlsRoles.INDUSTRY_USER: [

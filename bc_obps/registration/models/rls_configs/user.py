@@ -1,6 +1,10 @@
 from registration.enums.enums import RegistrationTableNames
-from rls.enums import RlsRoles, RlsOperations
-from rls.utils.helpers import generate_rls_grants, generate_policy_mapping, generate_rls_policies
+from rls.enums import RlsOperations, RlsRoles
+from rls.utils.helpers import (
+    generate_policy_mapping,
+    generate_rls_grants,
+    generate_rls_policies,
+)
 
 
 class Rls:
@@ -48,27 +52,27 @@ class Rls:
 
     role_operation_policy_map = {
         RlsRoles.INDUSTRY_USER: [
-            {RlsOperations.SELECT.value: 'true'},
+            {RlsOperations.SELECT.value: "true"},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],
         RlsRoles.CAS_DIRECTOR: [
-            {RlsOperations.SELECT.value: 'true'},
+            {RlsOperations.SELECT.value: "true"},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],
         RlsRoles.CAS_ADMIN: [
-            {RlsOperations.SELECT.value: 'true'},
+            {RlsOperations.SELECT.value: "true"},
             {RlsOperations.INSERT.value: using_statement},
-            {RlsOperations.UPDATE.value: 'true'},
+            {RlsOperations.UPDATE.value: "true"},
         ],
         RlsRoles.CAS_ANALYST: [
-            {RlsOperations.SELECT.value: 'true'},
+            {RlsOperations.SELECT.value: "true"},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],
         RlsRoles.CAS_VIEW_ONLY: [
-            {RlsOperations.SELECT.value: 'true'},
+            {RlsOperations.SELECT.value: "true"},
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],

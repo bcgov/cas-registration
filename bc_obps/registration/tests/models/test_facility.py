@@ -4,6 +4,7 @@ from common.lib import pgtrigger
 from common.tests.utils.helpers import BaseTestCase
 from django.db.utils import ProgrammingError
 from model_bakery import baker
+from model_bakery.baker import make_recipe
 from registration.models import Facility, Operation
 from registration.tests.constants import (
     ADDRESS_FIXTURE,
@@ -18,8 +19,10 @@ from registration.tests.constants import (
     USER_FIXTURE,
     WELL_AUTHORIZATION_NUMBER_FIXTURE,
 )
-from model_bakery.baker import make_recipe
-from rls.tests.helpers import assert_policies_for_cas_roles, assert_policies_for_industry_user
+from rls.tests.helpers import (
+    assert_policies_for_cas_roles,
+    assert_policies_for_industry_user,
+)
 
 
 class FacilityModelTest(BaseTestCase):
@@ -190,36 +193,48 @@ class FacilityTriggerTests(BaseTestCase):
 
 
 class FacilityRlsTest(BaseTestCase):
-
     def test_facility_rls_industry_user(self):
-        approved_user_operator = make_recipe('registration.tests.utils.approved_user_operator')
-        other_operator = make_recipe('registration.tests.utils.operator')
+        approved_user_operator = make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
+        other_operator = make_recipe("registration.tests.utils.operator")
         approved_operation = make_recipe(
-            'registration.tests.utils.operation', operator=approved_user_operator.operator, status='Registered'
+            "registration.tests.utils.operation",
+            operator=approved_user_operator.operator,
+            status="Registered",
         )
         approved_unregistered_operation = make_recipe(
-            'registration.tests.utils.operation', operator=approved_user_operator.operator, status='Draft'
+            "registration.tests.utils.operation",
+            operator=approved_user_operator.operator,
+            status="Draft",
         )
-        other_operation = make_recipe('registration.tests.utils.operation', operator=other_operator)
-        approved_facility = make_recipe('registration.tests.utils.facility', operation=approved_operation)
+        other_operation = make_recipe(
+            "registration.tests.utils.operation", operator=other_operator
+        )
+        approved_facility = make_recipe(
+            "registration.tests.utils.facility", operation=approved_operation
+        )
         approved_unregistered_facility = make_recipe(
-            'registration.tests.utils.facility', operation=approved_unregistered_operation
+            "registration.tests.utils.facility",
+            operation=approved_unregistered_operation,
         )
-        other_facility = make_recipe('registration.tests.utils.facility', operation=other_operation)
+        other_facility = make_recipe(
+            "registration.tests.utils.facility", operation=other_operation
+        )
 
         make_recipe(
-            'registration.tests.utils.operation_designated_operator_timeline',
+            "registration.tests.utils.operation_designated_operator_timeline",
             operator=approved_user_operator.operator,
             operation=approved_operation,
-            start_date='2009-01-01',
-            end_date='2012-12-31',
+            start_date="2009-01-01",
+            end_date="2012-12-31",
         )
         make_recipe(
-            'registration.tests.utils.operation_designated_operator_timeline',
+            "registration.tests.utils.operation_designated_operator_timeline",
             operator=approved_user_operator.operator,
             operation=approved_unregistered_operation,
-            start_date='2009-01-01',
-            end_date='2012-12-31',
+            start_date="2009-01-01",
+            end_date="2012-12-31",
         )
 
         def select_function(cursor):
@@ -228,7 +243,9 @@ class FacilityRlsTest(BaseTestCase):
 
         def insert_function(cursor):
             Facility.objects.create(
-                name='inserted facility', type=Facility.Types.SINGLE_FACILITY, operation=approved_operation
+                name="inserted facility",
+                type=Facility.Types.SINGLE_FACILITY,
+                operation=approved_operation,
             )
 
         def forbidden_insert_function(cursor):
@@ -244,7 +261,7 @@ class FacilityRlsTest(BaseTestCase):
                         %s
                     )
                 """,
-                ('bad insert', 'Single Facility', other_operation.id),
+                ("bad insert", "Single Facility", other_operation.id),
             )
 
         def update_function(cursor):
@@ -325,4 +342,6 @@ class FacilityRlsTest(BaseTestCase):
             )
             return cursor.rowcount
 
-        assert_policies_for_cas_roles(Operation, select_function=select_function, update_function=update_function)
+        assert_policies_for_cas_roles(
+            Operation, select_function=select_function, update_function=update_function
+        )

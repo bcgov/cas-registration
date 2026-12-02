@@ -35,7 +35,7 @@ class TestOperationRepresentativePostEndpoint(CommonTestSetup):
         )
 
         assert response.status_code == 404
-        assert response.json().get('message') == 'Not Found'
+        assert response.json().get("message") == "Not Found"
 
     def test_operation_representative_endpoint_existing_contact_changing_prohibited_fields(
         self,
@@ -218,7 +218,7 @@ class TestOperationRepresentativePutEndpoint(CommonTestSetup):
         )
 
         assert response.status_code == 404
-        assert response.json().get('message') == 'Not Found'
+        assert response.json().get("message") == "Not Found"
 
     def test_remove_operation_representative_endpoint_success(self):
         approved_user_operator = baker.make_recipe(

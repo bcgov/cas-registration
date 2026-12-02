@@ -1,7 +1,9 @@
 from model_bakery.baker import make, make_recipe
 from registration.tests.utils.helpers import CommonTestSetup, TestUtils
-from reporting.models import ReportNonAttributableEmissions, EmissionCategory, GasType
-from reporting.tests.utils.report_access_validation import assert_report_version_ownership_is_validated
+from reporting.models import EmissionCategory, GasType, ReportNonAttributableEmissions
+from reporting.tests.utils.report_access_validation import (
+    assert_report_version_ownership_is_validated,
+)
 from rls.utils.manager import RlsManager
 
 
@@ -119,4 +121,6 @@ class TestReportNonAttributableEndpoints(CommonTestSetup):
                 "get_report_non_attributable_by_version_id", facility_id="uuid"
             )
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("save_report", method="post", facility_id="uuid")
+            assert_report_version_ownership_is_validated(
+                "save_report", method="post", facility_id="uuid"
+            )

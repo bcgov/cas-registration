@@ -228,6 +228,10 @@ class TestReportAttachmentEndpoints(CommonTestSetup):
         with RlsManager.bypass_rls():
             assert_report_version_ownership_is_validated("get_report_attachments")
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("get_report_attachment_url", file_id=1234)
+            assert_report_version_ownership_is_validated(
+                "get_report_attachment_url", file_id=1234
+            )
         with RlsManager.bypass_rls():
-            assert_report_version_ownership_is_validated("save_report_attachments", method="post")
+            assert_report_version_ownership_is_validated(
+                "save_report_attachments", method="post"
+            )

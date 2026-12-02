@@ -2,9 +2,9 @@ from django.apps import apps
 from django.conf import settings
 from django.db import IntegrityError, connection, transaction, utils
 from django.test import TestCase
-from django.db import connection, utils, transaction, IntegrityError
+from model_bakery import baker
 from registration.models import AppRole, User
-from rls.enums import RlsRoles, RlsOperations
+from rls.enums import RlsOperations, RlsRoles
 from rls.tests.helpers import get_models_for_rls
 
 
@@ -31,7 +31,11 @@ class TestRlsOperations(TestCase):
                 if hasattr(model, "Rls"):
                     rls = model.Rls
                     ## User model has a weird interaction with this test where it gets stuck on pending triggers, excluding it from the grants test
-                    if not hasattr(rls, 'enable_rls') or not rls.enable_rls or model == User:
+                    if (
+                        not hasattr(rls, "enable_rls")
+                        or not rls.enable_rls
+                        or model == User
+                    ):
                         continue  # Or raise an error to fail fast
                     with connection.cursor() as cursor:
                         cursor.execute(

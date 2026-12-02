@@ -1,6 +1,7 @@
 from common.tests.utils.helpers import BaseTestCase
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from model_bakery.baker import make_recipe
 from registration.models import (
     Address,
     BusinessStructure,
@@ -14,8 +15,10 @@ from registration.tests.constants import (
     TIMESTAMP_COMMON_FIELDS,
     USER_FIXTURE,
 )
-from model_bakery.baker import make_recipe
-from rls.tests.helpers import assert_policies_for_cas_roles, assert_policies_for_industry_user
+from rls.tests.helpers import (
+    assert_policies_for_cas_roles,
+    assert_policies_for_industry_user,
+)
 
 
 class OperatorModelTest(BaseTestCase):
@@ -127,11 +130,12 @@ class OperatorModelTest(BaseTestCase):
 
 
 class OperatorRlsTest(BaseTestCase):
-
     def test_operator_rls_industry_user(self):
-        approved_user_operator = make_recipe('registration.tests.utils.approved_user_operator')
+        approved_user_operator = make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
         approved_operator = approved_user_operator.operator
-        other_operator = make_recipe('registration.tests.utils.operator')
+        other_operator = make_recipe("registration.tests.utils.operator")
 
         def select_function(cursor):
             Operator.objects.get(id=other_operator.id)
@@ -141,7 +145,7 @@ class OperatorRlsTest(BaseTestCase):
                 legal_name="test",
                 trade_name="test",
                 cra_business_number=555444333,
-                bc_corporate_registry_number='ddd3333333',
+                bc_corporate_registry_number="ddd3333333",
             )
 
         def update_function(cursor):

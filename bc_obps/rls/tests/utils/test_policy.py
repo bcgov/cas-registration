@@ -1,8 +1,9 @@
 from unittest import TestCase
 from unittest.mock import patch
+
 from reporting.enums.enums import ReportingTableNames
 from reporting.models.report import Report
-from rls.enums import RlsRoles, RlsOperations
+from rls.enums import RlsOperations, RlsRoles
 from rls.utils.policy import RlsPolicy
 
 
@@ -54,7 +55,7 @@ class TestRlsPolicy(TestCase):
 
         policy.drop_policy(mock_cursor)
 
-        expected_query = 'DROP POLICY IF EXISTS test_policy ON erc.report  '
+        expected_query = "DROP POLICY IF EXISTS test_policy ON erc.report  "
 
         mock_cursor.execute.assert_called_once_with(expected_query)
 
