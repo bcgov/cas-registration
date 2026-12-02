@@ -84,3 +84,5 @@ class Rls:
     role_policy_mapping = generate_policy_mapping(
         role_operation_policy_mapping=role_operation_policy_map,
     )
+
+    policies = generate_rls_policies(role_policy_mapping, table)
