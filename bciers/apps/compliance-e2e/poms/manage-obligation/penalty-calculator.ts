@@ -163,9 +163,9 @@ export class PenaltyCalculatorPOM {
         document.querySelectorAll<HTMLElement>('[role="columnheader"]'),
       );
       return names.filter((name) => {
-        const field = headers
-          .find((header) => header.textContent?.trim() === name)
-          ?.getAttribute("data-field");
+        const field = headers.find(
+          (header) => header.textContent?.trim() === name,
+        )?.dataset.field;
         if (!field) return true;
 
         document
