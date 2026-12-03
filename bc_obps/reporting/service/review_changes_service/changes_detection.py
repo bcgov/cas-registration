@@ -51,7 +51,7 @@ def collect_fields(model: BaseModel) -> str:
     )
 
 
-def changes_hash(facility_report_id) -> str:
+def changes_hash(facility_report_id: int) -> str:
 
     facility_report = FacilityReport.objects.get(id=facility_report_id)
 
