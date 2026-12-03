@@ -1,8 +1,10 @@
 from common.service.error_service.custom_codes_4xx import custom_codes_4xx
 from django.http import HttpRequest
 from reporting.constants import EMISSIONS_REPORT_TAGS
+from reporting.models.facility_report import FacilityReport
 from reporting.schema.generic import Message
 from reporting.service.report_version_service import ReportVersionService
+from reporting.service.review_changes_service.changes_detection import changes_hash
 from reporting.service.review_changes_service.report_review_changes_service import (
     ReportReviewChangesService,
 )
@@ -26,9 +28,14 @@ def get_report_should_show_diff(
     """
     Determines if the report should show a diff for the given report version.
     """
-    current_version = ReportVersionService.fetch_full_report_version(
-        version_id, prefetch_full_facility_report=True
-    )
+    current_version = ReportVersion.objects.get(id=version_id)
+    current_facility_reports = FacilityReport.objects.filter(
+        report_version_id=current_version.id
+    ).values_list("facility_id", "id", named=True)
+    current_hashes = {
+        report.facility_id: changes_hash(report.id)
+        for report in current_facility_reports
+    }
 
     previous_version_id = (
         ReportVersion.objects.filter(
@@ -38,10 +45,22 @@ def get_report_should_show_diff(
         .values_list("id", flat=True)
         .first()
     )
+    previous_facility_reports = FacilityReport.objects.filter(
+        report_version_id=previous_version_id
+    ).values_list("facility_id", "id", named=True)
+    previous_hashes = {
+        report.facility_id: changes_hash(report.id)
+        for report in previous_facility_reports
+    }
 
-    raise "A"
+    compare_facility_ids = set(current_hashes.keys()) | set(previous_hashes.keys())
+    changed_facility_reports = [
+        facility_id
+        for facility_id in compare_facility_ids
+        if current_hashes.get(facility_id) != previous_hashes.get(facility_id)
+    ]
 
-    return 200, True
+    return 200, bool(changed_facility_reports)
 
 
 @router.get(
