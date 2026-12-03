@@ -14,6 +14,37 @@ from .router import router
 
 
 @router.get(
+    "/report-version/{version_id}/show-diff",
+    response={200: bool, custom_codes_4xx: Message},
+    tags=EMISSIONS_REPORT_TAGS,
+    description="Determines if the report should show a diff for the given report version.",
+    auth=approved_industry_user_report_version_composite_auth,
+)
+def get_report_should_show_diff(
+    request: HttpRequest, version_id: int
+) -> tuple[int, bool]:
+    """
+    Determines if the report should show a diff for the given report version.
+    """
+    current_version = ReportVersionService.fetch_full_report_version(
+        version_id, prefetch_full_facility_report=True
+    )
+
+    previous_version_id = (
+        ReportVersion.objects.filter(
+            report_id=current_version.report_id, id__lt=current_version.id
+        )
+        .order_by("-id")
+        .values_list("id", flat=True)
+        .first()
+    )
+
+    raise "A"
+
+    return 200, True
+
+
+@router.get(
     "/report-version/{version_id}/diff-data",
     response={200: dict, custom_codes_4xx: Message},
     tags=EMISSIONS_REPORT_TAGS,
