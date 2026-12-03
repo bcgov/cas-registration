@@ -197,7 +197,9 @@ class DecreasedObligationHandler:
                 )
             if invoice.should_void_invoice:
                 DecreasedObligationHandler._void_unpaid_invoices(invoice.version_id)
-                DecreasedObligationHandler._reset_accruing_penalty_status(invoice.version_id)
+                DecreasedObligationHandler._reset_accruing_penalty_status(
+                    invoice.version_id
+                )
 
         # Act on the single outcome decided by the strategy builder.
         if strategy.manual_handling_context:

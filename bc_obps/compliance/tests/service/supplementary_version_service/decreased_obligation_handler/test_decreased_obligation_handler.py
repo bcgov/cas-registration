@@ -72,7 +72,9 @@ def mock_void_invoices():
 
 @pytest.fixture
 def mock_reset_accruing_penalty_status():
-    with patch(f"{_DEC_OBL}.DecreasedObligationHandler._reset_accruing_penalty_status") as mock:
+    with patch(
+        f"{_DEC_OBL}.DecreasedObligationHandler._reset_accruing_penalty_status"
+    ) as mock:
         yield mock
 
 
