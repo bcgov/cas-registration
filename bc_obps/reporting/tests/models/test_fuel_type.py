@@ -74,9 +74,7 @@ class TestInitialData(TestCase):
                 "Wood Waste",
             ]
         )
-        existing_fuel_types = sorted(
-            list(FuelType.objects.values_list("name", flat=True))
-        )
+        existing_fuel_types = sorted(FuelType.objects.values_list("name", flat=True))
 
         self.assertEqual(len(existing_fuel_types), len(expected_fuel_types))
         self.assertEqual(existing_fuel_types, expected_fuel_types)

@@ -26,14 +26,14 @@ def test_ncnp_cp_have_identical_source_subtypes():
     activity_slugs = {
         slug for pair in MATCHING_SOURCE_SUBTYPE_ACTIVITIES for slug in pair
     }
-    schemas_by_activity_and_source_type = dict(
-        ((activity_slug, source_type), json_schema)
+    schemas_by_activity_and_source_type = {
+        (activity_slug, source_type): json_schema
         for activity_slug, source_type, json_schema in ActivitySourceTypeJsonSchema.objects.filter(
             activity__slug__in=activity_slugs,
             valid_from__slug="2024",
             valid_to__slug="2025",
         ).values_list("activity__slug", "source_type__json_key", "json_schema")
-    )
+    }
 
     discrepancies = []
     for left_activity_slug, right_activity_slug in MATCHING_SOURCE_SUBTYPE_ACTIVITIES:
