@@ -33,12 +33,9 @@ class TestOperationRepresentativePostEndpoint(CommonTestSetup):
                 "create_operation_representative", kwargs={"operation_id": operation.id}
             ),
         )
-        # RLS makes this 404 instead of 401
-        # assert response.status_code == 404
-        # assert response.json().get('message') == 'Not Found'
 
-        assert response.status_code == 401
-        assert response.json()["message"] == "Unauthorized."
+        assert response.status_code == 404
+        assert response.json().get("message") == "Not Found"
 
     def test_operation_representative_endpoint_existing_contact_changing_prohibited_fields(
         self,
@@ -219,12 +216,9 @@ class TestOperationRepresentativePutEndpoint(CommonTestSetup):
                 "remove_operation_representative", kwargs={"operation_id": operation.id}
             ),
         )
-        # RLS makes this 404 instead of 401
-        # assert response.status_code == 404
-        # assert response.json().get('message') == 'Not Found'
 
-        assert response.status_code == 401
-        assert response.json()["message"] == "Unauthorized."
+        assert response.status_code == 404
+        assert response.json().get("message") == "Not Found"
 
     def test_remove_operation_representative_endpoint_success(self):
         approved_user_operator = baker.make_recipe(

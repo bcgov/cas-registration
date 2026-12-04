@@ -15,6 +15,7 @@ from reporting.tests.utils.bakers import report_baker
 from reporting.tests.utils.report_access_validation import (
     assert_report_version_ownership_is_validated,
 )
+from rls.utils.manager import RlsManager
 
 
 class TestReportsEndpoint(CommonTestSetup):
@@ -149,14 +150,18 @@ class TestReportsEndpoint(CommonTestSetup):
             mock_validate_operation_ownership.assert_called_once()
 
     def test_validates_report_version_id(self):
-        assert_report_version_ownership_is_validated(
-            "get_report_operation_by_version_id"
-        )
-        assert_report_version_ownership_is_validated("save_report")
-        assert_report_version_ownership_is_validated(
-            "change_report_version_type", "post"
-        )
-        assert_report_version_ownership_is_validated("get_report_version")
+        with RlsManager.bypass_rls():
+            assert_report_version_ownership_is_validated(
+                "get_report_operation_by_version_id"
+            )
+        with RlsManager.bypass_rls():
+            assert_report_version_ownership_is_validated("save_report")
+        with RlsManager.bypass_rls():
+            assert_report_version_ownership_is_validated(
+                "change_report_version_type", "post"
+            )
+        with RlsManager.bypass_rls():
+            assert_report_version_ownership_is_validated("get_report_version")
 
     @patch(
         "reporting.service.report_version_service.ReportVersionService.delete_report_version"
