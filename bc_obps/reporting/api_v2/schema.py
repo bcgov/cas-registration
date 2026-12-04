@@ -1,15 +1,11 @@
-from typing import Generic, TypeVar
-
 from ninja import Schema
-
-TPayload = TypeVar("TPayload", bound="Schema")
 
 """
 Generic schema for standard typed payload
 """
 
 
-class ReportingResponseSchema(Schema, Generic[TPayload]):
+class ReportingResponseSchema[TPayload: Schema](Schema):
     payload: TPayload
 
 
@@ -18,10 +14,10 @@ Generic schemas for paginated typed payload
 """
 
 
-class Paginated(Schema, Generic[TPayload]):
+class Paginated[TPayload: Schema](Schema):
     items: list[TPayload]
     count: int
 
 
-class PaginatedReportingResponseSchema(Schema, Generic[TPayload]):
+class PaginatedReportingResponseSchema[TPayload: Schema](Schema):
     payload: Paginated[TPayload]

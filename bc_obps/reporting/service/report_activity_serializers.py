@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
-from typing import Generic, TypeVar
 
 from reporting.models.report_activity import ReportActivity
 from reporting.models.report_emission import ReportEmission
@@ -9,10 +8,8 @@ from reporting.models.report_methodology import ReportMethodology
 from reporting.models.report_source_type import ReportSourceType
 from reporting.models.report_unit import ReportUnit
 
-TSerialized = TypeVar("TSerialized")
 
-
-class BaseSerializer(ABC, Generic[TSerialized]):
+class BaseSerializer[TSerialized](ABC):
     @classmethod
     @abstractmethod
     def serialize(cls, obj: TSerialized) -> dict | list[dict]:

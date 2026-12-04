@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Iterable
-from typing import Any, TypeVar
+from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -17,10 +17,8 @@ from registration.models.operation import Operation
 
 logger = logging.getLogger(__name__)
 
-TModel = TypeVar("TModel", bound=models.Model)
 
-
-def update_model_instance(
+def update_model_instance[TModel: models.Model](
     instance: TModel,
     fields_to_update: Iterable[str] | dict[str, str],
     data_dict: DictStrAny,
