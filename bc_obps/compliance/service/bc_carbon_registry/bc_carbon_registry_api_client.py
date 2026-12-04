@@ -1,6 +1,6 @@
 import logging
 from datetime import datetime, timedelta
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
 import requests
 from compliance.service.bc_carbon_registry.exceptions import BCCarbonRegistryError
@@ -56,7 +56,7 @@ class BCCarbonRegistryAPIClient:
     ISSUANCE_SUBMIT_ENDPOINT = "/raas-credit-api/market-issuance-manager/doSubmit"
     ACCOUNT_SUBMIT_ENDPOINT = "/br-reg/rest/account-manager/doSubmit"
 
-    def __new__(cls) -> "BCCarbonRegistryAPIClient":
+    def __new__(cls) -> Self:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance.api_url = (

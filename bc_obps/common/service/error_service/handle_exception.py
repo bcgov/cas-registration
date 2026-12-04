@@ -188,7 +188,7 @@ class ExceptionHandler:
             )
             if event_id:
                 body["message"] += f" Reference ID: {event_id}"
-                logger.critical(body["message"], exc_info=True)
+                logger.critical(body["message"], exc_info=exc)
 
         if response_config.payload_builder:
             return Response(body, status=response_config.status)
@@ -224,7 +224,8 @@ class ExceptionHandler:
         event_id = cls.capture_sentry_exception(exc, "unexpected_error", request)
         if event_id:
             logger.critical(
-                f"Unexpected error. Sentry Reference ID: {event_id}", exc_info=True
+                f"Unexpected error. Sentry Reference ID: {event_id}",
+                exc_info=exc if isinstance(exc, BaseException) else None,
             )
 
         message = (

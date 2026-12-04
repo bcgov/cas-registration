@@ -76,8 +76,8 @@ def generate_rls_policies(
         list[RlsPolicy]: A list of RlsPolicy objects representing the policies for the specified table.
     """
     policies = []
-    for role in role_policy_mapping:
-        for el in role_policy_mapping[role]:
+    for role, role_policies in role_policy_mapping.items():
+        for el in role_policies:
             policy = RlsPolicy(
                 role=role,
                 policy_name=f"{table.value}_{role.value}_{el['operation']}_policy",
