@@ -63,7 +63,7 @@ class ReportAttachmentService:
     def get_all_attachments(
         cls,
         filters: InternalReportAttachmentFilterSchema | None = None,
-        sort_field: str | None | str | None = "report_version_id",
+        sort_field: str | None = "report_version_id",
         sort_order: Literal["desc", "asc"] | None = "desc",
     ) -> QuerySet[ReportAttachment]:
         match sort_field:
