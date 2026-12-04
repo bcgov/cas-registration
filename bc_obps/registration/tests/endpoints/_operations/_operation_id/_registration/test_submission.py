@@ -1,4 +1,5 @@
 from model_bakery import baker
+from registration.models import Contact
 from registration.models.operation import Operation
 from registration.tests.service.operation_service.test_operation_service import (
     set_up_valid_mock_operation,
@@ -34,6 +35,8 @@ class TestOperationRegistrationSubmissionEndpoint(CommonTestSetup):
                 kwargs={"operation_id": operation.id},
             ),
         )
+
+        assert response.status_code == 404
 
         assert response.status_code == 404
 
@@ -73,6 +76,13 @@ class TestOperationRegistrationSubmissionEndpoint(CommonTestSetup):
         )
         operation.operator = approved_user_operator.operator
         operation.save()
+        # RLS needs these to be set properly. The set_up_valid_mock_operation() function doesn't do this properly because we set the operation.operator above after that call.
+        Contact.objects.all().update(operator=operation.operator)
+        baker.make_recipe(
+            "registration.tests.utils.operation_designated_operator_timeline",
+            operator=approved_user_operator.operator,
+            operation=operation,
+        )
         response = TestUtils.mock_patch_with_auth_role(
             self,
             "industry_user",
@@ -87,6 +97,7 @@ class TestOperationRegistrationSubmissionEndpoint(CommonTestSetup):
                 kwargs={"operation_id": operation.id},
             ),
         )
+
         # Assert
         assert response.status_code == 200
         # Additional Assertions

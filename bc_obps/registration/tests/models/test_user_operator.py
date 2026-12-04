@@ -134,7 +134,9 @@ class UserOperatorRlsTest(BaseTestCase):
 
         def delete_function(cursor):
             user = User.objects.all().first()
+
             op = UserOperator.objects.first()
+
             cursor.execute(
                 """
                     Update "erc"."user_operator" set user_id = %s where id=%s;
