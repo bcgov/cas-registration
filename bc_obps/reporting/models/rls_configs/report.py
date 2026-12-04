@@ -36,7 +36,7 @@ class Rls:
             join approved_operator ao on ao.operator_id = tline.operator_id
             and report.operator_id = tline.operator_id
             and tline.operation_id = report.operation_id
-            and (start_date <= concat(report.reporting_year_id::text, '-12-31')::date and (end_date is null or end_date >= concat(report.reporting_year_id::text, '-12-31')::date))
+            and (extract(year from tline.start_date) <= report.reporting_year_id and (tline.end_date is null or extract(year from tline.end_date) > report.reporting_year_id))
         )"""
 
     role_policy_mapping = generate_report_policy_mapping_from_grants(

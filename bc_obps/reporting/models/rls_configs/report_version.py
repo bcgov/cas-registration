@@ -37,7 +37,7 @@ class Rls:
             join erc.report r on ao.operator_id = r.operator_id
             and r.id = report_id
             and tline.operation_id = r.operation_id
-            and (start_date <= concat(r.reporting_year_id::text, '-12-31')::date and (end_date is null or end_date >= concat(r.reporting_year_id::text, '-12-31')::date))
+            and (extract(year from tline.start_date) <= r.reporting_year_id and (tline.end_date is null or extract(year from tline.end_date) > r.reporting_year_id))
         )"""
     delete_using_statement = using_statement + " and status='Draft'"
     role_policy_mapping = generate_report_policy_mapping_from_grants(
