@@ -267,7 +267,7 @@ class TestOperationService:
 
     @staticmethod
     @patch("registration.service.operation_service.send_registration_and_boro_id_email")
-    def test_register_operation_with_preexisting_boro_id(self):
+    def test_register_operation_with_preexisting_boro_id(_mock_send_email):
         # If an operation already has a BORO ID (i.e., it was issued in 2024),
         # we should not expect a pgtrigger error raised when we register the operation
         # and the BORO ID should remain the same.

@@ -78,7 +78,7 @@ class Command(BaseCommand):
             self._run_check_loop(RUN_FOREVER, REPETITIONS, REPEAT_DELAY)
 
         except Exception as e:
-            logger.error(f"Unhandled error: {e}", exc_info=True)
+            logger.exception(f"Unhandled error: {e}")
             ExceptionHandler.capture_sentry_exception(e, "document_file_status_error")
             raise e
 

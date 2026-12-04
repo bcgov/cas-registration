@@ -187,7 +187,7 @@ class TestExceptionHandler:
         )
         mock_logger.assert_called_with(
             "Unexpected error. Sentry Reference ID: 67890",
-            exc_info=True,
+            exc_info=exc,
         )
 
     def test_handle_object_does_not_exist(self, mock_request):

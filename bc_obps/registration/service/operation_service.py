@@ -709,9 +709,11 @@ class OperationService:
                         status=Document.FileStatus.QUARANTINED,
                     ).exists()
                 ),
-                f"Potential threat detected in "
-                f"{', '.join(operation.documents.filter(status=Document.FileStatus.QUARANTINED).values_list('file', flat=True))}. "
-                f"Please go back and replace these attachments before submitting.",
+                (
+                    f"Potential threat detected in "
+                    f"{', '.join(operation.documents.filter(status=Document.FileStatus.QUARANTINED).values_list('file', flat=True))}. "
+                    f"Please go back and replace these attachments before submitting."
+                ),
             )
             yield (
                 lambda: (

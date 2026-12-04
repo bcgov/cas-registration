@@ -28,9 +28,7 @@ class CurrentUserMiddleware:
                     {"error": "Invalid Authorization header"}, status=400
                 )
             except Exception as e:
-                logger.error(
-                    f"Unexpected error in CurrentUserMiddleware: {e}", exc_info=True
-                )
+                logger.exception(f"Unexpected error in CurrentUserMiddleware: {e}")
 
         return self.get_response(request)
 
