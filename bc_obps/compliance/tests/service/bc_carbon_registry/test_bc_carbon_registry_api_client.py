@@ -167,7 +167,7 @@ def mock_success_response():
 
 
 def assert_account_keys(entities):
-    assert sorted(list(entities[0].keys())) == sorted(
+    assert sorted(entities[0].keys()) == sorted(
         [
             "id",
             "entityId",
@@ -733,7 +733,7 @@ class TestBCCarbonRegistryAPIClient:
         assert result["numberOfElements"] == 2
         assert len(result["entities"]) == 2
         assert mock_request.call_count == 2
-        assert sorted(list(result["entities"][0].keys())) == sorted(
+        assert sorted(result["entities"][0].keys()) == sorted(
             [
                 "id",
                 "entityId",
