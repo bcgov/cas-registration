@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from common.tests.utils.helpers import BaseTestCase
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -17,7 +19,12 @@ from registration.tests.utils.bakers import user_operator_baker
 
 
 class UserOperatorModelTest(BaseTestCase):
-    fixtures = [ADDRESS_FIXTURE, CONTACT_FIXTURE, OPERATOR_FIXTURE, USER_FIXTURE]
+    fixtures: ClassVar[list[str]] = [
+        ADDRESS_FIXTURE,
+        CONTACT_FIXTURE,
+        OPERATOR_FIXTURE,
+        USER_FIXTURE,
+    ]
 
     @classmethod
     def setUpTestData(cls):

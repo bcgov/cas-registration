@@ -419,7 +419,7 @@ class TestSendNotifications:
         template_instance = EmailNotificationTemplateService.get_template_by_name(
             "Notice of Compliance Obligation Due"
         )
-        mock_calculate_outstanding_balance_tco2e.return_value = Decimal(1000.1234)
+        mock_calculate_outstanding_balance_tco2e.return_value = Decimal("1000.1234")
 
         expected_context = {
             "operator_legal_name": test_data.report_operation.operator_legal_name,
@@ -464,7 +464,7 @@ class TestSendNotifications:
         template_instance = EmailNotificationTemplateService.get_template_by_name(
             "Reminder of Compliance Obligation Due"
         )
-        mock_calculate_outstanding_balance_tco2e.return_value = Decimal(1000.1234)
+        mock_calculate_outstanding_balance_tco2e.return_value = Decimal("1000.1234")
 
         expected_context = {
             "operator_legal_name": test_data.report_operation.operator_legal_name,

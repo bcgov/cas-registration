@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from common.tests.utils.helpers import BaseTestCase
 from model_bakery.baker import make_recipe
 from registration.models import Document
@@ -5,7 +7,7 @@ from registration.tests.constants import DOCUMENT_FIXTURE, TIMESTAMP_COMMON_FIEL
 
 
 class DocumentModelTest(BaseTestCase):
-    fixtures = [DOCUMENT_FIXTURE]
+    fixtures: ClassVar[list[str]] = [DOCUMENT_FIXTURE]
 
     @classmethod
     def setUpTestData(cls):

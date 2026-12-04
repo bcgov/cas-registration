@@ -39,8 +39,8 @@ def run_e2e_integration_stub(
 
 
 __all__ = [
-    "run_e2e_integration_stub",
-    "ScenarioPayload",
     "SCENARIO_HANDLERS",
+    "ScenarioPayload",
     "e2e_sandbox",
+    "run_e2e_integration_stub",
 ]

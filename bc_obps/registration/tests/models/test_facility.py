@@ -1,4 +1,5 @@
 from itertools import cycle
+from typing import ClassVar
 
 from common.lib import pgtrigger
 from common.tests.utils.helpers import BaseTestCase
@@ -21,7 +22,7 @@ from registration.tests.constants import (
 
 
 class FacilityModelTest(BaseTestCase):
-    fixtures = [
+    fixtures: ClassVar[list[str]] = [
         ADDRESS_FIXTURE,
         USER_FIXTURE,
         CONTACT_FIXTURE,

@@ -132,7 +132,7 @@ class ELicensingAPIClient:
             return response
 
         except requests.RequestException as e:
-            logger.error(f"eLicensing API request failed: {str(e)}")
+            logger.error(f"eLicensing API request failed: {e!s}")
             raise
 
     @staticmethod
@@ -259,14 +259,14 @@ class ELicensingAPIClient:
                 return ClientResponse(**json_response)
             except ValueError as e:
                 logger.error(
-                    f"Error with client query response: {str(e)}, Response: {response.text}"
+                    f"Error with client query response: {e!s}, Response: {response.text}"
                 )
                 raise
             except Exception as e:
                 logger.error(
-                    f"Error parsing client query response: {str(e)}, Response: {response.text}"
+                    f"Error parsing client query response: {e!s}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}") from e
+                raise ValueError(f"Failed to parse API response: {e!s}") from e
         else:
             self._handle_error_response(response, "query client")
             # This line should never be reached due to raise_for_status in _handle_error_response
@@ -304,14 +304,14 @@ class ELicensingAPIClient:
                 return cast(dict[str, Any], json_response)
             except ValueError as e:
                 logger.error(
-                    f"Error with client update response: {str(e)}, Response: {response.text}"
+                    f"Error with client update response: {e!s}, Response: {response.text}"
                 )
                 raise
             except Exception as e:
                 logger.error(
-                    f"Error parsing client update response: {str(e)}, Response: {response.text}"
+                    f"Error parsing client update response: {e!s}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}") from e
+                raise ValueError(f"Failed to parse API response: {e!s}") from e
         else:
             self._handle_error_response(response, "update client")
             # This line should never be reached due to raise_for_status in _handle_error_response
@@ -347,14 +347,14 @@ class ELicensingAPIClient:
                 return cast(dict[str, Any], json_response)
             except ValueError as e:
                 logger.error(
-                    f"Error with balance query response: {str(e)}, Response: {response.text}"
+                    f"Error with balance query response: {e!s}, Response: {response.text}"
                 )
                 raise
             except Exception as e:
                 logger.error(
-                    f"Error parsing balance query response: {str(e)}, Response: {response.text}"
+                    f"Error parsing balance query response: {e!s}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}") from e
+                raise ValueError(f"Failed to parse API response: {e!s}") from e
         else:
             self._handle_error_response(response, "query balance")
             # This line should never be reached due to raise_for_status in _handle_error_response
@@ -436,14 +436,14 @@ class ELicensingAPIClient:
                 return cast(dict[str, Any], json_response)
             except ValueError as e:
                 logger.error(
-                    f"Error with fees adjustment response: {str(e)}, Response: {response.text}"
+                    f"Error with fees adjustment response: {e!s}, Response: {response.text}"
                 )
                 raise
             except Exception as e:
                 logger.error(
-                    f"Error parsing fees adjustment response: {str(e)}, Response: {response.text}"
+                    f"Error parsing fees adjustment response: {e!s}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}") from e
+                raise ValueError(f"Failed to parse API response: {e!s}") from e
         else:
             self._handle_error_response(response, "adjust fees")
             # This line should never be reached due to raise_for_status in _handle_error_response
@@ -485,14 +485,14 @@ class ELicensingAPIClient:
                 return cast(dict[str, Any], json_response)
             except ValueError as e:
                 logger.error(
-                    f"Error with fees query response: {str(e)}, Response: {response.text}"
+                    f"Error with fees query response: {e!s}, Response: {response.text}"
                 )
                 raise
             except Exception as e:
                 logger.error(
-                    f"Error parsing fees query response: {str(e)}, Response: {response.text}"
+                    f"Error parsing fees query response: {e!s}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}") from e
+                raise ValueError(f"Failed to parse API response: {e!s}") from e
         else:
             self._handle_error_response(response, "query fees")
             # This line should never be reached due to raise_for_status in _handle_error_response

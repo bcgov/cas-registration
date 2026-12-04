@@ -1,5 +1,6 @@
 import json
 import uuid
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -21,8 +22,8 @@ pytestmark = pytest.mark.django_db
 
 
 class TestHandleSourceTypeMethod:
-    gas_type_enum = ["CAS", "GGIRCS"]
-    gas_type_one_of = {"gas_type": "one_of"}
+    gas_type_enum: ClassVar[list[str]] = ["CAS", "GGIRCS"]
+    gas_type_one_of: ClassVar[dict[str, str]] = {"gas_type": "one_of"}
 
     def test_handle_source_type_schema_with_both_unit_and_fuel(self):
         json_schema = {
@@ -269,7 +270,7 @@ class TestHandleSourceTypeMethod:
         facility_id = str(uuid.uuid4())
         report_version_id = 1
 
-        activity, _ = Activity.objects.update_or_create(
+        _activity, _ = Activity.objects.update_or_create(
             id=activity_id, defaults={"name": "Test Activity"}
         )
 

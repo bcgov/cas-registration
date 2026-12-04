@@ -1,4 +1,5 @@
 import uuid
+from typing import Any, ClassVar
 
 from django.core.exceptions import FieldDoesNotExist
 from django.db import connection, models
@@ -24,7 +25,7 @@ def set_db_user_guid_for_tests():
 
 
 class BaseTestCase(TestCase):
-    field_data = []  # Override this in the child class
+    field_data: ClassVar[list[Any]] = []  # Override this in the child class
 
     def assertFieldLabel(self, instance, field_name, expected_label):
         try:
