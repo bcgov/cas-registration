@@ -173,7 +173,7 @@ def check_permission_for_role(request: HttpRequest, permission: str) -> bool:
     try:
         raise_401_if_user_not_authorized(request, **permission_config)
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001 - any authorization failure means no permission
         return False
 
 

@@ -41,8 +41,8 @@ class ScheduledTaskDiscovery:
             module_name = f"{app_name}.tasks"
             try:
                 app_tasks.update(cls.import_tasks_module(module_name))
-            except Exception as e:
-                logger.error(f"Error importing {module_name}: {e}")
+            except Exception:
+                logger.exception(f"Error importing {module_name}")
 
         return app_tasks
 
@@ -66,6 +66,6 @@ class ScheduledTaskDiscovery:
                             f"{module_name} contains non-ScheduledTaskConfig item: {type(task_config)}"
                         )
                 return result
-        except Exception as e:
-            logger.error(f"Error importing {module_name}: {e}")
+        except Exception:
+            logger.exception(f"Error importing {module_name}")
         return {}

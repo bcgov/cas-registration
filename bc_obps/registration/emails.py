@@ -82,8 +82,8 @@ def send_registration_and_boro_id_email(
                 [email_address_to_send_email_to],
                 template.id,
             )
-        except Exception as exc:
-            logger.error(f"Logger: Exception sending {template} email - {str(exc)}")
+        except Exception:
+            logger.exception(f"Logger: Exception sending {template} email")
 
 
 def send_operator_access_request_email(
@@ -129,7 +129,7 @@ def send_operator_access_request_email(
             [external_user_email_address],
             template.id,
         )
-    except Exception as exc:  # not raising exception here to avoid breaking the flow of the application
-        logger.error(
-            f"Logger: Exception sending operator access request email - {str(exc)}"
-        )
+    except (
+        Exception
+    ):  # not raising exception here to avoid breaking the flow of the application
+        logger.exception("Logger: Exception sending operator access request email")

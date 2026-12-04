@@ -278,10 +278,10 @@ def build_source_type_schema(
             valid_from__lte=config_id,
             valid_to__gte=config_id,
         )
-    except Exception:
+    except Exception as e:
         raise InternalSystemError(
             f"No schema found for activity_id {activity_id} & source_type_id {source_type_id} & configuration {config_id}"
-        )
+        ) from e
 
     # Fetch valid gas_type values for activity-sourceType pair
     config_element_for_gas_types = (

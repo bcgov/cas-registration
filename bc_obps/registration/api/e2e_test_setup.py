@@ -36,7 +36,7 @@ def setup(
                 call_command("load_reporting_fixtures", workflow)
                 call_command("load_compliance_fixtures", workflow)
                 return HttpResponse(TEST_SETUP_COMPLETE_MESSAGE, status=200)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - local/CI-only endpoint: return any setup failure as a 500
             return HttpResponse(f"Test setup failed. Reason:{e}", status=500)
     else:
         return HttpResponse(

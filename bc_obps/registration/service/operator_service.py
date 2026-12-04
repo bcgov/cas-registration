@@ -44,8 +44,10 @@ class OperatorService:
                     )
                 )
                 return OperatorSearchOut.model_validate(operator)
-            except Exception:
-                raise UserError("No matching operator found. Retry or add operator.")
+            except Exception as e:
+                raise UserError(
+                    "No matching operator found. Retry or add operator."
+                ) from e
         elif legal_name:
             try:
                 operators: QuerySet[Operator] = (
@@ -54,8 +56,10 @@ class OperatorService:
                 return [
                     OperatorSearchOut.model_validate(operator) for operator in operators
                 ]
-            except Exception:
-                raise UserError("No matching operator found. Retry or add operator.")
+            except Exception as e:
+                raise UserError(
+                    "No matching operator found. Retry or add operator."
+                ) from e
         return []
 
     @classmethod

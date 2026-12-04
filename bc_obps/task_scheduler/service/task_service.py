@@ -41,7 +41,7 @@ class TaskService:
 
         except Exception as e:
             error_message = str(e)
-            logger.error(f"Task {task.pk} failed: {error_message}")
+            logger.exception(f"Task {task.pk} failed")
             task.mark_attempt_failed(error_message)
             return False
 
