@@ -642,7 +642,7 @@ class OperationService:
         If any required information is missing, it raises an appropriate exception.
         """
 
-        def check_conditions() -> Generator[tuple[Callable[[], bool], str], None, None]:
+        def check_conditions() -> Generator[tuple[Callable[[], bool], str]]:
             yield (
                 lambda: operation.registration_purpose is not None,
                 "Operation must have a registration purpose.",

@@ -1,9 +1,5 @@
-from typing import Generic, TypeVar
-
 from ninja import Schema
 from reporting.api_v2.schema import PaginatedReportingResponseSchema
-
-TPayload = TypeVar("TPayload", bound=Schema)
 
 
 class ReportData(Schema):
@@ -11,7 +7,7 @@ class ReportData(Schema):
     operation_name: str
 
 
-class ReportingReportResponseSchema(
-    PaginatedReportingResponseSchema[TPayload], Generic[TPayload]
+class ReportingReportResponseSchema[TPayload: Schema](
+    PaginatedReportingResponseSchema[TPayload]
 ):
     report_data: ReportData

@@ -1,5 +1,3 @@
-from typing import Dict
-
 from .base import ScenarioHandler
 from .earned_credits import (
     EarnedCreditsDirectorApproveScenario,

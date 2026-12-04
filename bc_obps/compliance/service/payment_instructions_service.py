@@ -24,7 +24,7 @@ class PaymentInstructionsService:
         cls,
         compliance_report_version_id: int,
         invoice_type: ComplianceInvoiceTypes = ComplianceInvoiceTypes.OBLIGATION,
-    ) -> tuple[Generator[bytes, None, None], str, int]:
+    ) -> tuple[Generator[bytes], str, int]:
         """
         Generate a PDF payment instructions and return a generator that yields chunks of the PDF data.
 
