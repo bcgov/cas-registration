@@ -16,13 +16,13 @@ class EventBaseModelMixin(BaseTestCase):
 
     def create_event_with_operation_only(self, *args, **kwargs):
         event = self.model.objects.create(
-            operation=self.operation, effective_date=timezone.now(), *args, **kwargs
+            *args, operation=self.operation, effective_date=timezone.now(), **kwargs
         )
         self.assertIsNotNone(event)
 
     def create_event_with_facilities_only(self, *args, **kwargs):
         event = self.model.objects.create(
-            effective_date=timezone.now(), *args, **kwargs
+            *args, effective_date=timezone.now(), **kwargs
         )
         event.facilities.set([self.facility1, self.facility2])
         self.assertIsNotNone(event)
@@ -35,7 +35,7 @@ class EventBaseModelMixin(BaseTestCase):
             msg="An event must have either an operation or facilities, but not both.",
         ):
             event = self.model.objects.create(
-                effective_date=timezone.now(), operation=self.operation, *args, **kwargs
+                *args, effective_date=timezone.now(), operation=self.operation, **kwargs
             )
             event.facilities.set([self.facility1])
 
@@ -47,7 +47,7 @@ class EventBaseModelMixin(BaseTestCase):
             msg="An event must have either an operation or facilities, but not both.",
         ):
             event = self.model.objects.create(
-                effective_date=timezone.now(), *args, **kwargs
+                *args, effective_date=timezone.now(), **kwargs
             )
             event.facilities.set([self.facility1, self.facility2])
             event.operation = self.operation

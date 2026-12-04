@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
+from common.exceptions import UserError
 from common.lib import pgtrigger
 from common.service.email.email_service import EmailService
 from common.tests.utils.test_files import create_test_file
@@ -552,7 +553,10 @@ class TestOperationService:
             postal_code="H0H0H0",
         )
 
-        with pytest.raises(Exception):
+        with pytest.raises(
+            UserError,
+            match="Cannot update first name, last name, or email of existing contact.",
+        ):
             OperationService.create_operation_representative(
                 approved_user_operator.user.user_guid, operation.id, bad_payload
             )
@@ -993,7 +997,7 @@ class TestOperationServiceV2UpdateOperation:
             bc_corporate_registry_number="abc1234567",
         )
         # random operator's operation
-        baker.make_recipe(
+        random_operation = baker.make_recipe(
             "registration.tests.utils.operation",
             operator=random_operator,
             registration_purpose="Potential Reporting Operation",
@@ -1008,8 +1012,10 @@ class TestOperationServiceV2UpdateOperation:
             process_flow_diagram=create_test_file("test.pdf"),
             boundary_map=create_test_file("test1.pdf"),
         )
-        with pytest.raises(Exception):
-            OperationService.update_operation(user.user_guid, payload)
+        with pytest.raises(Exception, match=UNAUTHORIZED_MESSAGE):
+            OperationService.update_operation(
+                user.user_guid, payload, random_operation.id
+            )
 
     @staticmethod
     def test_update_operation():
