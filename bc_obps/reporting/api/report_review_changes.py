@@ -1,3 +1,5 @@
+import json
+
 from common.service.error_service.custom_codes_4xx import custom_codes_4xx
 from django.http import HttpRequest
 from reporting.constants import EMISSIONS_REPORT_TAGS
@@ -17,10 +19,9 @@ from .router import router
 
 @router.get(
     "/report-version/{version_id}/show-diff",
-    response={200: bool, custom_codes_4xx: Message},
+    response={200: str, custom_codes_4xx: Message},
     tags=EMISSIONS_REPORT_TAGS,
     description="Determines if the report should show a diff for the given report version.",
-    auth=approved_industry_user_report_version_composite_auth,
 )
 def get_report_should_show_diff(
     request: HttpRequest, version_id: int
@@ -60,7 +61,7 @@ def get_report_should_show_diff(
         if current_hashes.get(facility_id) != previous_hashes.get(facility_id)
     ]
 
-    return 200, bool(changed_facility_reports)
+    return 200, json.dumps(changed_facility_reports)
 
 
 @router.get(
