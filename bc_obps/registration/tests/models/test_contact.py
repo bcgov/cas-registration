@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import ClassVar
 
 from common.tests.utils.helpers import BaseTestCase
 from django.db import IntegrityError, ProgrammingError, transaction
@@ -20,7 +21,12 @@ from rls.tests.helpers import (
 
 
 class ContactModelTest(BaseTestCase):
-    fixtures = [ADDRESS_FIXTURE, USER_FIXTURE, CONTACT_FIXTURE, OPERATOR_FIXTURE]
+    fixtures: ClassVar[list[str]] = [
+        ADDRESS_FIXTURE,
+        USER_FIXTURE,
+        CONTACT_FIXTURE,
+        OPERATOR_FIXTURE,
+    ]
 
     @classmethod
     def setUpTestData(cls):

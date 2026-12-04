@@ -65,16 +65,16 @@ target-version = "py313"
 extend-exclude = ["common/lib/pgtrigger", "*/migrations/*.py"]
 force-exclude = true # honour excludes when editors pass file paths explicitly
 
-[tool.ruff.lint]
-ignore = [
-  "RUF",
-]
-
 [tool.ruff.lint.per-file-ignores]
 # API package `__init__.py` files import every endpoint module so its routes register on the
 # router; those imports are side effects, not unused
 "*/api/__init__.py" = ["F401"]
 "*/api_v2/__init__.py" = ["F401"]
+# RUF012 can't see base classes in other modules (astral-sh/ruff#5243, #5639): models only hold
+# Django `Meta`/`Rls` declarative options, and in ninja schemas `ClassVar` would remove fields
+"{common,compliance,registration,reporting,task_scheduler}/models/**" = ["RUF012"]
+"{common,compliance,registration,reporting}/schema/**" = ["RUF012"]
+"reporting/api_v2/**/*schema.py" = ["RUF012"] # api_v2 keeps schemas next to their endpoints
 
 [tool.ruff.lint.flake8-bugbear]
 # Django Ninja declares request params via call defaults (e.g. `filters: Schema = Query(...)`).

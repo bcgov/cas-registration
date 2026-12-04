@@ -1,6 +1,6 @@
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import Any, ClassVar
 
 from compliance.models import (
     ComplianceObligation,
@@ -23,7 +23,7 @@ class PayObligationScenario(ScenarioHandler):
 
     # Two partial payments that leave a balance owing (initial obligation is
     # $1,000,968.64), so the obligation remains not fully met.
-    DEFAULT_PAYMENTS: list[dict[str, Any]] = [
+    DEFAULT_PAYMENTS: ClassVar[list[dict[str, Any]]] = [
         {
             "amount": "500000.00",
             "received_date": "2025-12-18",

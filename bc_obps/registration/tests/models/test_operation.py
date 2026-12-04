@@ -1,4 +1,5 @@
 from itertools import cycle
+from typing import ClassVar
 
 from common.tests.utils.helpers import BaseTestCase
 from django.core.exceptions import ValidationError
@@ -33,7 +34,7 @@ from rls.tests.helpers import (
 
 
 class OperationModelTest(BaseTestCase):
-    fixtures = [
+    fixtures: ClassVar[list[str]] = [
         ADDRESS_FIXTURE,
         USER_FIXTURE,
         CONTACT_FIXTURE,

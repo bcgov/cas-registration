@@ -144,7 +144,7 @@ class ReportComplianceSummarProductyRlsTest(BaseTestCase):
                     SET allocated_compliance_emissions = %s
                     WHERE id = %s
                 """,
-                (Decimal(20.00), report_compliance_summary_product_2010_draft.id),
+                (Decimal(20), report_compliance_summary_product_2010_draft.id),
             )
             return cursor.rowcount
 
@@ -155,7 +155,7 @@ class ReportComplianceSummarProductyRlsTest(BaseTestCase):
                     SET allocated_compliance_emissions = %s
                     WHERE id = %s
                 """,
-                (Decimal(20.00), report_compliance_summary_product_2013_draft.id),
+                (Decimal(20), report_compliance_summary_product_2013_draft.id),
             )
             return cursor.rowcount
 

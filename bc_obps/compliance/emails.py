@@ -39,7 +39,7 @@ def _send_email_or_raise(
                 template.pk,
             )
     except Exception as exc:
-        logger.error(f"Exception sending {template} email to recipients - {str(exc)}")
+        logger.error(f"Exception sending {template} email to recipients - {exc!s}")
         # If we're in the local environment, we don't need to send emails, so we shouldn't raise an error if they fail
         environment = settings.ENVIRONMENT
         if environment != "local":

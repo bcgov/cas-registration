@@ -60,12 +60,12 @@ def retrieve_pulp_and_paper_biogenic_emissions_split_default(
     except KeyError as e:
         # Issues with the format of the data
         raise KeyError(
-            f"Biogenic industrial process emissions data: key error at {str(e)}"
+            f"Biogenic industrial process emissions data: key error at {e!s}"
         )
 
     return BiogenicEmissionsSplit(
-        chemical_pulp_percentage / Decimal(100.0),
-        lime_recovered_by_kiln_percentage / Decimal(100.0),
+        chemical_pulp_percentage / Decimal(100),
+        lime_recovered_by_kiln_percentage / Decimal(100),
     )
 
 

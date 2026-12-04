@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from common.tests.utils.helpers import BaseTestCase
 from registration.models import (
     WellAuthorizationNumber,
@@ -16,7 +18,7 @@ from registration.tests.constants import (
 
 
 class WellAuthorizationNumberTest(BaseTestCase):
-    fixtures = [
+    fixtures: ClassVar[list[str]] = [
         ADDRESS_FIXTURE,
         USER_FIXTURE,
         CONTACT_FIXTURE,

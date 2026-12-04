@@ -1,4 +1,5 @@
 import json
+from typing import Any, ClassVar
 from unittest.mock import MagicMock, patch
 
 from common.tests.utils.test_files import create_test_file
@@ -70,7 +71,7 @@ class TestOperationsEndpoint(CommonTestSetup):
 
 
 class TestPostOperationsEndpoint(CommonTestSetup):
-    mock_payload = {
+    mock_payload: ClassVar[dict[str, Any]] = {
         "registration_purpose": "Reporting Operation",
         "regulated_products": [1],
         "name": "op name",

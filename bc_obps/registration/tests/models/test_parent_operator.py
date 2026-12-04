@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from common.tests.utils.helpers import BaseTestCase
 from model_bakery.baker import make_recipe
 from registration.models import ParentOperator
@@ -16,7 +18,7 @@ from rls.tests.helpers import (
 
 
 class ParentOperatorModelTest(BaseTestCase):
-    fixtures = [
+    fixtures: ClassVar[list[str]] = [
         USER_FIXTURE,
         ADDRESS_FIXTURE,
         CONTACT_FIXTURE,
