@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-import common.lib.pgtrigger as pgtrigger
+from common.lib import pgtrigger
 from django.core.files.base import ContentFile
 from django.db.models import Q
 from django.test import TestCase

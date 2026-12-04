@@ -393,7 +393,6 @@ class TransferEventService:
             transfer_id, user_guid
         )
         transfer_event.delete()
-        return None
 
     @classmethod
     def _update_operation_transfer_event(

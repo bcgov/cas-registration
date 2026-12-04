@@ -277,7 +277,7 @@ class Operation(TimeStampedModel):
 
         # if the operation already has a BORO ID, do nothing
         if self.bc_obps_regulated_operation:
-            return None
+            return
 
         current_year_last_digits = (
             timezone.now().year % 100

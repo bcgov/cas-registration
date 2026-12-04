@@ -13,7 +13,7 @@ def generate_unique_bcghg_id_for_operation_or_facility(
     """
     # if the operation or facility already has a BCGHG ID, do nothing
     if record.bcghg_id:
-        return None
+        return
 
     operation = record.operation if isinstance(record, Facility) else record
 

@@ -1,7 +1,7 @@
 from decimal import Decimal
 
-import common.lib.pgtrigger as pgtrigger
 import pytest
+from common.lib import pgtrigger
 from compliance.models import (
     ComplianceReportVersion,
     ComplianceReportVersionManualHandling,
