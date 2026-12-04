@@ -17,7 +17,7 @@ class BusinessRoleModelTest(BaseTestCase):
             ["Senior Officer", "Operation Representative", "Authorized Signing Officer"]
         )
         existing_roles = sorted(
-            list(BusinessRole.objects.values_list("role_name", flat=True))
+            BusinessRole.objects.values_list("role_name", flat=True)
         )
 
         self.assertEqual(len(existing_roles), len(expected_roles))

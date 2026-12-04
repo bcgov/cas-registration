@@ -97,7 +97,7 @@ class TestInitialData(TestCase):
         )
 
         existing_source_types = sorted(
-            list(SourceType.objects.values_list("name", flat=True))
+            SourceType.objects.values_list("name", flat=True)
         )
         for element in existing_source_types:
             if element not in expected_source_types:
