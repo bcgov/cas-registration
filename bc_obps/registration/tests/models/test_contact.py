@@ -122,13 +122,12 @@ class ContactTriggerTests(TestCase):
 
     def test_duplicate_email_for_same_operator_not_allowed(self):
         """Test that can't create 2 contacts for same operator with same email address"""
-        with transaction.atomic():
-            with self.assertRaises(IntegrityError):
-                baker.make_recipe(
-                    "registration.tests.utils.contact",
-                    email=self.senior_officer_contact.email,
-                    operator=self.senior_officer_contact.operator,
-                )
+        with transaction.atomic(), self.assertRaises(IntegrityError):
+            baker.make_recipe(
+                "registration.tests.utils.contact",
+                email=self.senior_officer_contact.email,
+                operator=self.senior_officer_contact.operator,
+            )
 
     def test_duplicate_email_for_same_operator_when_contact_archived(self):
         """Test that can create a new contact for an operator when an archived contact with the same email address already exists"""

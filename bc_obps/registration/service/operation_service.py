@@ -627,11 +627,9 @@ class OperationService:
         This function checks whether the expected data for new-entrant operations has been saved.
         Date of first shipment is no longer required for 2025+ registrations.
         """
-        if not operation.documents.filter(
+        return operation.documents.filter(
             type=DocumentType.objects.get(name="new_entrant_application")
-        ).exists():
-            return False
-        return True
+        ).exists()
 
     @classmethod
     def raise_exception_if_operation_missing_registration_information(

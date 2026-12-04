@@ -28,9 +28,7 @@ class BaseTestCase(TestCase):
     def assertFieldLabel(self, instance, field_name, expected_label):
         try:
             field = instance._meta.get_field(field_name)
-            if isinstance(field, models.ManyToOneRel) or isinstance(
-                field, models.ManyToManyRel
-            ):
+            if isinstance(field, (models.ManyToOneRel, models.ManyToManyRel)):
                 # If the field is a ManyToOneRel or ManyToManyRel, get the field from the related model
                 self.assertEqual(field.related_model._meta.verbose_name, expected_label)
             else:

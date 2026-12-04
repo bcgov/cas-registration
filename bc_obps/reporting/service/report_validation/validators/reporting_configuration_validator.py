@@ -69,7 +69,7 @@ def validate_reporting_fields(
     )
 
     for record in methodology_records:
-        reported_slugs = {r.replace("FieldUnits", "") for r in record.json_data.keys()}
+        reported_slugs = {r.replace("FieldUnits", "") for r in record.json_data}
         allowed_slugs = set(record.allowed_slugs)
 
         if not reported_slugs.issubset(allowed_slugs):
