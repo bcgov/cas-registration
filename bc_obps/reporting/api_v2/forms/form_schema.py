@@ -1,10 +1,7 @@
-from typing import Generic, TypeVar
 from uuid import UUID
 
 from ninja import Schema
 from reporting.api_v2.schema import ReportingResponseSchema
-
-TPayload = TypeVar("TPayload", bound="Schema")
 
 
 class CommonProgramDataSchema(Schema):
@@ -24,7 +21,7 @@ class CommonOperationDataSchema(Schema):
     is_operation_opted_out: bool
 
 
-class ReportingFormSchema(ReportingResponseSchema[TPayload], Generic[TPayload]):
+class ReportingFormSchema[TPayload: Schema](ReportingResponseSchema[TPayload]):
     report_data: CommonProgramDataSchema | None = None
     facility_data: CommonFacilityDataSchema | None = None
     operation_data: CommonOperationDataSchema | None = None

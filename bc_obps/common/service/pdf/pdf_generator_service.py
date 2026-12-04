@@ -24,7 +24,7 @@ class PDFGeneratorService:
         context: dict[str, Any],
         filename: str,
         logo_file_name: str | None = None,
-    ) -> tuple[Generator[bytes, None, None], str, int]:
+    ) -> tuple[Generator[bytes], str, int]:
         """
         Generate a PDF document from an HTML template and return a generator that yields chunks of the PDF data.
 
@@ -61,7 +61,7 @@ class PDFGeneratorService:
 
         total_size = len(pdf_file) if pdf_file else 0
 
-        def pdf_generator() -> Generator[bytes, None, None]:
+        def pdf_generator() -> Generator[bytes]:
             for i in range(0, total_size, cls.CHUNK_SIZE):
                 yield pdf_file[i : i + cls.CHUNK_SIZE] if pdf_file else b""
 

@@ -38,7 +38,7 @@ a generic PDF response.
 class ElicensingInvoiceGeneratorService:
     @classmethod
     def create_pdf_response(
-        cls, pdf: tuple[Generator[bytes, None, None], str, int] | dict[str, Any]
+        cls, pdf: tuple[Generator[bytes], str, int] | dict[str, Any]
     ) -> StreamingHttpResponse:
         # If result is an error dictionary, stream it back with status 400
         if isinstance(pdf, dict) and "errors" in pdf:
@@ -61,7 +61,7 @@ class ElicensingInvoiceGeneratorService:
     def generate_obligation_invoice_pdf(
         cls,
         compliance_report_version_id: int,
-    ) -> tuple[Generator[bytes, None, None], str, int] | dict[str, Any]:
+    ) -> tuple[Generator[bytes], str, int] | dict[str, Any]:
         """
         Generates a PDF invoice for compliance obligation.
         Args:
@@ -161,7 +161,7 @@ class ElicensingInvoiceGeneratorService:
     def generate_automatic_overdue_penalty_invoice_pdf(
         cls,
         compliance_report_version_id: int,
-    ) -> tuple[Generator[bytes, None, None], str, int] | dict[str, Any]:
+    ) -> tuple[Generator[bytes], str, int] | dict[str, Any]:
         """
         Generates a PDF invoice for compliance obligation's automatic penalty.
 
@@ -258,7 +258,7 @@ class ElicensingInvoiceGeneratorService:
     def generate_late_submission_penalty_invoice_pdf(
         cls,
         compliance_report_version_id: int,
-    ) -> tuple[Generator[bytes, None, None], str, int] | dict[str, Any]:
+    ) -> tuple[Generator[bytes], str, int] | dict[str, Any]:
         """Generates a PDF invoice for a compliance obligation's late submission penalty.
 
         This mirrors generate_automatic_overdue_penalty_invoice_pdf but targets the
