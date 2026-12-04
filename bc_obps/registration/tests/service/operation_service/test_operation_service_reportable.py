@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
@@ -157,3 +158,56 @@ class TestOperationServiceReportable:
         )
         # No results for operation that should be ignored
         assert len([x for x in results if x.get("operation_name") == "Ignored Op"]) == 0
+
+    @staticmethod
+    @patch(
+        "registration.service.data_access_service.user_service.UserDataAccessService.get_user_operator_by_user"
+    )
+    @patch(
+        "reporting.service.reporting_year_service.ReportingYearService.get_previous_reporting_years"
+    )
+    def test_list_previous_reportable_operations_transfer_effective_dec_31(
+        mock_get_previous_reporting_years: MagicMock,
+        mock_get_user_operator: MagicMock,
+    ):
+        # Transfer effective Dec 31 (stored at 09:00 UTC): the year belongs to the previous operator, matching erc.report RLS
+        from_user_operator = baker.make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
+        to_user_operator = baker.make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
+        mock_get_previous_reporting_years.return_value = [
+            MagicMock(reporting_year=2092),
+            MagicMock(reporting_year=2091),
+        ]
+
+        operation = baker.make_recipe(
+            "registration.tests.utils.operation",
+            operator=to_user_operator.operator,
+            status=Operation.Statuses.REGISTERED,
+            type=Operation.Types.LFO,
+        )
+        transfer_date = datetime(2091, 12, 31, 9, tzinfo=UTC)
+        baker.make_recipe(
+            "registration.tests.utils.operation_designated_operator_timeline",
+            operation=operation,
+            operator=from_user_operator.operator,
+            start_date=datetime(2090, 1, 1, tzinfo=UTC),
+            end_date=transfer_date,
+        )
+        baker.make_recipe(
+            "registration.tests.utils.operation_designated_operator_timeline",
+            operation=operation,
+            operator=to_user_operator.operator,
+            start_date=transfer_date,
+            end_date=None,
+        )
+
+        mock_get_user_operator.return_value = from_user_operator
+        from_results = OperationService.list_previous_reportable_operations(uuid4())
+        assert [x["reporting_year"] for x in from_results] == [2091]
+
+        mock_get_user_operator.return_value = to_user_operator
+        to_results = OperationService.list_previous_reportable_operations(uuid4())
+        assert [x["reporting_year"] for x in to_results] == [2092]
