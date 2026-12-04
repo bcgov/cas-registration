@@ -32,7 +32,7 @@ def is_external_url(url: str, base: str) -> bool:
 
 def is_local_url(url: str) -> bool:
     """Check if URL is localhost/127.0.0.1 (allowed through HTTP mocking)."""
-    return url.startswith("http://localhost") or url.startswith("http://127.0.0.1")
+    return url.startswith(("http://localhost", "http://127.0.0.1"))
 
 
 def extract_user_guid_from_authorization_header(request: HttpRequest) -> UUID | None:

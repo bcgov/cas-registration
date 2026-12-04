@@ -18,17 +18,17 @@ class Command(BaseCommand):
                     username=superuser_username, password=superuser_password
                 )
                 self.stdout.write(self.style.SUCCESS("Superuser created successfully"))
-                return None
+                return
             except IntegrityError:
                 self.stdout.write(self.style.ERROR("Superuser already exists."))
-                return None
+                return
             except Exception as e:
                 self.stdout.write(
                     self.style.ERROR(
                         f"An error occurred while creating the superuser: {str(e)}"
                     )
                 )
-                return None
+                return
 
         self.stdout.write(self.style.ERROR("Superuser credentials not found."))
         raise Exception("Superuser credentials not found.")

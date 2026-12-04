@@ -1,8 +1,8 @@
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
-import common.lib.pgtrigger as pgtrigger
 import pytest
+from common.lib import pgtrigger
 from compliance.models import ComplianceReportVersion
 from compliance.service.supplementary_version_service.increased_obligation_handler import (
     IncreasedObligationHandler,

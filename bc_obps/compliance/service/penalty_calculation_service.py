@@ -485,8 +485,6 @@ class PenaltyCalculationService:
         compliance_penalty.invoice_number = invoice_response.invoiceNumber
         compliance_penalty.save()
 
-        return None
-
     @staticmethod
     def get_maximum_penalty(obligation: ComplianceObligation) -> Decimal | None:
         """
