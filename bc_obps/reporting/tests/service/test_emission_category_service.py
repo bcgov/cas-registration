@@ -386,20 +386,20 @@ class TestEmissionCategoryService(TestCase):
                 report_activity_2.facility_report.id, 1
             )
         )
-        assert ti1_flaring_return_value == Decimal("101")
-        assert ti2_flaring_return_value == Decimal("45")
+        assert ti1_flaring_return_value == Decimal(101)
+        assert ti2_flaring_return_value == Decimal(45)
 
         operation_flaring_return_value = EmissionCategoryService.get_total_emissions_by_emission_category_and_version(
             test_infrastructure.report_version.id, 1
         )
-        assert operation_flaring_return_value == Decimal("146")
+        assert operation_flaring_return_value == Decimal(146)
 
         # assert that the emissions from different facilities are properly aggregated by operation
         operation_summary = EmissionCategoryService.get_all_category_totals_by_version(
             test_infrastructure.report_version.id
         )
         assert operation_summary == {
-            "flaring": Decimal("146"),
+            "flaring": Decimal(146),
             "fugitive": Decimal("154.4151"),
             "industrial_process": 0,
             "onsite": 0,

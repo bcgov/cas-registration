@@ -100,24 +100,24 @@ class TestReportFinalReview(CommonTestSetup):
             report_version=self.report_version,
             facility_report=self.facility_report,
             product_id=self.regulated_product_1.id,
-            annual_production=Decimal("100002"),
-            production_data_apr_dec=Decimal("50000"),
+            annual_production=Decimal(100002),
+            production_data_apr_dec=Decimal(50000),
         )
         self.report_product_2 = make_recipe(
             "reporting.tests.utils.report_product",
             report_version=self.report_version,
             facility_report=self.facility_report,
             product_id=self.regulated_product_2.id,
-            annual_production=Decimal("100000"),
-            production_data_apr_dec=Decimal("1000"),
+            annual_production=Decimal(100000),
+            production_data_apr_dec=Decimal(1000),
         )
         self.report_product_3 = make_recipe(
             "reporting.tests.utils.report_product",
             report_version=self.report_version,
             facility_report=self.facility_report,
             product_id=self.unregulated_product.id,
-            annual_production=Decimal("0"),
-            production_data_apr_dec=Decimal("0"),
+            annual_production=Decimal(0),
+            production_data_apr_dec=Decimal(0),
         )
         self.product_emission_intensity_1 = ProductEmissionIntensity.objects.create(
             product=self.regulated_product_1,

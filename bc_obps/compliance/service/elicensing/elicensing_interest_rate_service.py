@@ -68,7 +68,7 @@ class ElicensingInterestRateService:
                 periods[index + 1] if index < len(periods) - 1 else None
             )
             # Convert to Decimal and divide by 100, then quantize to 6 decimal places
-            decimal_rate = Decimal(str(period.rate)) / Decimal("100")
+            decimal_rate = Decimal(str(period.rate)) / Decimal(100)
             quantized_rate = decimal_rate.quantize(Decimal("0.000001"))
             ElicensingInterestRate.objects.create(
                 start_date=start_date,

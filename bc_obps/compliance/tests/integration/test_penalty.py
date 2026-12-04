@@ -135,7 +135,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
             "reporting.tests.utils.report_compliance_summary",
             report_version=self.supplementary_report_version,
             excess_emissions=new_excess_emissions,
-            credited_emissions=Decimal("0"),
+            credited_emissions=Decimal(0),
         )
 
         handle_report_submission(
@@ -223,7 +223,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
         mock_penalty_invoice.side_effect = self._fake_create_penalty_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_post_invoice(Decimal("100"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(100))
 
         # Set dates: obligation created after deadline
         self._set_obligation_dates(
@@ -260,7 +260,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
             days=1
         )
         assert auto_penalty.accrual_final_date == self.PAYMENT_DATE_BEFORE_DUE
-        assert auto_penalty.penalty_amount > Decimal("0")
+        assert auto_penalty.penalty_amount > Decimal(0)
 
         # Accrual records created (one per day of accrual)
         expected_days = (
@@ -315,7 +315,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
         mock_penalty_invoice.side_effect = self._fake_create_penalty_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_post_invoice(Decimal("100"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(100))
 
         self._set_obligation_dates(
             self.initial_obligation,
@@ -348,7 +348,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
             days=1
         )
         assert auto_penalty.accrual_final_date == self.PAYMENT_DATE_AFTER_DUE
-        assert auto_penalty.penalty_amount > Decimal("0")
+        assert auto_penalty.penalty_amount > Decimal(0)
 
         expected_days = (
             self.PAYMENT_DATE_AFTER_DUE - self.COMPLIANCE_DEADLINE
@@ -406,7 +406,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
         mock_penalty_invoice.side_effect = self._fake_create_penalty_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_post_invoice(Decimal("100"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(100))
 
         self._set_obligation_dates(
             self.initial_obligation,
@@ -443,7 +443,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
             compliance_obligation=self.initial_obligation,
             penalty_type=CompliancePenalty.PenaltyType.AUTOMATIC_OVERDUE,
         )
-        assert auto_penalty.penalty_amount > Decimal("0")
+        assert auto_penalty.penalty_amount > Decimal(0)
 
     # ------------------------------------------------------------------
     # Test 3: Supplementary, paid before due date
@@ -478,10 +478,10 @@ class TestPenalty(ComplianceIntegrationTestBase):
         mock_penalty_invoice.side_effect = self._fake_create_penalty_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_post_invoice(Decimal("100"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(100))
 
         # Submit supplementary with increased emissions (routes to IncreasedObligationHandler)
-        self._submit_supplementary_with_increased_obligation(Decimal("200"))
+        self._submit_supplementary_with_increased_obligation(Decimal(200))
 
         # Set supplementary obligation dates: created after deadline
         self._set_obligation_dates(
@@ -514,7 +514,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
             penalty_type=CompliancePenalty.PenaltyType.LATE_SUBMISSION,
         )
         assert late_penalty.status == CompliancePenalty.Status.NOT_PAID
-        assert late_penalty.penalty_amount > Decimal("0")
+        assert late_penalty.penalty_amount > Decimal(0)
 
         # Late submission accrual records
         expected_late_days = (
@@ -569,9 +569,9 @@ class TestPenalty(ComplianceIntegrationTestBase):
         mock_penalty_invoice.side_effect = self._fake_create_penalty_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_post_invoice(Decimal("100"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(100))
 
-        self._submit_supplementary_with_increased_obligation(Decimal("200"))
+        self._submit_supplementary_with_increased_obligation(Decimal(200))
 
         self._set_obligation_dates(
             self.supplementary_obligation,
@@ -603,7 +603,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
             penalty_type=CompliancePenalty.PenaltyType.LATE_SUBMISSION,
         )
         assert late_penalty.status == CompliancePenalty.Status.NOT_PAID
-        assert late_penalty.penalty_amount > Decimal("0")
+        assert late_penalty.penalty_amount > Decimal(0)
 
         expected_late_days = (
             self.PAYMENT_DATE_AFTER_DUE - self.COMPLIANCE_DEADLINE
@@ -625,7 +625,7 @@ class TestPenalty(ComplianceIntegrationTestBase):
             days=1
         )
         assert auto_penalty.accrual_final_date == self.PAYMENT_DATE_AFTER_DUE
-        assert auto_penalty.penalty_amount > Decimal("0")
+        assert auto_penalty.penalty_amount > Decimal(0)
 
         expected_auto_days = (
             self.PAYMENT_DATE_AFTER_DUE - self.INVOICE_DUE_DATE

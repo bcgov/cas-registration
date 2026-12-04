@@ -95,7 +95,7 @@ class TestComplianceAdjustmentService:
         # API call
         ComplianceAdjustmentService.create_adjustment(
             compliance_report_version_id=test_data.compliance_report_version.id,
-            adjustment_total=Decimal("160"),
+            adjustment_total=Decimal(160),
         )
 
         # Assertions
@@ -146,7 +146,7 @@ class TestComplianceAdjustmentService:
 
         ComplianceAdjustmentService.create_adjustment(
             compliance_report_version_id=test_data.compliance_report_version.id,
-            adjustment_total=Decimal("-160"),
+            adjustment_total=Decimal(-160),
             date_adjustment_to_fee_date=True,
         )
 
@@ -170,7 +170,7 @@ class TestComplianceAdjustmentService:
         with pytest.raises(ValueError) as excinfo:
             ComplianceAdjustmentService.create_adjustment(
                 compliance_report_version_id=test_data.compliance_report_version.id,
-                adjustment_total=Decimal("160"),
+                adjustment_total=Decimal(160),
             )
 
         assert "Failed to adjust fees" in str(excinfo.value)
@@ -186,7 +186,7 @@ class TestComplianceAdjustmentService:
         with pytest.raises(ValueError) as excinfo:
             ComplianceAdjustmentService.create_adjustment(
                 compliance_report_version_id=test_data.compliance_report_version.id,
-                adjustment_total=Decimal("160"),
+                adjustment_total=Decimal(160),
             )
 
         assert "No elicensing invoice found" in str(excinfo.value)
@@ -200,7 +200,7 @@ class TestComplianceAdjustmentService:
         test_data = ComplianceTestHelper.build_test_data(
             crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
         )
-        amount = Decimal("160")
+        amount = Decimal(160)
 
         # Mock transaction.on_commit to execute the callback immediately
         def mock_on_commit(callback):
@@ -257,7 +257,7 @@ class TestComplianceAdjustmentService:
             create_invoice_data=True,
             previous_data=test_data,
         )
-        amount = Decimal("160")
+        amount = Decimal(160)
         reason = ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT
 
         # Mock transaction.on_commit to execute the callback immediately

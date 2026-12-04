@@ -555,7 +555,7 @@ class PenaltyCalculationService:
             payments = cls.sum_payments_before_date(invoice, current_date)
             adjustments = cls.sum_adjustments_before_date(invoice, current_date)
             penalty_amount = max(
-                Decimal("0"), (base - payments + adjustments) * daily_penalty_rate
+                Decimal(0), (base - payments + adjustments) * daily_penalty_rate
             )  # max of 0 to prevent negative penalty accrual edge case
             daily_compounding = (
                 accumulated_penalty + accumulated_compounding
@@ -856,7 +856,7 @@ class PenaltyCalculationService:
         ).interest_rate
 
         days_in_year = (
-            Decimal("366") if calendar.isleap(date_to_check.year) else Decimal("365")
+            Decimal(366) if calendar.isleap(date_to_check.year) else Decimal(365)
         )
 
         return annual_rate / days_in_year
@@ -917,7 +917,7 @@ class PenaltyCalculationService:
             outstanding_base = base - payments + adjustments
             principal_for_interest = outstanding_base + accumulated_compounding
             penalty_amount = max(
-                Decimal("0"), principal_for_interest * daily_rate
+                Decimal(0), principal_for_interest * daily_rate
             )  # max of 0 to prevent negative penalty accrual edge case
             uncompounded_penalty += penalty_amount
             accumulated_penalty += penalty_amount

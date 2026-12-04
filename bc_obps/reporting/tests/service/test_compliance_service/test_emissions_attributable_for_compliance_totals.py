@@ -52,15 +52,15 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
         mock_unregulated.return_value = UnregulatedProductsAllocation(
             products=[
                 UnregulatedProductAllocation(
-                    product_name="A", allocated_emissions=Decimal("10")
+                    product_name="A", allocated_emissions=Decimal(10)
                 ),
                 UnregulatedProductAllocation(
-                    product_name="B", allocated_emissions=Decimal("17")
+                    product_name="B", allocated_emissions=Decimal(17)
                 ),
             ],
-            excluded_by_fuels=Decimal("3"),
-            non_useful_venting=Decimal("2"),
-            fugitive=Decimal("1"),
+            excluded_by_fuels=Decimal(3),
+            non_useful_venting=Decimal(2),
+            fugitive=Decimal(1),
         )
 
         # 2025 rounding (half up): 1000.00005 -> 1000.0001
@@ -68,17 +68,17 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
             1, use_legacy_rounding=False
         ) == EmissionsAttributableForComplianceTotals(
             attributable_for_reporting=Decimal("1000.0001"),
-            excluded_by_fuels=Decimal("6"),
-            non_useful_venting=Decimal("4"),
-            fugitive=Decimal("5"),
-            remaining_npnc=Decimal("6"),
+            excluded_by_fuels=Decimal(6),
+            non_useful_venting=Decimal(4),
+            fugitive=Decimal(5),
+            remaining_npnc=Decimal(6),
             # 10 + 17 allocated to unregulated products, less the 3 excluded by fuels, 2 non-useful venting,
             # 1 fugitive and 6 remaining NPNC allocated to them and subtracted on their own lines
-            allocated_to_unregulated_products=Decimal("15"),
+            allocated_to_unregulated_products=Decimal(15),
             annual_emissions_attributable_for_compliance=Decimal("964.0001"),
-            unregulated_products_excluded_by_fuels=Decimal("3"),
-            unregulated_products_non_useful_venting=Decimal("2"),
-            unregulated_products_fugitive=Decimal("1"),
+            unregulated_products_excluded_by_fuels=Decimal(3),
+            unregulated_products_non_useful_venting=Decimal(2),
+            unregulated_products_fugitive=Decimal(1),
             attributable_for_reporting_rows=[
                 EmissionsAttributableForComplianceEmissionRow(
                     activity="Activity",
@@ -92,7 +92,7 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
                     activity="Activity",
                     source_type="Source type",
                     fuel_name=None,
-                    emissions=Decimal("6"),
+                    emissions=Decimal(6),
                 )
             ],
             non_useful_venting_rows=[
@@ -100,7 +100,7 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
                     activity="Activity",
                     source_type="Source type",
                     fuel_name=None,
-                    emissions=Decimal("4"),
+                    emissions=Decimal(4),
                 )
             ],
             fugitive_rows=[
@@ -108,7 +108,7 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
                     activity="Activity",
                     source_type="Source type",
                     fuel_name=None,
-                    emissions=Decimal("5"),
+                    emissions=Decimal(5),
                 )
             ],
             remaining_npnc_rows=[
@@ -116,15 +116,15 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
                     activity="Activity",
                     source_type="Source type",
                     fuel_name=None,
-                    emissions=Decimal("6"),
+                    emissions=Decimal(6),
                 )
             ],
             unregulated_product_rows=[
                 UnregulatedProductAllocation(
-                    product_name="A", allocated_emissions=Decimal("10")
+                    product_name="A", allocated_emissions=Decimal(10)
                 ),
                 UnregulatedProductAllocation(
-                    product_name="B", allocated_emissions=Decimal("17")
+                    product_name="B", allocated_emissions=Decimal(17)
                 ),
             ],
         )
@@ -215,13 +215,13 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
 
         assert totals.attributable_for_reporting == Decimal("123826.6091")
         assert totals.excluded_by_fuels == Decimal("3000.05")
-        assert totals.non_useful_venting == Decimal("0")
+        assert totals.non_useful_venting == Decimal(0)
         assert totals.fugitive == Decimal("270.0009")
         assert totals.remaining_npnc == Decimal("55.55")
         # 625.5512 allocated to the unregulated product, less the 70.0007 fugitive and 55.55 NPNC allocated to it,
         # which are subtracted on their own lines
-        assert totals.unregulated_products_excluded_by_fuels == Decimal("0")
-        assert totals.unregulated_products_non_useful_venting == Decimal("0")
+        assert totals.unregulated_products_excluded_by_fuels == Decimal(0)
+        assert totals.unregulated_products_non_useful_venting == Decimal(0)
         assert totals.unregulated_products_fugitive == Decimal("70.0007")
         assert totals.allocated_to_unregulated_products == Decimal("500.0005")
         assert totals.annual_emissions_attributable_for_compliance == Decimal(
@@ -313,7 +313,7 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
                 activity=activity,
                 source_type=source_type_name,
                 fuel_name=None,
-                emissions=Decimal("20"),
+                emissions=Decimal(20),
             ),
             EmissionsAttributableForComplianceEmissionRow(
                 activity=activity,
@@ -322,8 +322,8 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
                 emissions=Decimal("3.75"),
             ),
         ]
-        assert terms["fugitive"].total == Decimal("8")
-        assert terms["excluded_by_fuels"].total == Decimal("0")
+        assert terms["fugitive"].total == Decimal(8)
+        assert terms["excluded_by_fuels"].total == Decimal(0)
 
     def test_remaining_npnc_leaves_out_emissions_already_subtracted(self):
         report_version = make_recipe("reporting.tests.utils.report_version")
@@ -347,7 +347,7 @@ class TestEmissionsAttributableForComplianceTotals(TestCase):
 
         terms = get_grouped_emissions(report_version.id)
 
-        assert terms["remaining_npnc"].total == Decimal("1")
-        assert terms["excluded_by_fuels"].total == Decimal("60")
-        assert terms["fugitive"].total == Decimal("40")
-        assert terms["non_useful_venting"].total == Decimal("50")
+        assert terms["remaining_npnc"].total == Decimal(1)
+        assert terms["excluded_by_fuels"].total == Decimal(60)
+        assert terms["fugitive"].total == Decimal(40)
+        assert terms["non_useful_venting"].total == Decimal(50)
