@@ -15,3 +15,6 @@ AUDIT_FIELDS = [
 ]
 
 PERMISSION_CONFIGS_CACHE_KEY = "permission_configs"
+
+# Errors
+UNAUTHORIZED_MESSAGE = "Unauthorized."

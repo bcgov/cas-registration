@@ -2,8 +2,8 @@ from itertools import cycle
 from unittest.mock import patch
 
 import pytest
+from common.constants import UNAUTHORIZED_MESSAGE
 from model_bakery import baker
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.enums.enums import AccessRequestStates, AccessRequestTypes
 from registration.models import BusinessRole, Contact, Operator, UserOperator
 from registration.schema import (

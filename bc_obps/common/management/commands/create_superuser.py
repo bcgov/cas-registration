@@ -1,7 +1,7 @@
 import os
 
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import IntegrityError
 
 
@@ -31,4 +31,4 @@ class Command(BaseCommand):
                 return
 
         self.stdout.write(self.style.ERROR("Superuser credentials not found."))
-        raise Exception("Superuser credentials not found.")
+        raise CommandError("Superuser credentials not found.")

@@ -1,11 +1,10 @@
 from collections.abc import Callable
 from typing import Literal
 
-from common.constants import PERMISSION_CONFIGS_CACHE_KEY
+from common.constants import PERMISSION_CONFIGS_CACHE_KEY, UNAUTHORIZED_MESSAGE
 from django.core.cache import cache
 from django.http import HttpRequest
 from ninja.errors import HttpError
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models import AppRole, User, UserOperator
 
 

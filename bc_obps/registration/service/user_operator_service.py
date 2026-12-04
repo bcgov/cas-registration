@@ -1,12 +1,12 @@
 from typing import Literal
 from uuid import UUID
 
+from common.exceptions import UnauthorizedError
 from django.db import transaction
 from django.db.models import QuerySet
 from django.db.models.functions import Lower
 from django.utils import timezone
 from ninja import Query
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.emails import send_operator_access_request_email
 from registration.enums.enums import AccessRequestStates, AccessRequestTypes
 from registration.models import BusinessRole, Contact, Operator, User, UserOperator
@@ -58,7 +58,7 @@ class UserOperatorService:
         try:
             return UserOperatorDataAccessService.get_approved_user_operator(user)
         except UserOperator.DoesNotExist:
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
 
     # Function to create operator instance
     @classmethod
@@ -160,7 +160,7 @@ class UserOperatorService:
         user = UserDataAccessService.get_by_guid(user_guid)
         # This service is only available to IRC users
         if not user.is_irc_user():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
 
         # Used to show internal users the list of user_operators to approve/deny
         base_qs = (

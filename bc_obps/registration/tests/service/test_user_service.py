@@ -1,7 +1,7 @@
 import pytest
+from common.constants import UNAUTHORIZED_MESSAGE
 from django.utils import timezone
 from model_bakery import baker
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models.app_role import AppRole
 from registration.models.user import User
 from registration.models.user_operator import UserOperator

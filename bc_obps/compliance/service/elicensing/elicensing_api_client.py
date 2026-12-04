@@ -236,7 +236,7 @@ class ELicensingAPIClient:
                 json_response = response.json()
                 # Ensure the response has the expected structure
                 if not isinstance(json_response, dict):
-                    raise ValueError(
+                    raise ValueError(  # noqa: TRY004 - callers catch ValueError
                         f"Invalid response format: expected dict, got {type(json_response)}"
                     )
 
@@ -298,7 +298,7 @@ class ELicensingAPIClient:
             try:
                 json_response = response.json()
                 if not isinstance(json_response, dict):
-                    raise ValueError(
+                    raise ValueError(  # noqa: TRY004 - callers catch ValueError
                         f"Invalid response format: expected dict, got {type(json_response)}"
                     )
                 return cast(dict[str, Any], json_response)
@@ -341,7 +341,7 @@ class ELicensingAPIClient:
             try:
                 json_response = response.json()
                 if not isinstance(json_response, dict):
-                    raise ValueError(
+                    raise ValueError(  # noqa: TRY004 - callers catch ValueError
                         f"Invalid response format: expected dict, got {type(json_response)}"
                     )
                 return cast(dict[str, Any], json_response)
@@ -430,7 +430,7 @@ class ELicensingAPIClient:
             try:
                 json_response = response.json()
                 if not isinstance(json_response, dict):
-                    raise ValueError(
+                    raise ValueError(  # noqa: TRY004 - callers catch ValueError
                         f"Invalid response format: expected dict, got {type(json_response)}"
                     )
                 return cast(dict[str, Any], json_response)
@@ -479,7 +479,7 @@ class ELicensingAPIClient:
             try:
                 json_response = response.json()
                 if not isinstance(json_response, dict):
-                    raise ValueError(
+                    raise ValueError(  # noqa: TRY004 - callers catch ValueError
                         f"Invalid response format: expected dict, got {type(json_response)}"
                     )
                 return cast(dict[str, Any], json_response)

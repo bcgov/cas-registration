@@ -5,7 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from common.exceptions import UserError
+from common.constants import UNAUTHORIZED_MESSAGE
+from common.exceptions import UnauthorizedError, UserError
 from compliance.service.bc_carbon_registry.exceptions import BCCarbonRegistryError
 from compliance.service.exceptions import ComplianceInvoiceError
 from django.conf import settings
@@ -13,7 +14,6 @@ from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db.utils import DatabaseError, InternalError, ProgrammingError
 from django.http import HttpRequest
 from ninja.responses import Response
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.utils import generate_useful_error
 from reporting.service.exceptions import ReportValidationException
 from reporting.service.report_validation.report_validation_error import (
@@ -209,7 +209,9 @@ class ExceptionHandler:
         cls.debug_log_exception()
 
         # Handle unauthorized access
-        if exc.args and exc.args[0] == UNAUTHORIZED_MESSAGE:
+        if isinstance(exc, UnauthorizedError) or (
+            exc.args and exc.args[0] == UNAUTHORIZED_MESSAGE
+        ):
             return Response(
                 cls.build_error_response_body(UNAUTHORIZED_MESSAGE),
                 status=401,
