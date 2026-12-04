@@ -97,7 +97,7 @@ class TestOperationRegistrationSubmissionEndpoint(CommonTestSetup):
                 kwargs={"operation_id": operation.id},
             ),
         )
-        print("RESPONSE: ", response.json())
+
         # Assert
         assert response.status_code == 200
         # Additional Assertions
