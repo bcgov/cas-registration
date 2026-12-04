@@ -494,8 +494,8 @@ class TestTransferEventService:
         # Verify logger calls
         mock_logger.info.assert_any_call("Successfully processed 1 transfer events.")
         mock_logger.info.assert_any_call(f"Event IDs: {[due_event_1.id]}")
-        mock_logger.error.assert_called_once_with(
-            f"Failed to process event {due_event_2.id}: Processing failed"
+        mock_logger.exception.assert_called_once_with(
+            f"Failed to process event {due_event_2.id}"
         )
 
     @staticmethod

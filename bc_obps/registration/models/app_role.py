@@ -43,7 +43,7 @@ class AppRole(BaseModel):
                 .values_list("role_name", flat=True)
                 .exclude(role_name="cas_pending")
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - return no roles if the table isn't available (e.g. before migrations run)
             return []
 
     @staticmethod
@@ -53,7 +53,7 @@ class AppRole(BaseModel):
         """
         try:
             return list(AppRole.objects.values_list("role_name", flat=True))
-        except Exception:
+        except Exception:  # noqa: BLE001 - return no roles if the table isn't available (e.g. before migrations run)
             return []
 
     @staticmethod
@@ -67,7 +67,7 @@ class AppRole(BaseModel):
                     "role_name", flat=True
                 )
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - return no roles if the table isn't available (e.g. before migrations run)
             return []
 
     @typing.no_type_check

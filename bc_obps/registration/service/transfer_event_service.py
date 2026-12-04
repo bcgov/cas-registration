@@ -230,8 +230,8 @@ class TransferEventService:
             try:
                 cls._process_single_event(event)
                 processed_events.append(event.id)
-            except Exception as e:
-                logger.error(f"Failed to process event {event.id}: {e}")
+            except Exception:
+                logger.exception(f"Failed to process event {event.id}")
 
         logger.info(f"Successfully processed {len(processed_events)} transfer events.")
         if processed_events:

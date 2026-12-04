@@ -122,8 +122,8 @@ class ScheduledTaskSynchronizer:
             task.save()
             return True
 
-        except Exception as e:
-            logger.error(f"Error creating task for {function_path}: {e}")
+        except Exception:
+            logger.exception(f"Error creating task for {function_path}")
             return False
 
     @classmethod

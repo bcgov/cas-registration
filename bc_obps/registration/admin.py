@@ -130,7 +130,7 @@ class OperationAdmin(admin.ModelAdmin):
                 new_operation = duplicate_sfo_operation(
                     operation, form.cleaned_data["new_operation_name"]
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - admin action: show any failure to the admin user
                 self.message_user(
                     request, f"Failed to duplicate operation: {e}", level=messages.ERROR
                 )

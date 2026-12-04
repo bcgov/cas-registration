@@ -157,7 +157,7 @@ class ComplianceAdjustmentService:
             )
         except Exception as e:
             logger.error(f"Failed to adjust fees: {str(e)}")
-            raise ValueError("Failed to adjust fees")
+            raise ValueError("Failed to adjust fees") from e
 
         # Force refresh local wrapper to ensure local tables are up-to-date
         if response.get("clientObjectId"):

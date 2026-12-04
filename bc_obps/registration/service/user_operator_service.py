@@ -211,7 +211,7 @@ class UserOperatorService:
                         user_operator.operator.id
                     )
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001 - no business GUID yet (no approved admins); handled as unauthorized below
                 # operator_business_guid can be None if no admins are approved yet (business_guids come from admin users)
                 operator_business_guid = None
             if operator_business_guid != admin_user.business_guid:

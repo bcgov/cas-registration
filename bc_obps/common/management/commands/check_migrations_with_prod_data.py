@@ -315,7 +315,7 @@ class Command(BaseCommand):
             self.stdout.write("═" * 60)
 
         except Exception as e:
-            self.logger.error(f"Command failed: {str(e)}")
+            self.logger.exception("Command failed")
             self.stdout.write(self.style.ERROR(f"Command failed: {e}"))
             self._cleanup()
 

@@ -100,8 +100,8 @@ class ElicensingDataRefreshService:
                 invoice_number=invoice.invoice_number,
                 supplementary_compliance_report_version_id=supplementary_compliance_report_version_id,
             )
-        except Exception as e:
-            logger.error(f"Failed to refresh data by invoice: {str(e)}")
+        except Exception:
+            logger.exception("Failed to refresh data by invoice")
             data_is_fresh = False
 
         invoice.refresh_from_db()

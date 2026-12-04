@@ -93,8 +93,8 @@ class RetryableFunction:
             result = self.func(*args, **kwargs)
             logger.info(f"Direct execution of {self.func.__name__} succeeded")
             return result
-        except Exception as e:
-            logger.error(f"Direct execution of {self.func.__name__} failed: {e}")
+        except Exception:
+            logger.exception(f"Direct execution of {self.func.__name__} failed")
             function_path = get_function_path(self.func)
             create_retry_task(
                 function_path=function_path,

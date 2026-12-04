@@ -57,7 +57,7 @@ class PDFGeneratorService:
             pdf_file = HTML(string=html_string).write_pdf()
         except Exception as e:
             logger.error(f"Failed to generate PDF: {str(e)}")
-            raise ValueError("Failed to generate PDF document")
+            raise ValueError("Failed to generate PDF document") from e
 
         total_size = len(pdf_file) if pdf_file else 0
 
@@ -87,6 +87,6 @@ class PDFGeneratorService:
                 return ""
             with open(logo_path, "rb") as f:
                 return base64.b64encode(f.read()).decode("utf-8")
-        except Exception as e:
-            logger.error(f"Failed to load static file '{static_file_name}': {str(e)}")
+        except Exception:
+            logger.exception(f"Failed to load static file '{static_file_name}'")
             return ""
