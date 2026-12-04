@@ -68,8 +68,8 @@ force-exclude = true # honour excludes when editors pass file paths explicitly
 [tool.ruff.lint]
 ignore = [
   "F401",
-  "B", "TRY", "SIM", "BLE", "RUF", "PIE",
-  "C", "FURB", "PLR", "RET",
+  "B", "TRY", "SIM", "BLE", "RUF",
+  "C", "FURB",
 ]
 
 [tool.black]
