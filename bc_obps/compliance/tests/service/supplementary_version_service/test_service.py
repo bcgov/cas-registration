@@ -106,13 +106,13 @@ class TestSupplementaryVersionService(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("800"),
+                excess_emissions=Decimal(800),
                 credited_emissions=0,
                 report_version=self.report_version_2,
             )
@@ -181,13 +181,13 @@ class TestSupplementaryVersionService(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("800"),
+            excess_emissions=Decimal(800),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -242,13 +242,13 @@ class TestSupplementaryVersionService(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("800"),
+                excess_emissions=Decimal(800),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("500"),
+            excess_emissions=Decimal(500),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -345,14 +345,14 @@ class TestSupplementaryVersionService(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("0"),
-                credited_emissions=Decimal("10"),
+                excess_emissions=Decimal(0),
+                credited_emissions=Decimal(10),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("0"),
-            credited_emissions=Decimal("5"),
+            excess_emissions=Decimal(0),
+            credited_emissions=Decimal(5),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -418,7 +418,7 @@ class TestSupplementaryVersionService(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )

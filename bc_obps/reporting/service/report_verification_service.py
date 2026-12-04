@@ -72,7 +72,7 @@ class ReportVerificationService:
             Operation.Purposes.OPTED_IN_OPERATION,
             Operation.Purposes.NEW_ENTRANT_OPERATION,
         }
-        EMISSION_THRESHOLD = Decimal("25000")
+        EMISSION_THRESHOLD = Decimal(25000)
 
         purpose = ReportService.get_registration_purpose_by_version_id(
             report_version_id
@@ -90,7 +90,7 @@ class ReportVerificationService:
                 report_version_id
             )
             if (
-                totals.get("attributable_for_threshold", Decimal("0"))
+                totals.get("attributable_for_threshold", Decimal(0))
                 >= EMISSION_THRESHOLD
             ):
                 show_page = required = True

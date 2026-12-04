@@ -88,7 +88,7 @@ class TestManualHandlingSupplementary(ComplianceIntegrationTestBase):
         mock_on_commit.side_effect = lambda fn: fn()
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_post_invoice(Decimal("10"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(10))
 
         invoice = self.initial_obligation.elicensing_invoice
         fee = invoice.outstanding_balance
@@ -107,7 +107,7 @@ class TestManualHandlingSupplementary(ComplianceIntegrationTestBase):
         )
 
         self._submit_supplementary_report(
-            excess_emissions=Decimal("0"),
+            excess_emissions=Decimal(0),
             previous_report_version=self.initial_report_version,
         )
 
@@ -167,12 +167,12 @@ class TestManualHandlingSupplementary(ComplianceIntegrationTestBase):
         - Previous earned credit NOT modified (stays APPROVED)
         """
         self._create_base_infrastructure()
-        self._create_initial_report_with_earned_credits(Decimal("100"))
+        self._create_initial_report_with_earned_credits(Decimal(100))
         self._approve_initial_earned_credits()
 
         self._submit_supplementary_report(
-            excess_emissions=Decimal("0"),
-            credited_emissions=Decimal("50"),
+            excess_emissions=Decimal(0),
+            credited_emissions=Decimal(50),
             previous_report_version=self.initial_report_version,
         )
 

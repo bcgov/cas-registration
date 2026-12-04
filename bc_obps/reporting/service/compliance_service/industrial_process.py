@@ -22,7 +22,7 @@ class BiogenicEmissionsSplit:
 
     def __post_init__(self) -> None:
         if not self.chemical_pulp_ratio + self.lime_recovered_by_kiln_ratio == Decimal(
-            "1"
+            1
         ):
             raise ValueError("The biogenic emissions split reported must total to 1.")
 
@@ -74,7 +74,7 @@ def retrieve_pulp_and_paper_biogenic_emissions_split_2024() -> BiogenicEmissions
     In 2024, the 'Lime recovered by kiln' product wasn't reported, and the split wasn't on the ReportActivity form.
     We allocate all the emissions overlap to the 'Chemical pulp' product, which was the behaviour before that product was added.
     """
-    return BiogenicEmissionsSplit(Decimal("1"), Decimal("0"))
+    return BiogenicEmissionsSplit(Decimal(1), Decimal(0))
 
 
 def retrieve_pulp_and_paper_biogenic_emissions_split(

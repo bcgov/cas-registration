@@ -180,7 +180,7 @@ class TestIndustrialProcess(TestCase):
             emission_category=EmissionCategory.objects.get(
                 category_name="Industrial process emissions"
             ),
-            allocated_quantity=Decimal("1000"),
+            allocated_quantity=Decimal(1000),
         )
         product_emission_allocation_lime_recovered_by_kiln = make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
@@ -192,7 +192,7 @@ class TestIndustrialProcess(TestCase):
             emission_category=EmissionCategory.objects.get(
                 category_name="Industrial process emissions"
             ),
-            allocated_quantity=Decimal("2000"),
+            allocated_quantity=Decimal(2000),
         )
         industrial_and_woody_biomass_emission = make_recipe(
             "reporting.tests.utils.report_emission",
@@ -228,8 +228,8 @@ class TestIndustrialProcess(TestCase):
         # overlapping = 2500
         assert industrial_process_no_pnp == Decimal("6000.0006")
         assert industrial_process_chem_pulp == Decimal(
-            "500"
+            500
         )  # 1000 - 0.2 * 2500 (total industrial - biogenic split * biogenic industrial)
         assert industrial_process_lime_recov_by_kiln == Decimal(
-            "0"
+            0
         )  # 2000 - 0.8 * 2500 (total industrial - biogenic split * biogenic industrial)

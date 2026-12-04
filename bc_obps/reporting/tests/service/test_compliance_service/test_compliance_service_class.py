@@ -101,7 +101,7 @@ class TestComplianceSummaryServiceClass(TestCase):
         assert result.emissions_attributable_for_compliance == Decimal("70000.2564")
         assert result.emissions_limit == Decimal("20767.5000")
         assert result.excess_emissions == Decimal("49232.7564")
-        assert result.credited_emissions == Decimal("0")
+        assert result.credited_emissions == Decimal(0)
 
     def test_apr_dec_product_level_behavior(self):
         """Per-product Apr–Dec allocation behavior test."""
@@ -146,7 +146,7 @@ class TestComplianceSummaryServiceClass(TestCase):
 
         # The per-product annual values add up to the annual EAFC shown in step 1 (within rounding)
         annual_total = sum(
-            (p.allocated_for_compliance_annual for p in result.products), Decimal("0")
+            (p.allocated_for_compliance_annual for p in result.products), Decimal(0)
         )
         assert result.emissions_attributable_for_compliance_totals is not None
         assert (
@@ -162,7 +162,7 @@ class TestComplianceSummaryServiceClass(TestCase):
             apr_dec = Decimal(product.apr_dec_production)
             annual = Decimal(product.annual_production)
             expected = (
-                Decimal("0")
+                Decimal(0)
                 if annual == 0
                 else product.allocated_for_compliance_annual * apr_dec / annual
             )
@@ -200,8 +200,8 @@ class TestComplianceSummaryServiceClass(TestCase):
         build_data.report_1.reporting_year_id = 2025
         build_data.report_1.save()
 
-        build_data.report_product_1.production_data_jan_mar = Decimal("12500")
-        build_data.report_product_1.annual_production = Decimal("50000")
+        build_data.report_product_1.production_data_jan_mar = Decimal(12500)
+        build_data.report_product_1.annual_production = Decimal(50000)
         build_data.report_product_1.save()
 
         # ------- ACT -----------
@@ -214,7 +214,7 @@ class TestComplianceSummaryServiceClass(TestCase):
         # Verify that allocated compliance emissions are prorated based on jan-mar production
         # 10000.0001 * (12500/50000) = 2500
         # total_annual_allocated_emissions * (jan_mar_production / annual_production)
-        self.assertEqual(product.allocated_compliance_emissions, Decimal("2500"))
+        self.assertEqual(product.allocated_compliance_emissions, Decimal(2500))
         self.assertEqual(product.allocated_for_compliance_annual, Decimal("10000.0001"))
         assert result.production_period == ProductionPeriod.JAN_MAR
 
@@ -231,10 +231,10 @@ class TestComplianceSummaryServiceClass(TestCase):
         )
         Report.objects.filter(pk=build_data.report_1.id).update(reporting_year=2025)
 
-        build_data.report_product_1.annual_production = Decimal("50000")
+        build_data.report_product_1.annual_production = Decimal(50000)
         # Operator shouldn't even be asked for Jan-Mar production data in the UI, but inserting dirty
         # data in the backend just to assert that the calculation is still done correctly
-        build_data.report_product_1.production_data_jan_mar = Decimal("12500")
+        build_data.report_product_1.production_data_jan_mar = Decimal(12500)
         build_data.report_product_1.save()
 
         # ------- ACT -----------
@@ -376,8 +376,8 @@ class TestComplianceSummaryServiceClass(TestCase):
             json_data={"equivalentEmission": 10.1111}
         )
         ReportProduct.objects.filter(id=build_data.report_product_1.id).update(
-            annual_production=Decimal("1250"),
-            production_data_apr_dec=Decimal("250"),
+            annual_production=Decimal(1250),
+            production_data_apr_dec=Decimal(250),
         )
         ComplianceService.save_compliance_data(build_data.report_version_1.id)
         updated_result = ComplianceService.get_calculated_compliance_data(
@@ -441,10 +441,10 @@ class TestComplianceSummaryServiceClass(TestCase):
                 {
                     "allocated_compliance_emissions": Decimal("6000.0001"),
                     "allocated_for_compliance_annual": Decimal("6000.0001"),
-                    "allocated_industrial_process_emissions": Decimal("0"),
+                    "allocated_industrial_process_emissions": Decimal(0),
                     "annual_production": 200.0,
                     "jan_mar_production": None,
-                    "apr_dec_production": Decimal("0"),
+                    "apr_dec_production": Decimal(0),
                     "emission_intensity": Decimal("1.0700"),
                     "name": "Chemicals: pure hydrogen peroxide",
                     "product_id": 3,
@@ -458,7 +458,7 @@ class TestComplianceSummaryServiceClass(TestCase):
                     "allocated_industrial_process_emissions": Decimal("6000.02800"),
                     "annual_production": 10000.0,
                     "jan_mar_production": None,
-                    "apr_dec_production": Decimal("0"),
+                    "apr_dec_production": Decimal(0),
                     "emission_intensity": Decimal("0.3095"),
                     "name": "Pulp and paper: chemical pulp",
                     "product_id": 16,
@@ -472,7 +472,7 @@ class TestComplianceSummaryServiceClass(TestCase):
                     "allocated_industrial_process_emissions": Decimal("14000.97080"),
                     "annual_production": 15000.0,
                     "jan_mar_production": None,
-                    "apr_dec_production": Decimal("0"),
+                    "apr_dec_production": Decimal(0),
                     "emission_intensity": Decimal("0.3822"),
                     "name": "Pulp and paper: lime recovered by kiln",
                     "product_id": 41,
@@ -555,8 +555,8 @@ class TestComplianceSummaryServiceClass(TestCase):
         build_data.report_1.save()
 
         # Set explicit production values
-        build_data.report_product_1.production_data_jan_mar = Decimal("10000")
-        build_data.report_product_1.annual_production = Decimal("40000")
+        build_data.report_product_1.production_data_jan_mar = Decimal(10000)
+        build_data.report_product_1.annual_production = Decimal(40000)
         build_data.report_product_1.save()
 
         result = ComplianceService.get_calculated_compliance_data(
@@ -565,7 +565,7 @@ class TestComplianceSummaryServiceClass(TestCase):
 
         product = result.products[0]
         self.assertIsNotNone(product.jan_mar_production)
-        self.assertEqual(product.jan_mar_production, Decimal("10000"))
+        self.assertEqual(product.jan_mar_production, Decimal(10000))
 
     def test_returns_no_jan_mar_for_2025_when_not_opted_out(self):
         build_data = ComplianceTestInfrastructure.reporting_year_2025()
@@ -632,8 +632,8 @@ class TestComplianceSummaryServiceClass(TestCase):
         build_data.report_1.save()
 
         # Set explicit production values
-        build_data.report_product_1.production_data_jan_mar = Decimal("8000")
-        build_data.report_product_1.annual_production = Decimal("40000")
+        build_data.report_product_1.production_data_jan_mar = Decimal(8000)
+        build_data.report_product_1.annual_production = Decimal(40000)
         build_data.report_product_1.save()
 
         result = ComplianceService.get_calculated_compliance_data(
@@ -643,4 +643,4 @@ class TestComplianceSummaryServiceClass(TestCase):
         product = result.products[0]
 
         self.assertIsNotNone(product.jan_mar_production)
-        self.assertEqual(product.jan_mar_production, Decimal("8000"))
+        self.assertEqual(product.jan_mar_production, Decimal(8000))

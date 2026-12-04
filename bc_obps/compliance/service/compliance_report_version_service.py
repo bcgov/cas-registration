@@ -30,8 +30,8 @@ from reporting.models.report_operation import ReportOperation
 
 logger = logging.getLogger(__name__)
 
-ZERO_DECIMAL = Decimal("0")
-ONE_DECIMAL = Decimal("1")
+ZERO_DECIMAL = Decimal(0)
+ONE_DECIMAL = Decimal(1)
 
 
 class ComplianceReportVersionService:
@@ -207,7 +207,7 @@ class ComplianceReportVersionService:
         """
         obligation = getattr(compliance_report_version, "obligation", None)
         if not obligation:
-            return Decimal("0")
+            return Decimal(0)
         if not obligation.elicensing_invoice:
             if compliance_report_version.is_supplementary:
                 if (
@@ -227,15 +227,15 @@ class ComplianceReportVersionService:
                 )
 
         invoice_fee_balance = max(
-            obligation.elicensing_invoice.invoice_fee_balance or Decimal("0"),
-            Decimal("0"),
+            obligation.elicensing_invoice.invoice_fee_balance or Decimal(0),
+            Decimal(0),
         )
 
         charge_rate = ComplianceChargeRateService.get_rate_for_year(
             compliance_report_version.compliance_report.compliance_period.reporting_year
         )
         if charge_rate == 0:
-            return Decimal("0")
+            return Decimal(0)
 
         return (invoice_fee_balance / charge_rate).quantize(Decimal("0.0001"))
 

@@ -516,7 +516,7 @@ class TestApplyComplianceUnitsService:
         )
 
         # Assert
-        assert result == Decimal("0")
+        assert result == Decimal(0)
 
     def test_get_total_adjustments_no_line_items_or_aggregate_none(
         self, mock_refresh_data, mock_adjustments_manager
@@ -539,7 +539,7 @@ class TestApplyComplianceUnitsService:
         )
 
         # Assert: fallback to zero when no line items or aggregate is None
-        assert result == Decimal("0")
+        assert result == Decimal(0)
 
     def test_apply_compliance_units_success(
         self,
@@ -790,7 +790,7 @@ class TestApplyComplianceUnitsService:
         test_data.invoice.fee_balance = Decimal("100.01")
         test_data.invoice.interest_balance = Decimal("0.00")
         test_data.invoice.save()
-        test_data.compliance_obligation.fee_amount_dollars = Decimal("1000")
+        test_data.compliance_obligation.fee_amount_dollars = Decimal(1000)
         test_data.compliance_obligation.save()
 
         test_supplementary_data = ComplianceTestHelper.build_test_data(
@@ -803,13 +803,13 @@ class TestApplyComplianceUnitsService:
             reason=ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT,
             supplementary_compliance_report_version=test_supplementary_data.compliance_report_version,
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal("-500"),
+            amount=Decimal(-500),
         )
         baker.make_recipe(
             "compliance.tests.utils.elicensing_adjustment",
             reason="Compliance Units Applied",
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal("-100"),
+            amount=Decimal(-100),
         )
 
         mock_refresh.return_value = RefreshWrapperReturn(
@@ -833,7 +833,7 @@ class TestApplyComplianceUnitsService:
             crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
             create_invoice_data=True,
         )
-        test_data.compliance_obligation.fee_amount_dollars = Decimal("1000")
+        test_data.compliance_obligation.fee_amount_dollars = Decimal(1000)
         test_data.compliance_obligation.save()
 
         test_supplementary_data = ComplianceTestHelper.build_test_data(
@@ -846,7 +846,7 @@ class TestApplyComplianceUnitsService:
             reason=ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT,
             supplementary_compliance_report_version=test_supplementary_data.compliance_report_version,
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal("-500"),
+            amount=Decimal(-500),
         )
         mock_refresh.return_value = RefreshWrapperReturn(
             data_is_fresh=True, invoice=test_data.invoice
@@ -857,7 +857,7 @@ class TestApplyComplianceUnitsService:
             "compliance.tests.utils.elicensing_adjustment",
             reason="Compliance Units Applied",
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal("-300"),
+            amount=Decimal(-300),
         )
         assert (
             ApplyComplianceUnitsService.is_credit_usage_over_cap(
@@ -867,7 +867,7 @@ class TestApplyComplianceUnitsService:
         )
 
         # Reduce applied units to $150 total -> within the $200 cap -> not over.
-        over.amount = Decimal("-150")
+        over.amount = Decimal(-150)
         over.save()
         assert (
             ApplyComplianceUnitsService.is_credit_usage_over_cap(
@@ -906,13 +906,13 @@ class TestApplyComplianceUnitsService:
             crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
             create_invoice_data=True,
         )
-        test_data.compliance_obligation.fee_amount_dollars = Decimal("1000")
+        test_data.compliance_obligation.fee_amount_dollars = Decimal(1000)
         test_data.compliance_obligation.save()
         baker.make_recipe(
             "compliance.tests.utils.elicensing_adjustment",
             reason="Compliance Units Applied",
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal("-300"),
+            amount=Decimal(-300),
         )
         mock_refresh.return_value = RefreshWrapperReturn(
             data_is_fresh=True, invoice=test_data.invoice
@@ -924,7 +924,7 @@ class TestApplyComplianceUnitsService:
         # Fold in the pending decrease -> over cap, without any posted supplementary adjustment row.
         assert (
             ApplyComplianceUnitsService.is_credit_usage_over_cap(
-                crv_id, pending_supplementary_adjustment=Decimal("-500")
+                crv_id, pending_supplementary_adjustment=Decimal(-500)
             )
             is True
         )

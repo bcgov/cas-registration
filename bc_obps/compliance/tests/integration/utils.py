@@ -184,7 +184,7 @@ class ComplianceIntegrationTestBase:
 
         After: self.initial_crv has the status OBLIGATION_PENDING_INVOICE_CREATION.
         """
-        self._fire_initial_report(excess_emissions, Decimal("0"))
+        self._fire_initial_report(excess_emissions, Decimal(0))
         assert (
             self.initial_crv.status
             == ComplianceReportVersion.ComplianceStatus.OBLIGATION_PENDING_INVOICE_CREATION
@@ -200,7 +200,7 @@ class ComplianceIntegrationTestBase:
         After: self.initial_crv has status OBLIGATION_NOT_MET,
                self.initial_obligation has elicensing_invoice set.
         """
-        self._fire_initial_report(excess_emissions, Decimal("0"))
+        self._fire_initial_report(excess_emissions, Decimal(0))
         assert (
             self.initial_crv.status
             == ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET
@@ -216,7 +216,7 @@ class ComplianceIntegrationTestBase:
         After: self.initial_crv has status EARNED_CREDITS,
                self.initial_earned_credit has status CREDITS_NOT_ISSUED.
         """
-        self._fire_initial_report(Decimal("0"), credited_emissions)
+        self._fire_initial_report(Decimal(0), credited_emissions)
         assert (
             self.initial_crv.status
             == ComplianceReportVersion.ComplianceStatus.EARNED_CREDITS
@@ -236,7 +236,7 @@ class ComplianceIntegrationTestBase:
     def _submit_supplementary_report(
         self,
         excess_emissions,
-        credited_emissions=Decimal("0"),
+        credited_emissions=Decimal(0),
         previous_report_version=None,
     ):
         """Mark the previous version as submitted, create supplementary report data, fire signal.

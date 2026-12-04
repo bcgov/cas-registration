@@ -41,9 +41,9 @@ class EmissionsAttributableForComplianceTotals:
     allocated_to_unregulated_products: Decimal
     annual_emissions_attributable_for_compliance: Decimal
     # Share of each reporting-only term allocated to unregulated products, taken out of their allocated emissions
-    unregulated_products_excluded_by_fuels: Decimal = Decimal("0")
-    unregulated_products_non_useful_venting: Decimal = Decimal("0")
-    unregulated_products_fugitive: Decimal = Decimal("0")
+    unregulated_products_excluded_by_fuels: Decimal = Decimal(0)
+    unregulated_products_non_useful_venting: Decimal = Decimal(0)
+    unregulated_products_fugitive: Decimal = Decimal(0)
     # Emissions behind each term, grouped by activity, source type and fuel
     attributable_for_reporting_rows: list[
         EmissionsAttributableForComplianceEmissionRow
@@ -82,7 +82,7 @@ class _EmissionsGroup:
 
     @property
     def total(self) -> Decimal:
-        return sum(self.by_row.values(), Decimal("0"))
+        return sum(self.by_row.values(), Decimal(0))
 
     def rows(
         self, round_term: Callable[[Decimal], Decimal]
@@ -142,7 +142,7 @@ def get_grouped_emissions(report_version_id: int) -> dict[str, _EmissionsGroup]:
             source_type=row["source_type_name"],
             fuel=row["fuel_name"],
         )
-        emissions = row["emissions"] or Decimal("0")
+        emissions = row["emissions"] or Decimal(0)
         category_id = row["category_id"]
         if category_id in BASIC_CATEGORY_IDS:
             terms["attributable_for_reporting"].add(key, emissions)

@@ -9,7 +9,7 @@ class ExpecetedValueRangeFuelAmountTest(BaseTestCase):
     def setUpTestData(cls):
         cls.test_object = ExpectedValueRangeFuelAmount.objects.create(
             fuel_type_id=1,
-            lower_bound=Decimal("0"),
+            lower_bound=Decimal(0),
             upper_bound=Decimal("10.0"),
             valid_from="1999-01-01",
             valid_to="1999-12-31",

@@ -56,9 +56,9 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
         mock_refresh.side_effect = self.fake_refresh
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_post_invoice(Decimal("200"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(200))
 
-        self._submit_supplementary_report(excess_emissions=Decimal("0"))
+        self._submit_supplementary_report(excess_emissions=Decimal(0))
 
         # New supplementary CRV created
         new_crv = ComplianceReportVersion.objects.get(
@@ -74,7 +74,7 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
         # Adjustment service called with correct amount
         mock_adjustment.assert_called_once()
         call_kwargs = mock_adjustment.call_args.kwargs
-        expected_adjustment = Decimal("200") * self.charge_rate
+        expected_adjustment = Decimal(200) * self.charge_rate
         assert call_kwargs["adjustment_total"] == -expected_adjustment
         assert call_kwargs["target_compliance_report_version_id"] == self.initial_crv.id
 
@@ -131,11 +131,11 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
         self._create_base_infrastructure()
 
         # CRV1: initial report, 200 excess -> invoice1 ($8,000)
-        self._create_initial_report_with_obligation_post_invoice(Decimal("200"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(200))
 
         # CRV2: supplementary increases to 300 -> IncreasedObligationHandler
         # Creates obligation for delta (100 tCO2e) and invoice2 ($4,000)
-        supp1_rv = self._submit_supplementary_report(excess_emissions=Decimal("300"))
+        supp1_rv = self._submit_supplementary_report(excess_emissions=Decimal(300))
         supp1_crv = ComplianceReportVersion.objects.get(
             compliance_report=self.compliance_report,
             is_supplementary=True,
@@ -147,7 +147,7 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
 
         # CRV3: supplementary decreases to 0 -> DecreasedObligationHandler voids both
         self._submit_supplementary_report(
-            excess_emissions=Decimal("0"), previous_report_version=supp1_rv
+            excess_emissions=Decimal(0), previous_report_version=supp1_rv
         )
 
         final_crv = ComplianceReportVersion.objects.get(
@@ -166,9 +166,9 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
             kw["target_compliance_report_version_id"]: kw["adjustment_total"]
             for kw in all_kwargs
         }
-        assert applied_by_version[supp1_crv.id] == -(Decimal("100") * self.charge_rate)
+        assert applied_by_version[supp1_crv.id] == -(Decimal(100) * self.charge_rate)
         assert applied_by_version[self.initial_crv.id] == -(
-            Decimal("200") * self.charge_rate
+            Decimal(200) * self.charge_rate
         )
 
         # Both invoices voided
@@ -234,9 +234,9 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
         self._create_base_infrastructure()
 
         # CRV1 + CRV2: same multi-invoice setup as test 2
-        self._create_initial_report_with_obligation_post_invoice(Decimal("200"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(200))
 
-        supp1_rv = self._submit_supplementary_report(excess_emissions=Decimal("300"))
+        supp1_rv = self._submit_supplementary_report(excess_emissions=Decimal(300))
         supp1_crv = ComplianceReportVersion.objects.get(
             compliance_report=self.compliance_report,
             is_supplementary=True,
@@ -247,7 +247,7 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
 
         # CRV3: void both invoices
         supp2_rv = self._submit_supplementary_report(
-            excess_emissions=Decimal("0"), previous_report_version=supp1_rv
+            excess_emissions=Decimal(0), previous_report_version=supp1_rv
         )
         supp2_crv = ComplianceReportVersion.objects.get(
             compliance_report=self.compliance_report,
@@ -263,8 +263,8 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
         # CRV4: follow-up supplementary triggers NewEarnedCreditsHandler
         # previous: excess=0, credited=0 -> new: excess=0, credited=50
         self._submit_supplementary_report(
-            excess_emissions=Decimal("0"),
-            credited_emissions=Decimal("50"),
+            excess_emissions=Decimal(0),
+            credited_emissions=Decimal(50),
             previous_report_version=supp2_rv,
         )
 
@@ -330,12 +330,12 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
         mock_refresh.side_effect = self.fake_refresh
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_post_invoice(Decimal("200"))
+        self._create_initial_report_with_obligation_post_invoice(Decimal(200))
 
         # Single supplementary: excess 200->0, credited 0->50
         self._submit_supplementary_report(
-            excess_emissions=Decimal("0"),
-            credited_emissions=Decimal("50"),
+            excess_emissions=Decimal(0),
+            credited_emissions=Decimal(50),
         )
 
         new_crv = ComplianceReportVersion.objects.get(
@@ -350,7 +350,7 @@ class TestVoidSupplementary(ComplianceIntegrationTestBase):
         # Adjustment applied for the full 200 tCO2e
         mock_adjustment.assert_called_once()
         call_kwargs = mock_adjustment.call_args.kwargs
-        expected_adjustment = Decimal("200") * self.charge_rate
+        expected_adjustment = Decimal(200) * self.charge_rate
         assert call_kwargs["adjustment_total"] == -expected_adjustment
         assert call_kwargs["target_compliance_report_version_id"] == self.initial_crv.id
 

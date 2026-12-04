@@ -173,13 +173,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("800"),
+                excess_emissions=Decimal(800),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("500"),
+            excess_emissions=Decimal(500),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -199,13 +199,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("300"),
+                excess_emissions=Decimal(300),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("0"),
+            excess_emissions=Decimal(0),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -225,13 +225,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("0"),
+                excess_emissions=Decimal(0),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("0"),
+            excess_emissions=Decimal(0),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -276,7 +276,7 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             prev_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=Decimal("800.0000"),
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         new_summary = baker.make_recipe(
@@ -284,7 +284,7 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             excess_emissions=Decimal(
                 "700.0000"
             ),  # ↓ 100 t -> partial refund, not fully met
-            credited_emissions=Decimal("0"),
+            credited_emissions=Decimal(0),
             report_version=self.report_version_2,
         )
         compliance_report = baker.make_recipe(
@@ -364,8 +364,8 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             report_version=baker.make_recipe(
                 "reporting.tests.utils.report_version", report=data.report
             ),
-            excess_emissions=Decimal("0"),
-            credited_emissions=Decimal("0"),
+            excess_emissions=Decimal(0),
+            credited_emissions=Decimal(0),
         )
 
         prev_crv = data.compliance_report_version
@@ -902,13 +902,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             prev_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=Decimal("800.0000"),
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=Decimal("700.0000"),  # ↓ 100 t
-            credited_emissions=Decimal("0"),
+            credited_emissions=Decimal(0),
             report_version=self.report_version_2,
         )
 
@@ -1002,13 +1002,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             prev_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=Decimal("500.0000"),
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=Decimal("300.0000"),  # ↓ 200 t → refund $16,000
-            credited_emissions=Decimal("0"),
+            credited_emissions=Decimal(0),
             report_version=self.report_version_2,
         )
 
@@ -1103,13 +1103,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             prev_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=Decimal("800.0000"),
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=Decimal("700.0000"),  # ↓ 100 t → $8,000
-            credited_emissions=Decimal("0"),
+            credited_emissions=Decimal(0),
             report_version=self.report_version_2,
         )
 
@@ -1193,13 +1193,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             prev_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=Decimal("500.0000"),
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=Decimal("300.0000"),  # ↓ 200 t → $16,000
-            credited_emissions=Decimal("0"),
+            credited_emissions=Decimal(0),
             report_version=self.report_version_2,
         )
 
@@ -1463,13 +1463,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             prev_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=Decimal("900.0000"),
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=Decimal("650.0000"),  # decrease 250 t
-            credited_emissions=Decimal("0"),
+            credited_emissions=Decimal(0),
             report_version=self.report_version_2,
         )
         compliance_report = baker.make_recipe(
@@ -1846,13 +1846,13 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
             prev_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=Decimal("800.0000"),
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=Decimal("700.0000"),  # ↓ 100 t -> refund $8,000
-            credited_emissions=Decimal("0"),
+            credited_emissions=Decimal(0),
             report_version=self.report_version_2,
         )
 
