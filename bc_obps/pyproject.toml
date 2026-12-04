@@ -68,9 +68,13 @@ force-exclude = true # honour excludes when editors pass file paths explicitly
 [tool.ruff.lint]
 ignore = [
   "F401",
-  "B", "TRY", "BLE", "RUF",
+  "TRY", "BLE", "RUF",
   "FURB",
 ]
+
+[tool.ruff.lint.flake8-bugbear]
+# Django Ninja declares request params via call defaults (e.g. `filters: Schema = Query(...)`).
+extend-immutable-calls = ["ninja.Query", "ninja.File", "ninja.Form"]
 
 [tool.black]
 line-length = 120

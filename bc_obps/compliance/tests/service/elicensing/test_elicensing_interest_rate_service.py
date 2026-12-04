@@ -215,7 +215,7 @@ class TestElicensingInterestRateService:
                 "get_interest_rates",
                 side_effect=Exception("API Error"),
             ),
-            pytest.raises(Exception),
+            pytest.raises(Exception, match="API Error"),
         ):
             ElicensingInterestRateService.refresh_interest_rates()
 
