@@ -127,22 +127,22 @@ class ComplianceTestInfrastructure:
             REPORTING_REPORT_PRODUCT_RECIPE_NAME,
             report_version=t.report_version_1,
             product_id=1,
-            annual_production=Decimal("100000"),
-            production_data_apr_dec=Decimal("50000"),
+            annual_production=Decimal(100000),
+            production_data_apr_dec=Decimal(50000),
         )
         t.report_product_2 = make_recipe(
             REPORTING_REPORT_PRODUCT_RECIPE_NAME,
             report_version=t.report_version_1,
             product_id=2,
-            annual_production=Decimal("100000"),
-            production_data_apr_dec=Decimal("25000"),
+            annual_production=Decimal(100000),
+            production_data_apr_dec=Decimal(25000),
         )
         t.report_product_3 = make_recipe(
             REPORTING_REPORT_PRODUCT_RECIPE_NAME,
             report_version=t.report_version_1,
             product_id=3,
-            annual_production=Decimal("20000"),
-            production_data_apr_dec=Decimal("15000"),
+            annual_production=Decimal(20000),
+            production_data_apr_dec=Decimal(15000),
         )
 
         t.report_emission_allocation = make_recipe(
@@ -228,7 +228,7 @@ class ComplianceTestInfrastructure:
         cls._delete_products(t, [2, 3])
         cls._delete_emissions(t, [2, 3, 4])
 
-        t.report_product_1.annual_production = Decimal("0")
+        t.report_product_1.annual_production = Decimal(0)
         t.report_product_1.save()
 
         return t
@@ -248,11 +248,11 @@ class ComplianceTestInfrastructure:
         Report.objects.filter(pk=t.report_1.id).update(reporting_year=2025)
 
         # set jan_mar_production to 0 by default (can be overwritten if needed)
-        t.report_product_1.production_data_jan_mar = Decimal("0")
+        t.report_product_1.production_data_jan_mar = Decimal(0)
         t.report_product_1.save()
-        t.report_product_2.production_data_jan_mar = Decimal("0")
+        t.report_product_2.production_data_jan_mar = Decimal(0)
         t.report_product_2.save()
-        t.report_product_3.production_data_jan_mar = Decimal("0")
+        t.report_product_3.production_data_jan_mar = Decimal(0)
         t.report_product_3.save()
 
         return t
@@ -280,8 +280,8 @@ class ComplianceTestInfrastructure:
             REPORTING_REPORT_PRODUCT_RECIPE_NAME,
             report_version=t.report_version_1,
             product_id=40,  # Unregulated product
-            annual_production=Decimal("500"),
-            production_data_apr_dec=Decimal("300"),
+            annual_production=Decimal(500),
+            production_data_apr_dec=Decimal(300),
         )
         t.allocation_7 = make_recipe(
             REPORTING_REPORT_PRODUCT_EMISSION_ALLOCATION_RECIPE_NAME,
@@ -328,8 +328,8 @@ class ComplianceTestInfrastructure:
             REPORTING_REPORT_PRODUCT_RECIPE_NAME,
             report_version=t.report_version_1,
             product_id=1,
-            annual_production=Decimal("100000"),
-            production_data_apr_dec=Decimal("50000"),
+            annual_production=Decimal(100000),
+            production_data_apr_dec=Decimal(50000),
         )
         t.report_emission_allocation = make_recipe(
             REPORTING_REPORT_EMISSION_ALLOCATION_RECIPE_NAME,
@@ -430,7 +430,7 @@ class ComplianceTestInfrastructure:
             REPORTING_REPORT_PRODUCT_RECIPE_NAME,
             report_version=t.report_version_1,
             product=RegulatedProduct.objects.get(name="Pulp and paper: chemical pulp"),
-            annual_production=Decimal("10000"),
+            annual_production=Decimal(10000),
         )
         t.report_product_2 = make_recipe(
             REPORTING_REPORT_PRODUCT_RECIPE_NAME,
@@ -438,13 +438,13 @@ class ComplianceTestInfrastructure:
             product=RegulatedProduct.objects.get(
                 name="Pulp and paper: lime recovered by kiln"
             ),
-            annual_production=Decimal("15000"),
+            annual_production=Decimal(15000),
         )
         t.report_product_3 = make_recipe(
             REPORTING_REPORT_PRODUCT_RECIPE_NAME,
             report_version=t.report_version_1,
             product_id=3,  # PWAEI = 1.07
-            annual_production=Decimal("200"),
+            annual_production=Decimal(200),
         )
 
         t.report_emission_allocation = make_recipe(
@@ -467,7 +467,7 @@ class ComplianceTestInfrastructure:
             emission_category=EmissionCategory.objects.get(
                 pk=5
             ),  # GSC (both taxable and excluded)
-            allocated_quantity=Decimal("2100"),
+            allocated_quantity=Decimal(2100),
         )
         t.allocation_2 = make_recipe(
             REPORTING_REPORT_PRODUCT_EMISSION_ALLOCATION_RECIPE_NAME,
@@ -485,7 +485,7 @@ class ComplianceTestInfrastructure:
                 pk=5
             ),  # GSC (both taxable and excluded)
             report_product=t.report_product_2,
-            allocated_quantity=Decimal("2100"),
+            allocated_quantity=Decimal(2100),
         )
         t.allocation_3 = make_recipe(
             REPORTING_REPORT_PRODUCT_EMISSION_ALLOCATION_RECIPE_NAME,
@@ -529,7 +529,7 @@ class ComplianceTestInfrastructure:
             emission_category=EmissionCategory.objects.get(
                 pk=11
             ),  # Other excl biomass from GSC emission 4
-            allocated_quantity=Decimal("300"),
+            allocated_quantity=Decimal(300),
         )
 
         return t

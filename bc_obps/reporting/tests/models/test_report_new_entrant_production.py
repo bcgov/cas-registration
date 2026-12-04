@@ -95,7 +95,7 @@ class ReportNewEntrantProductRlsTest(BaseTestCase):
                     SET production_amount = %s
                     WHERE id = %s
                 """,
-                (Decimal("20"), report_new_entrant_production_2010_draft.id),
+                (Decimal(20), report_new_entrant_production_2010_draft.id),
             )
             return cursor.rowcount
 
@@ -106,7 +106,7 @@ class ReportNewEntrantProductRlsTest(BaseTestCase):
                     SET production_amount = %s
                     WHERE id = %s
                 """,
-                (Decimal("20"), report_new_entrant_production_2013_draft.id),
+                (Decimal(20), report_new_entrant_production_2013_draft.id),
             )
             return cursor.rowcount
 

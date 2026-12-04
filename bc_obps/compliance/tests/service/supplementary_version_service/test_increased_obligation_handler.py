@@ -40,14 +40,14 @@ class TestIncreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
 
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("800"),
+            excess_emissions=Decimal(800),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -65,14 +65,14 @@ class TestIncreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("0"),
+                excess_emissions=Decimal(0),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
 
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("300"),
+            excess_emissions=Decimal(300),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -94,13 +94,13 @@ class TestIncreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("800"),
+            excess_emissions=Decimal(800),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -138,11 +138,11 @@ class TestIncreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         assert (
             result.status == ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET
         )
-        assert result.excess_emissions_delta_from_previous == Decimal("300")
+        assert result.excess_emissions_delta_from_previous == Decimal(300)
         assert result.is_supplementary is True
         assert result.previous_version == self.previous_compliance_report_version
 
-        mock_create_obligation.assert_called_once_with(result.id, Decimal("300"))
+        mock_create_obligation.assert_called_once_with(result.id, Decimal(300))
         mock_handle_integration.assert_called_once_with(
             mock_obligation.id, self.compliance_report.compliance_period
         )
@@ -156,13 +156,13 @@ class TestIncreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("800"),
+            excess_emissions=Decimal(800),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -199,11 +199,11 @@ class TestIncreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         assert (
             result.status == ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET
         )
-        assert result.excess_emissions_delta_from_previous == Decimal("300")
+        assert result.excess_emissions_delta_from_previous == Decimal(300)
         assert result.is_supplementary is True
         assert result.previous_version == self.previous_compliance_report_version
 
-        mock_create_obligation.assert_called_once_with(result.id, Decimal("300"))
+        mock_create_obligation.assert_called_once_with(result.id, Decimal(300))
         mock_handle_integration.assert_called_once_with(
             mock_obligation.id, self.compliance_report.compliance_period
         )
@@ -217,13 +217,13 @@ class TestIncreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("200"),
+                excess_emissions=Decimal(200),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("750"),
+            excess_emissions=Decimal(750),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -254,7 +254,7 @@ class TestIncreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         )
 
         # Assert
-        expected_delta = Decimal("550")  # 750 - 200
+        expected_delta = Decimal(550)  # 750 - 200
         assert result.excess_emissions_delta_from_previous == expected_delta
         mock_create_obligation.assert_called_once_with(result.id, expected_delta)
         mock_handle_integration.assert_called_once_with(

@@ -47,12 +47,12 @@ class ApplyComplianceUnitsService:
 
         invoice = refresh_result.invoice
         if not invoice:
-            return Decimal("0")
+            return Decimal(0)
 
         line_items = invoice.elicensing_line_items.all()
         total_adjustments = ElicensingAdjustment.objects.filter(
             elicensing_line_item__in=line_items, reason=reason
-        ).aggregate(total=Sum("amount"))["total"] or Decimal("0")
+        ).aggregate(total=Sum("amount"))["total"] or Decimal(0)
 
         return total_adjustments
 
@@ -60,7 +60,7 @@ class ApplyComplianceUnitsService:
     def _calculate_apply_units_cap(
         cls,
         compliance_report_version_id: int,
-        pending_supplementary_adjustment: Decimal = Decimal("0"),
+        pending_supplementary_adjustment: Decimal = Decimal(0),
     ) -> Decimal:
         """
         Retrieves the obligation for the given compliance report version ID and calculates the maximum
@@ -114,7 +114,7 @@ class ApplyComplianceUnitsService:
         )
 
         if not obligation_data or obligation_data.fee_amount_dollars is None:
-            return Decimal("0"), Decimal("0")
+            return Decimal(0), Decimal(0)
 
         compliance_unit_cap_limit = cls._calculate_apply_units_cap(
             compliance_report_version_id
@@ -134,12 +134,12 @@ class ApplyComplianceUnitsService:
             == 1096
         ):
             outstanding_balance = max(
-                Decimal("0"), obligation_data.equivalent_value or Decimal("0")
+                Decimal(0), obligation_data.equivalent_value or Decimal(0)
             )
             return outstanding_balance, outstanding_balance
 
         compliance_unit_cap_remaining = max(
-            Decimal("0"), compliance_unit_cap_limit + total_compliance_unit_adjustments
+            Decimal(0), compliance_unit_cap_limit + total_compliance_unit_adjustments
         )
 
         return compliance_unit_cap_limit, compliance_unit_cap_remaining
@@ -148,7 +148,7 @@ class ApplyComplianceUnitsService:
     def is_credit_usage_over_cap(
         cls,
         compliance_report_version_id: int,
-        pending_supplementary_adjustment: Decimal = Decimal("0"),
+        pending_supplementary_adjustment: Decimal = Decimal(0),
     ) -> bool:
         """
         Returns True if the compliance units already applied to this report version now exceed the
@@ -182,7 +182,7 @@ class ApplyComplianceUnitsService:
                 reason="Compliance Units Applied",
             )
         )
-        return (cap_limit + total_compliance_unit_adjustments) < Decimal("0")
+        return (cap_limit + total_compliance_unit_adjustments) < Decimal(0)
 
     @classmethod
     def can_apply_compliance_units(cls, compliance_report_version_id: int) -> bool:

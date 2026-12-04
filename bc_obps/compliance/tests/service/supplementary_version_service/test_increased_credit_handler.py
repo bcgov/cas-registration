@@ -87,13 +87,13 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("500"),
+                credited_emissions=Decimal(500),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("600"),
+            credited_emissions=Decimal(600),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -131,13 +131,13 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("500"),
+                credited_emissions=Decimal(500),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("600"),
+            credited_emissions=Decimal(600),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -168,7 +168,7 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
         summary_3 = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("600"),
+            credited_emissions=Decimal(600),
             report_version=self.report_version_3,
         )
 
@@ -206,13 +206,13 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("500"),
+                credited_emissions=Decimal(500),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("600"),
+            credited_emissions=Decimal(600),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -263,13 +263,13 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("600"),
+                credited_emissions=Decimal(600),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("800"),
+            credited_emissions=Decimal(800),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -287,7 +287,7 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             "compliance.tests.utils.compliance_earned_credit",
             compliance_report_version=self.previous_compliance_report_version,
             compliance_report_version__compliance_report=self.compliance_report,
-            earned_credits_amount=Decimal("600"),
+            earned_credits_amount=Decimal(600),
             issuance_status=ComplianceEarnedCredit.IssuanceStatus.APPROVED,
             bccr_trading_name="Test Trading Name",
             bccr_holding_account_id="1234",
@@ -301,7 +301,7 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
         assert result.status == ComplianceReportVersion.ComplianceStatus.EARNED_CREDITS
         assert result.report_compliance_summary_id == self.new_summary.id
         assert result.compliance_report_id == self.compliance_report.id
-        assert result.credited_emissions_delta_from_previous == Decimal("200")
+        assert result.credited_emissions_delta_from_previous == Decimal(200)
         assert result.is_supplementary is True
         assert result.previous_version == self.previous_compliance_report_version
         # Assert the original earned credits report is untouched and we have a new one
@@ -310,9 +310,9 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             earned_credit.issuance_status
             == ComplianceEarnedCredit.IssuanceStatus.APPROVED
         )
-        assert earned_credit.earned_credits_amount == Decimal("600")
+        assert earned_credit.earned_credits_amount == Decimal(600)
         assert ComplianceEarnedCredit.objects.last().earned_credits_amount == Decimal(
-            "200"
+            200
         )
 
     @pytest.mark.parametrize(
@@ -333,13 +333,13 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("600"),
+                credited_emissions=Decimal(600),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("800"),
+            credited_emissions=Decimal(800),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -357,7 +357,7 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             "compliance.tests.utils.compliance_earned_credit",
             compliance_report_version=self.previous_compliance_report_version,
             compliance_report_version__compliance_report=self.compliance_report,
-            earned_credits_amount=Decimal("600"),
+            earned_credits_amount=Decimal(600),
             issuance_status=issuance_status,
             bccr_trading_name="Test Trading Name",
             bccr_holding_account_id="1234",
@@ -371,7 +371,7 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
         assert result.status == ComplianceReportVersion.ComplianceStatus.EARNED_CREDITS
         assert result.report_compliance_summary_id == self.new_summary.id
         assert result.compliance_report_id == self.compliance_report.id
-        assert result.credited_emissions_delta_from_previous == Decimal("200")
+        assert result.credited_emissions_delta_from_previous == Decimal(200)
         assert result.is_supplementary is True
         assert result.previous_version == self.previous_compliance_report_version
         # Assert the original earned credits report is untouched and we have a new one
@@ -380,9 +380,9 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             earned_credit.issuance_status
             == ComplianceEarnedCredit.IssuanceStatus.DECLINED
         )
-        assert earned_credit.earned_credits_amount == Decimal("600")
+        assert earned_credit.earned_credits_amount == Decimal(600)
         assert ComplianceEarnedCredit.objects.last().earned_credits_amount == Decimal(
-            "800"
+            800
         )
 
     def test_handle_increased_credits_success_when_credits_not_requested(self):
@@ -393,13 +393,13 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("400"),
+                credited_emissions=Decimal(400),
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("500"),
+                credited_emissions=Decimal(500),
                 report_version=self.report_version_2,
             )
         self.previous_compliance_report_version = baker.make_recipe(
@@ -432,7 +432,7 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
             == ComplianceReportVersion.ComplianceStatus.NO_OBLIGATION_OR_EARNED_CREDITS
         )
         assert new_compliance_version.credited_emissions_delta_from_previous == Decimal(
-            "100"
+            100
         )
         assert (
             new_compliance_version.report_compliance_summary_id == self.new_summary.id
@@ -445,7 +445,7 @@ class TestIncreasedCreditHandler(BaseSupplementaryVersionServiceTest):
 
         # assert that the original record was updated and nothing new was created
         assert ComplianceEarnedCredit.objects.count() == 1
-        assert original_credit_record.earned_credits_amount == Decimal("500")
+        assert original_credit_record.earned_credits_amount == Decimal(500)
         assert (
             original_credit_record.issuance_status
             == ComplianceEarnedCredit.IssuanceStatus.CREDITS_NOT_ISSUED

@@ -200,7 +200,7 @@ class AdjustmentStrategy:
     invoices: list["InvoiceAdjustment"] = field(default_factory=list)
     manual_handling_context: str | None = None
 
-    earned_credits_tonnes: Decimal = Decimal("0")
+    earned_credits_tonnes: Decimal = Decimal(0)
     should_create_earned_credits: bool = False
 
     @staticmethod

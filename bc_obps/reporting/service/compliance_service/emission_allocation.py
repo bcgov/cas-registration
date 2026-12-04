@@ -29,7 +29,7 @@ def get_allocated_emissions_by_report_product_emission_category(
         production_sum=Sum("allocated_quantity")
     )
 
-    return allocated_to_category_sum["production_sum"] or Decimal("0")
+    return allocated_to_category_sum["production_sum"] or Decimal(0)
 
 
 def get_reporting_only_allocated(report_version_id: int, product_id: int) -> Decimal:
@@ -57,7 +57,7 @@ def get_emissions_from_only_funny_category_13(report_version_id: int) -> Decimal
     )
     return records.aggregate(emission_total=Sum("emission"))[
         "emission_total"
-    ] or Decimal("0")
+    ] or Decimal(0)
 
 
 def get_fog_emissions(report_version_id: int) -> Decimal:
@@ -69,7 +69,7 @@ def get_fog_emissions(report_version_id: int) -> Decimal:
     )  # Exclude emissions allocated to fog from excluded categories (otherwise we're double counting the excluded emissions)
     fog_allocated_amount = fog_allocation_records.aggregate(
         allocated_sum=Sum("allocated_quantity")
-    )["allocated_sum"] or Decimal("0")
+    )["allocated_sum"] or Decimal(0)
     return fog_allocated_amount
 
 
@@ -91,14 +91,14 @@ class UnregulatedProductsAllocation:
     """
 
     products: list[UnregulatedProductAllocation] = field(default_factory=list)
-    excluded_by_fuels: Decimal = Decimal("0")
-    non_useful_venting: Decimal = Decimal("0")
-    fugitive: Decimal = Decimal("0")
+    excluded_by_fuels: Decimal = Decimal(0)
+    non_useful_venting: Decimal = Decimal(0)
+    fugitive: Decimal = Decimal(0)
 
     @property
     def total(self) -> Decimal:
         allocated = sum(
-            (product.allocated_emissions for product in self.products), Decimal("0")
+            (product.allocated_emissions for product in self.products), Decimal(0)
         )
         return (
             allocated - self.excluded_by_fuels - self.non_useful_venting - self.fugitive
@@ -142,15 +142,15 @@ def get_allocated_to_unregulated_products(
         products=[
             UnregulatedProductAllocation(
                 product_name=row["product_name"],
-                allocated_emissions=row["basic"] or Decimal("0"),
+                allocated_emissions=row["basic"] or Decimal(0),
             )
             for row in rows
         ],
         excluded_by_fuels=sum(
-            (row["excluded_by_fuels"] or Decimal("0") for row in rows), Decimal("0")
+            (row["excluded_by_fuels"] or Decimal(0) for row in rows), Decimal(0)
         ),
         non_useful_venting=sum(
-            (row["non_useful_venting"] or Decimal("0") for row in rows), Decimal("0")
+            (row["non_useful_venting"] or Decimal(0) for row in rows), Decimal(0)
         ),
-        fugitive=sum((row["fugitive"] or Decimal("0") for row in rows), Decimal("0")),
+        fugitive=sum((row["fugitive"] or Decimal(0) for row in rows), Decimal(0)),
     )

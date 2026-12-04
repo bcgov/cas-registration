@@ -95,7 +95,7 @@ class TestComplianceObligationRls(BaseTestCase):
                     SET fee_amount_dollars = %s
                     WHERE id = %s
                 """,
-                (Decimal("8888"), obligation_2010.id),
+                (Decimal(8888), obligation_2010.id),
             )
             return cursor.rowcount
 
@@ -106,7 +106,7 @@ class TestComplianceObligationRls(BaseTestCase):
                     SET fee_amount_dollars = %s
                     WHERE id = %s
                 """,
-                (Decimal("8888"), obligation_2013.id),
+                (Decimal(8888), obligation_2013.id),
             )
             return cursor.rowcount
 

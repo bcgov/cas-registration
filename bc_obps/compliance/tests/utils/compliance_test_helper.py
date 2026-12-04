@@ -92,7 +92,7 @@ class InitialComplianceObligation(BaseComplianceTestInfrastructure):
             "compliance.tests.utils.compliance_obligation",
             compliance_report_version=self.compliance_report_version,
         )
-        self.report_compliance_summary.excess_emissions = Decimal("100")
+        self.report_compliance_summary.excess_emissions = Decimal(100)
 
 
 class InitialComplianceEarnedCredit(BaseComplianceTestInfrastructure):
@@ -104,7 +104,7 @@ class InitialComplianceEarnedCredit(BaseComplianceTestInfrastructure):
             bccr_trading_name="test",
             bccr_holding_account_id="test",
         )
-        self.report_compliance_summary.credited_emissions = Decimal("100")
+        self.report_compliance_summary.credited_emissions = Decimal(100)
 
 
 class SupplementaryComplianceTestInfrastructure:
@@ -146,7 +146,7 @@ class SupplementaryComplianceObligation(SupplementaryComplianceTestInfrastructur
             "compliance.tests.utils.compliance_obligation",
             compliance_report_version=self.compliance_report_version,
         )
-        self.report_compliance_summary.excess_emissions = Decimal("100")
+        self.report_compliance_summary.excess_emissions = Decimal(100)
 
 
 class SupplementaryComplianceEarnedCredit(SupplementaryComplianceTestInfrastructure):
@@ -156,7 +156,7 @@ class SupplementaryComplianceEarnedCredit(SupplementaryComplianceTestInfrastruct
             "compliance.tests.utils.compliance_earned_credit",
             compliance_report_version=self.compliance_report_version,
         )
-        self.report_compliance_summary.credited_emissions = Decimal("100")
+        self.report_compliance_summary.credited_emissions = Decimal(100)
 
 
 class ComplianceTestHelper:
@@ -211,7 +211,7 @@ class ComplianceTestHelper:
                     ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET
                 )
                 t.compliance_report_version.save()
-                t.report_compliance_summary.excess_emissions = Decimal("100")
+                t.report_compliance_summary.excess_emissions = Decimal(100)
                 t.report_compliance_summary.save()
                 if create_invoice_data:
                     cls.generate_invoice_data(t)
@@ -225,11 +225,11 @@ class ComplianceTestHelper:
                     ComplianceReportVersion.ComplianceStatus.OBLIGATION_FULLY_MET
                 )
                 t.compliance_report_version.save()
-                t.report_compliance_summary.excess_emissions = Decimal("100")
+                t.report_compliance_summary.excess_emissions = Decimal(100)
                 t.report_compliance_summary.save()
                 if create_invoice_data:
                     cls.generate_invoice_data(t)
-                    t.invoice.outstanding_balance = Decimal("0")
+                    t.invoice.outstanding_balance = Decimal(0)
 
             case ComplianceReportVersion.ComplianceStatus.OBLIGATION_MET_INTEREST_NOT_PAID:
                 if previous_data:
@@ -238,19 +238,19 @@ class ComplianceTestHelper:
                     t = InitialComplianceObligation(reporting_year)
                 t.compliance_report_version.status = ComplianceReportVersion.ComplianceStatus.OBLIGATION_MET_INTEREST_NOT_PAID
                 t.compliance_report_version.save()
-                t.report_compliance_summary.excess_emissions = Decimal("100")
+                t.report_compliance_summary.excess_emissions = Decimal(100)
                 t.report_compliance_summary.save()
                 if create_invoice_data:
                     cls.generate_invoice_data(t)
-                    t.invoice.invoice_fee_balance = Decimal("0")
-                    t.invoice.invoice_interest_balance = Decimal("0")
+                    t.invoice.invoice_fee_balance = Decimal(0)
+                    t.invoice.invoice_interest_balance = Decimal(0)
                     make_recipe(
                         "compliance.tests.utils.elicensing_line_item",
                         elicensing_invoice=t.invoice,
                         base_amount=Decimal("50.00"),
                         line_item_type=ElicensingLineItem.LineItemType.INTEREST,
                     )
-                    t.invoice.outstanding_balance = Decimal("50")
+                    t.invoice.outstanding_balance = Decimal(50)
 
             case ComplianceReportVersion.ComplianceStatus.OBLIGATION_PENDING_INVOICE_CREATION:
                 if previous_data:
@@ -259,7 +259,7 @@ class ComplianceTestHelper:
                     t = InitialComplianceObligation(reporting_year)
                 t.compliance_report_version.status = ComplianceReportVersion.ComplianceStatus.OBLIGATION_PENDING_INVOICE_CREATION
                 t.compliance_report_version.save()
-                t.report_compliance_summary.excess_emissions = Decimal("100")
+                t.report_compliance_summary.excess_emissions = Decimal(100)
                 t.report_compliance_summary.save()
 
             case ComplianceReportVersion.ComplianceStatus.EARNED_CREDITS:
@@ -267,7 +267,7 @@ class ComplianceTestHelper:
                     t = SupplementaryComplianceEarnedCredit(previous_data)
                 else:
                     t = InitialComplianceEarnedCredit(reporting_year)
-                t.report_compliance_summary.credited_emissions = Decimal("100")
+                t.report_compliance_summary.credited_emissions = Decimal(100)
                 t.report_compliance_summary.save()
                 t.compliance_report_version.status = (
                     ComplianceReportVersion.ComplianceStatus.EARNED_CREDITS

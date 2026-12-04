@@ -24,9 +24,7 @@ def run_refresh_with_mock_data():
             InterestRatePeriod(rate=Decimal(str(rate)), startDate=start_date)
             for rate, start_date in period_data
         ]
-        mock_response = InterestRateResponse(
-            daysPerYear=Decimal("365"), periods=periods
-        )
+        mock_response = InterestRateResponse(daysPerYear=Decimal(365), periods=periods)
         with patch.object(
             elicensing_api_client, "get_interest_rates", return_value=mock_response
         ):
@@ -164,7 +162,7 @@ class TestElicensingInterestRateService:
             InterestRatePeriod(rate=Decimal("7.25"), startDate="2026-01-01"),
         ]
         mock_response = InterestRateResponse(
-            daysPerYear=Decimal("365"), periods=mock_periods
+            daysPerYear=Decimal(365), periods=mock_periods
         )
         mock_api_client.return_value = mock_response
 
@@ -197,7 +195,7 @@ class TestElicensingInterestRateService:
             InterestRatePeriod(rate=Decimal("4.56"), startDate="2025-01-01"),
         ]
         mock_response = InterestRateResponse(
-            daysPerYear=Decimal("365"), periods=mock_periods
+            daysPerYear=Decimal(365), periods=mock_periods
         )
         mock_api_client.return_value = mock_response
 
@@ -293,7 +291,7 @@ class TestElicensingInterestRateService:
             InterestRatePeriod(rate=Decimal("6.78"), startDate="2025-07-01"),
         ]
         mock_response = InterestRateResponse(
-            daysPerYear=Decimal("365"), periods=mock_periods
+            daysPerYear=Decimal(365), periods=mock_periods
         )
         mock_api_client.return_value = mock_response
 
@@ -313,7 +311,7 @@ class TestElicensingInterestRateService:
             InterestRatePeriod(rate=Decimal("6.78"), startDate="2025-07-01"),
         ]
         mock_response = InterestRateResponse(
-            daysPerYear=Decimal("365"), periods=mock_periods
+            daysPerYear=Decimal(365), periods=mock_periods
         )
         mock_api_client.return_value = mock_response
 
@@ -335,7 +333,7 @@ class TestElicensingInterestRateService:
             InterestRatePeriod(rate=Decimal("6.78"), startDate="2025-07-01"),
         ]
         mock_response = InterestRateResponse(
-            daysPerYear=Decimal("365"), periods=mock_periods
+            daysPerYear=Decimal(365), periods=mock_periods
         )
         mock_api_client.return_value = mock_response
 

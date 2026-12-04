@@ -85,12 +85,12 @@ class TestElicensingOperatorService:
                     businessAreaCode="asdf",
                     feeDate="2025-11-30",
                     description="2024 GGIRCA Compliance Obligation",
-                    baseAmount=Decimal("1"),
-                    taxTotal=Decimal("0"),
-                    adjustmentTotal=Decimal("0"),
-                    taxAdjustmentTotal=Decimal("0"),
-                    paymentBaseAmount=Decimal("0"),
-                    paymentTotal=Decimal("0"),
+                    baseAmount=Decimal(1),
+                    taxTotal=Decimal(0),
+                    adjustmentTotal=Decimal(0),
+                    taxAdjustmentTotal=Decimal(0),
+                    paymentBaseAmount=Decimal(0),
+                    paymentTotal=Decimal(0),
                     invoiceNumber="inv-001",
                     feeType="Regular",
                     payments=[
@@ -176,12 +176,12 @@ class TestElicensingOperatorService:
                     businessAreaCode="asdf",
                     feeDate="2025-11-30",
                     description="Interest",
-                    baseAmount=Decimal("2"),
-                    taxTotal=Decimal("0"),
-                    adjustmentTotal=Decimal("0"),
-                    taxAdjustmentTotal=Decimal("0"),
-                    paymentBaseAmount=Decimal("0"),
-                    paymentTotal=Decimal("0"),
+                    baseAmount=Decimal(2),
+                    taxTotal=Decimal(0),
+                    adjustmentTotal=Decimal(0),
+                    taxAdjustmentTotal=Decimal(0),
+                    paymentBaseAmount=Decimal(0),
+                    paymentTotal=Decimal(0),
                     invoiceNumber="inv-001",
                     feeType="Interest",
                 ),
@@ -218,7 +218,7 @@ class TestElicensingOperatorService:
         assert fees[1].description == "Interest"
         assert fees[1].line_item_type == ElicensingLineItem.LineItemType.INTEREST
 
-        assert payment.amount == Decimal("50")
+        assert payment.amount == Decimal(50)
         assert payment.method == "EFT/Wire - OBPS"
         assert payment.receipt_number == "R192883"
         assert adjustment.amount == Decimal("10.11")
@@ -247,12 +247,12 @@ class TestElicensingOperatorService:
                     businessAreaCode="asdf",
                     feeDate="2025-11-30",
                     description="Late Submission",
-                    baseAmount=Decimal("0"),
-                    taxTotal=Decimal("0"),
-                    adjustmentTotal=Decimal("0"),
-                    taxAdjustmentTotal=Decimal("0"),
-                    paymentBaseAmount=Decimal("0"),
-                    paymentTotal=Decimal("0"),
+                    baseAmount=Decimal(0),
+                    taxTotal=Decimal(0),
+                    adjustmentTotal=Decimal(0),
+                    taxAdjustmentTotal=Decimal(0),
+                    paymentBaseAmount=Decimal(0),
+                    paymentTotal=Decimal(0),
                     invoiceNumber="inv-002",
                     feeType="Bad Fee Type",
                 ),

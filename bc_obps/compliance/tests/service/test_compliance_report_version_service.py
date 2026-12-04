@@ -32,7 +32,7 @@ class TestComplianceReportVersionService:
         # Arrange
         report_compliance_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("10"),
+            excess_emissions=Decimal(10),
             credited_emissions=0,
         )
         compliance_report = baker.make_recipe(
@@ -51,7 +51,7 @@ class TestComplianceReportVersionService:
         )
 
         # Assert
-        mock_create_obligation.assert_called_once_with(result.id, Decimal("10"))
+        mock_create_obligation.assert_called_once_with(result.id, Decimal(10))
         mock_handle_integration.assert_called_once_with(
             mock_obligation.id, compliance_report.compliance_period
         )
@@ -74,7 +74,7 @@ class TestComplianceReportVersionService:
         # Arrange
         report_compliance_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("10"),
+            excess_emissions=Decimal(10),
             credited_emissions=0,
         )
         compliance_report = baker.make_recipe(
@@ -93,7 +93,7 @@ class TestComplianceReportVersionService:
         )
 
         # Assert
-        mock_create_obligation.assert_called_once_with(result.id, Decimal("10"))
+        mock_create_obligation.assert_called_once_with(result.id, Decimal(10))
         mock_handle_integration.assert_called_once_with(
             mock_obligation.id, compliance_report.compliance_period
         )
@@ -381,7 +381,7 @@ class TestComplianceReportVersionService:
         test_data = ComplianceTestHelper.build_test_data(
             crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
         )
-        test_data.report_compliance_summary.excess_emissions = Decimal("888")
+        test_data.report_compliance_summary.excess_emissions = Decimal(888)
         test_data.report_compliance_summary.save()
 
         # Act
@@ -397,14 +397,14 @@ class TestComplianceReportVersionService:
         previous_data = ComplianceTestHelper.build_test_data(
             crv_status=ComplianceReportVersion.ComplianceStatus.SUPERCEDED,
         )
-        previous_data.report_compliance_summary.excess_emissions = Decimal("888")
+        previous_data.report_compliance_summary.excess_emissions = Decimal(888)
         previous_data.report_compliance_summary.save()
 
         test_data = ComplianceTestHelper.build_test_data(
             crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
             previous_data=previous_data,
         )
-        test_data.report_compliance_summary.excess_emissions = Decimal("999")
+        test_data.report_compliance_summary.excess_emissions = Decimal(999)
         test_data.report_compliance_summary.save()
 
         # Act
@@ -447,7 +447,7 @@ class TestComplianceReportVersionService:
         ) == Decimal("2.0")
         assert ComplianceReportVersionService.calculate_computed_value_excess_emissions(
             version_3_data.compliance_report_version
-        ) == Decimal("0")
+        ) == Decimal(0)
 
     def test_get_operator_by_compliance_report_version(self):
         # Arrange
@@ -500,8 +500,8 @@ class TestComplianceReportVersionService:
 
     def test_update_compliance_status(self):
         test_data = ComplianceTestHelper.build_test_data()
-        test_data.report_compliance_summary.excess_emissions = Decimal("10")
-        test_data.report_compliance_summary.credited_emissions = Decimal("5")
+        test_data.report_compliance_summary.excess_emissions = Decimal(10)
+        test_data.report_compliance_summary.credited_emissions = Decimal(5)
         test_data.report_compliance_summary.save()
         test_data.compliance_report_version.status = (
             ComplianceReportVersion.ComplianceStatus.EARNED_CREDITS

@@ -59,7 +59,7 @@ class TestComplianceObligationService:
         """Test successful creation of a compliance obligation"""
         # Set up mocks
         test_data = ComplianceTestHelper.build_test_data()
-        test_data.report_compliance_summary.excess_emissions = Decimal("100")
+        test_data.report_compliance_summary.excess_emissions = Decimal(100)
         test_data.report_compliance_summary.save()
         mock_get_rate.return_value = Decimal("50.00")
 
@@ -161,7 +161,7 @@ class TestComplianceObligationService:
         test_data = ComplianceTestHelper.build_test_data()
         test_data.operation.bc_obps_regulated_operation = None
         test_data.operation.save()
-        test_data.report_compliance_summary.excess_emissions = Decimal("100")
+        test_data.report_compliance_summary.excess_emissions = Decimal(100)
         test_data.report_compliance_summary.save()
 
         mock_get_rate.return_value = Decimal("50.00")
