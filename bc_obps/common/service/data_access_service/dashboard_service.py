@@ -45,9 +45,7 @@ class DashboardDataService:
 
             return query
 
-        except Exception as exc:
+        except Exception:
             # Log the exception if needed
-            logger.error(
-                f"Logger: Exception in get_dashboard_data_by_name_for_role {str(exc)}"
-            )
+            logger.exception("Logger: Exception in get_dashboard_data_by_name_for_role")
             return DashboardData.objects.none()

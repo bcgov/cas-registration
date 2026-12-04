@@ -105,7 +105,7 @@ class ElicensingInterestRateAdmin(admin.ModelAdmin):
 
         try:
             ElicensingInterestRateService.refresh_interest_rates()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - admin action: show any failure to the admin user
             self.message_user(
                 request, f"Failed to refresh interest rates: {e}", level=messages.ERROR
             )
@@ -146,7 +146,7 @@ class ElicensingInvoiceAdmin(admin.ModelAdmin):
                 )
                 invoice.refresh_from_db()
                 handler_manager.process_compliance_updates(invoice)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - admin action: report the failure and continue with the next invoice
                 self.message_user(
                     request,
                     f"Failed to process invoice {invoice.invoice_number}: {e}",

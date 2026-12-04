@@ -266,7 +266,7 @@ class ELicensingAPIClient:
                 logger.error(
                     f"Error parsing client query response: {str(e)}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}")
+                raise ValueError(f"Failed to parse API response: {str(e)}") from e
         else:
             self._handle_error_response(response, "query client")
             # This line should never be reached due to raise_for_status in _handle_error_response
@@ -311,7 +311,7 @@ class ELicensingAPIClient:
                 logger.error(
                     f"Error parsing client update response: {str(e)}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}")
+                raise ValueError(f"Failed to parse API response: {str(e)}") from e
         else:
             self._handle_error_response(response, "update client")
             # This line should never be reached due to raise_for_status in _handle_error_response
@@ -354,7 +354,7 @@ class ELicensingAPIClient:
                 logger.error(
                     f"Error parsing balance query response: {str(e)}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}")
+                raise ValueError(f"Failed to parse API response: {str(e)}") from e
         else:
             self._handle_error_response(response, "query balance")
             # This line should never be reached due to raise_for_status in _handle_error_response
@@ -443,7 +443,7 @@ class ELicensingAPIClient:
                 logger.error(
                     f"Error parsing fees adjustment response: {str(e)}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}")
+                raise ValueError(f"Failed to parse API response: {str(e)}") from e
         else:
             self._handle_error_response(response, "adjust fees")
             # This line should never be reached due to raise_for_status in _handle_error_response
@@ -492,7 +492,7 @@ class ELicensingAPIClient:
                 logger.error(
                     f"Error parsing fees query response: {str(e)}, Response: {response.text}"
                 )
-                raise ValueError(f"Failed to parse API response: {str(e)}")
+                raise ValueError(f"Failed to parse API response: {str(e)}") from e
         else:
             self._handle_error_response(response, "query fees")
             # This line should never be reached due to raise_for_status in _handle_error_response

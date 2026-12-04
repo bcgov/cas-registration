@@ -75,6 +75,6 @@ class Command(BaseCommand):
                 if verbose:
                     self.stdout.write(f"  ✗ Failed: {task.function_path}")
                 return "failed"
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - mark the task as failed instead of stopping the run
             self.stdout.write(f"  ✗ Error processing task {task.function_path}: {e}")
             return "failed"

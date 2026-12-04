@@ -47,4 +47,4 @@ class RlsGrant:
         except Exception as e:
             raise RuntimeError(
                 f"Failed to apply grant for {self.role} on {self.table}: {e}"
-            )
+            ) from e
