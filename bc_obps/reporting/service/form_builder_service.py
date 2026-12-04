@@ -360,10 +360,9 @@ def build_schema(
     facility_type = FacilityReport.objects.get(
         facility_id=facility_id, report_version_id=report_version_id
     ).facility_type
-    add_not_applicable_methodology = (
-        True
-        if facility_type == "Small Aggregate" or facility_type == "Medium Facility"
-        else False
+    add_not_applicable_methodology = facility_type in (
+        "Small Aggregate",
+        "Medium Facility",
     )
 
     rjsf_schema: dict = activity_schema.json_schema

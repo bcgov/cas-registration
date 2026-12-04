@@ -170,7 +170,7 @@ def add_methodology_display_titles(
         # Detect methodology blocks
         if "methodology" in updated and isinstance(updated["methodology"], str):
             display_titles = {
-                key: field_titles[key] for key in updated.keys() if key in field_titles
+                key: field_titles[key] for key in updated if key in field_titles
             }
 
             if display_titles:

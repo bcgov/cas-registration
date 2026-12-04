@@ -73,7 +73,7 @@ class Command(BaseCommand):
             tagged_migration = next(
                 (
                     migration_name
-                    for (app_name, migration_name) in migrations.keys()
+                    for (app_name, migration_name) in migrations
                     if app_name == app and migration_name.endswith(django_tag)
                 ),
                 None,

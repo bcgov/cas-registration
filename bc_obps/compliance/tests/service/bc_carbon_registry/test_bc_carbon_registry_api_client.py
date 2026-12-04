@@ -471,9 +471,11 @@ class TestBCCarbonRegistryAPIClient:
         )
 
         # Act & Assert
-        with caplog.at_level(logging.WARNING):
-            with pytest.raises(BCCarbonRegistryError, match="Request failed"):
-                client._make_request(method="POST", endpoint="/test")
+        with (
+            caplog.at_level(logging.WARNING),
+            pytest.raises(BCCarbonRegistryError, match="Request failed"),
+        ):
+            client._make_request(method="POST", endpoint="/test")
         assert mock_request.call_count == 2  # original + one retry, no third attempt
 
     def test_check_pagination_params_invalid(self, setup, caplog):

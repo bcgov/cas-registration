@@ -43,9 +43,12 @@ def enable_jsonschema_draft_2020_validation(
             )
         # Schemas with complex schema dependencies recommended to not set this due to validation failure
         # https://rjsf-team.github.io/react-jsonschema-form/docs/advanced-customization/internals/#json-schema-supporting-status
-        if validate_unevaluated_properties:
-            if "properties" in schema and schema.get("type") == "object":
-                schema["unevaluatedProperties"] = False
+        if (
+            validate_unevaluated_properties
+            and "properties" in schema
+            and schema.get("type") == "object"
+        ):
+            schema["unevaluatedProperties"] = False
 
         if "dependencies" in schema:
             schema["dependentSchemas"] = schema.pop("dependencies")
