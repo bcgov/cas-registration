@@ -107,3 +107,73 @@ class TestFinalReviewComplianceSummaryResolver:
         assert "ComplianceSummaryDataSchemaOut" not in str(
             BaseReportVersionSchema.model_fields["report_compliance_summary"].annotation
         )
+
+
+@pytest.mark.django_db
+class TestAddFuelUnits:
+    def test_adds_fuel_unit_to_nested_fuel_types(self):
+        from reporting.schema.report_final_review import add_fuel_units
+
+        baker.make("reporting.FuelType", name="Test Fuel A", unit="kilolitres")
+        baker.make("reporting.FuelType", name="Test Fuel B", unit="Sm^3")
+        json_data = {
+            "sourceTypes": {
+                "someSourceType": {
+                    "units": [
+                        {
+                            "fuels": [
+                                {
+                                    "fuelType": {
+                                        "fuelName": "Test Fuel A",
+                                        "fuelClassification": "Non-biomass",
+                                    },
+                                    "annualFuelAmount": 10,
+                                },
+                                {
+                                    "fuelType": {
+                                        "fuelName": "Test Fuel B",
+                                        "fuelClassification": "Biomass",
+                                    },
+                                    "annualFuelAmount": 20,
+                                },
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+
+        result = add_fuel_units(json_data)
+
+        fuels = result["sourceTypes"]["someSourceType"]["units"][0]["fuels"]
+        assert fuels[0]["fuelType"] == {
+            "fuelName": "Test Fuel A",
+            "fuelClassification": "Non-biomass",
+            "fuelUnit": "kilolitres",
+        }
+        assert fuels[1]["fuelType"]["fuelUnit"] == "Sm^3"
+        assert (
+            "fuelUnit"
+            not in json_data["sourceTypes"]["someSourceType"]["units"][0]["fuels"][0][
+                "fuelType"
+            ]
+        )
+
+    def test_leaves_unknown_or_empty_fuel_types_unchanged(self):
+        from reporting.schema.report_final_review import add_fuel_units
+
+        json_data = {
+            "fuels": [
+                {"fuelType": {"fuelName": "Not A Real Fuel"}},
+                {"fuelType": {"fuelName": ""}},
+            ]
+        }
+
+        assert add_fuel_units(json_data) == json_data
+
+    def test_returns_data_unchanged_when_no_fuels(self):
+        from reporting.schema.report_final_review import add_fuel_units
+
+        json_data = {"sourceTypes": {"st": {"emissions": [{"gasType": "CO2"}]}}}
+
+        assert add_fuel_units(json_data) == json_data
