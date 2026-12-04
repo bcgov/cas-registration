@@ -1,8 +1,10 @@
 from common.tests.utils.helpers import BaseTestCase
+from django.db import connection
 from model_bakery.baker import make_recipe
 from registration.tests.constants import TIMESTAMP_COMMON_FIELDS
 from reporting.models.report import Report
 from reporting.tests.utils.bakers import report_baker, reporting_year_baker
+from rls.middleware.rls import RlsMiddleware
 from rls.tests.helpers import (
     assert_policies_for_cas_roles,
     assert_policies_for_industry_user,
@@ -39,7 +41,7 @@ class ReportRlsTest(BaseTestCase):
             operator=approved_user_operator.operator,
             operation=operation,
             start_date="2009-01-01",
-            end_date="2012-12-31",
+            end_date="2013-01-01",
         )
         reporting_year_baker(reporting_year=2009)
         reporting_year_2010 = reporting_year_baker(reporting_year=2010)
@@ -135,6 +137,61 @@ class ReportRlsTest(BaseTestCase):
             forbidden_update_function=forbidden_update_function,
             forbidden_delete_function=forbidden_delete_function,
         )
+
+    def test_report_rls_industry_user_transfer_effective_dec_31(self):
+        # A transfer effective in a year gives that reporting year to the new operator, including Dec 31
+        from_user_operator = make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
+        to_user_operator = make_recipe(
+            "registration.tests.utils.approved_user_operator"
+        )
+        operation = make_recipe(
+            "registration.tests.utils.operation",
+            operator=to_user_operator.operator,
+        )
+        transfer_date = "2016-12-31T09:00:00Z"
+        make_recipe(
+            "registration.tests.utils.operation_designated_operator_timeline",
+            operator=from_user_operator.operator,
+            operation=operation,
+            start_date="2015-01-01T09:00:00Z",
+            end_date=transfer_date,
+        )
+        make_recipe(
+            "registration.tests.utils.operation_designated_operator_timeline",
+            operator=to_user_operator.operator,
+            operation=operation,
+            start_date=transfer_date,
+            end_date=None,
+        )
+        reporting_year_2015 = reporting_year_baker(reporting_year=2015)
+        reporting_year_2016 = reporting_year_baker(reporting_year=2016)
+        report_2015 = report_baker(
+            operation=operation,
+            operator=from_user_operator.operator,
+            reporting_year=reporting_year_2015,
+        )
+        report_2016 = report_baker(
+            operation=operation,
+            operator=to_user_operator.operator,
+            reporting_year=reporting_year_2016,
+        )
+
+        # Test that two different operators each see only their own year; reset the role between them on the shared cursor
+        def visible_report_ids(cursor, user):
+            RlsMiddleware._set_user_guid_and_role(cursor, user)
+            report_ids = set(
+                Report.objects.filter(operation=operation).values_list("id", flat=True)
+            )
+            RlsMiddleware._reset_user_guid_and_role(cursor)
+            return report_ids
+
+        with connection.cursor() as cursor:
+            assert visible_report_ids(cursor, from_user_operator.user) == {
+                report_2015.id
+            }
+            assert visible_report_ids(cursor, to_user_operator.user) == {report_2016.id}
 
     def test_report_rls_cas_user(self):
         test_quantity = 2
