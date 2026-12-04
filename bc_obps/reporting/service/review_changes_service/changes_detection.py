@@ -4,6 +4,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from common.models.base_model import BaseModel
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import F, OuterRef
 from django.db.models.deletion import Collector
 from mypyc.primitives.str_ops import str_eq
@@ -25,21 +26,14 @@ from reporting.models.report_source_type import ReportSourceType
 from reporting.models.report_unit import ReportUnit
 
 
-def custom_serialize(obj: object) -> str:
-    if isinstance(obj, UUID):
-        return str(obj)
-    if isinstance(obj, Decimal):
-        return str(obj)
-    raise TypeError(f"Object of type {type(obj).__name__} is not serializable")
-
-
 def collect_fields(model: BaseModel) -> str:
     timestamp_fields = [m.name for m in TimeStampedModel._meta.fields]
 
     fields = [f for f in model._meta.fields if f.name not in timestamp_fields]
     m2m_fields = model._meta.many_to_many
 
-    return json.dumps(
+    # Django serializer handles UUID and Decimal fields natively
+    return DjangoJSONEncoder().encode(
         {
             **{field.name: field.value_from_object(model) for field in fields},
             **{
@@ -47,7 +41,6 @@ def collect_fields(model: BaseModel) -> str:
                 for field in m2m_fields
             },
         },
-        default=custom_serialize,
     )
 
 
