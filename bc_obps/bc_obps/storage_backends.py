@@ -35,7 +35,7 @@ def keep_deleted_items(storage_instance: Storage) -> Storage:
     This is to allow compatibility with the `simple_history` module which assumes
     file references are kept on the storage medium.
     """
-    setattr(storage_instance, "delete", lambda *_: None)
+    storage_instance.delete = lambda *_: None  # type: ignore[method-assign]
     return storage_instance
 
 
@@ -74,7 +74,7 @@ class UnifiedGcsStorage(GoogleCloudStorage):
         self._clean_bucket_name = settings.GS_CLEAN_BUCKET_NAME
 
         # Defaults to the clean bucket
-        super().__init__(bucket_name=self._clean_bucket_name, *args, **kwargs)
+        super().__init__(*args, bucket_name=self._clean_bucket_name, **kwargs)
 
     def _quarantined_handler(self) -> GoogleCloudStorage:
         return GoogleCloudStorage(bucket_name=self._quarantined_bucket_name)

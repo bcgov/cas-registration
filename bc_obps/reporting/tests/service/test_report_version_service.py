@@ -128,7 +128,6 @@ class TestReportVersionService(TestCase):
             "ReportAdditionalData",
             "ReportVerification",
             "ReportEmissionAllocation",
-            "ReportProductEmissionAllocation",
             "ReportElectricityImportData",
             "ComplianceReportVersion",
             "ComplianceObligation",
