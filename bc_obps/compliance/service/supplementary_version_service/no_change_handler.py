@@ -11,12 +11,10 @@ class NoChangeHandler:
     def can_handle(
         new_summary: ReportComplianceSummary, previous_summary: ReportComplianceSummary
     ) -> bool:
-        if (
+        return (
             new_summary.excess_emissions == previous_summary.excess_emissions
             and new_summary.credited_emissions == previous_summary.credited_emissions
-        ):
-            return True
-        return False
+        )
 
     @staticmethod
     def handle(

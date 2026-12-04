@@ -53,5 +53,5 @@ class TestElectricityImportDataService(TestCase):
         self.assertIsNotNone(retrieved)
         self.assertEqual(retrieved.report_version.id, self.report_version.id)
 
-        for field in self.TEST_PAYLOAD.keys():
+        for field in self.TEST_PAYLOAD:
             self.assertEqual(getattr(retrieved, field), getattr(expected_data, field))

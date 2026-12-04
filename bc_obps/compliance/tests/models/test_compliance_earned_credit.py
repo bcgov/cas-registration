@@ -79,21 +79,20 @@ class ComplianceEarnedCreditBccrFieldsTriggerTest(BaseTestCase):
     def _test_create_with_empty_field_fails(
         self, field_name, field_value, expected_error
     ):
-        with self.assertRaises(ProgrammingError) as cm:
-            with transaction.atomic():
-                make_recipe(
-                    "compliance.tests.utils.compliance_earned_credit",
-                    earned_credits_amount=100,
-                    issuance_status=ComplianceEarnedCredit.IssuanceStatus.ISSUANCE_REQUESTED,
-                    bccr_trading_name="valid_trading_name"
-                    if field_name != "bccr_trading_name"
-                    else field_value,
-                    bccr_holding_account_id=(
-                        "123456789012345"
-                        if field_name != "bccr_holding_account_id"
-                        else field_value
-                    ),
-                )
+        with self.assertRaises(ProgrammingError) as cm, transaction.atomic():
+            make_recipe(
+                "compliance.tests.utils.compliance_earned_credit",
+                earned_credits_amount=100,
+                issuance_status=ComplianceEarnedCredit.IssuanceStatus.ISSUANCE_REQUESTED,
+                bccr_trading_name="valid_trading_name"
+                if field_name != "bccr_trading_name"
+                else field_value,
+                bccr_holding_account_id=(
+                    "123456789012345"
+                    if field_name != "bccr_holding_account_id"
+                    else field_value
+                ),
+            )
         self.assertIn(expected_error, str(cm.exception))
 
     def test_create_with_empty_bccr_fields_fails(self):
@@ -137,9 +136,8 @@ class ComplianceEarnedCreditBccrFieldsTriggerTest(BaseTestCase):
         )
 
         setattr(earned_credit, field_name, field_value)
-        with self.assertRaises(ProgrammingError) as cm:
-            with transaction.atomic():
-                earned_credit.save()
+        with self.assertRaises(ProgrammingError) as cm, transaction.atomic():
+            earned_credit.save()
         self.assertIn(expected_error, str(cm.exception))
 
     def test_update_to_empty_bccr_fields_fails(self):
@@ -168,9 +166,8 @@ class ComplianceEarnedCreditBccrFieldsTriggerTest(BaseTestCase):
         earned_credit.issuance_status = (
             ComplianceEarnedCredit.IssuanceStatus.ISSUANCE_REQUESTED
         )
-        with self.assertRaises(ProgrammingError) as cm:
-            with transaction.atomic():
-                earned_credit.save()
+        with self.assertRaises(ProgrammingError) as cm, transaction.atomic():
+            earned_credit.save()
         self.assertIn(expected_error, str(cm.exception))
 
     def test_update_issuance_status_with_empty_bccr_fields_fails(self):

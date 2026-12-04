@@ -115,8 +115,8 @@ class BaseProgramConfigurationTest:
         assert len(config_elements) == sum(
             [
                 len(config[source_type][gas])
-                for source_type in config.keys()
-                for gas in config[source_type].keys()
+                for source_type in config
+                for gas in config[source_type]
             ]
         )
 

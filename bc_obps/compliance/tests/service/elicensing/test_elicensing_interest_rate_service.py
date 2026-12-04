@@ -209,13 +209,15 @@ class TestElicensingInterestRateService:
         assert new_record.is_current_rate is True
 
     def test_refresh_interest_rates_api_error(self):
-        with patch.object(
-            elicensing_api_client,
-            "get_interest_rates",
-            side_effect=Exception("API Error"),
+        with (
+            patch.object(
+                elicensing_api_client,
+                "get_interest_rates",
+                side_effect=Exception("API Error"),
+            ),
+            pytest.raises(Exception),
         ):
-            with pytest.raises(Exception):
-                ElicensingInterestRateService.refresh_interest_rates()
+            ElicensingInterestRateService.refresh_interest_rates()
 
         # No records should be created on error
         assert ElicensingInterestRate.objects.count() == 0
