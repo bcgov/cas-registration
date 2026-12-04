@@ -4,6 +4,7 @@ import shutil
 from datetime import datetime
 from typing import Any
 
+from common.exceptions import InternalSystemError
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import FileSystemStorage, Storage
@@ -130,7 +131,7 @@ class UnifiedGcsStorage(GoogleCloudStorage):
         new_file = add_filename_suffix(name)
 
         if not self._exists_in_clean_bucket(name):
-            raise Exception("Cannot duplicate an unscanned file")
+            raise InternalSystemError("Cannot duplicate an unscanned file")
 
         bucket = self._clean_handler().bucket
         blob = bucket.blob(name)

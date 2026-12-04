@@ -1,10 +1,9 @@
 from uuid import UUID
 
-from common.exceptions import UserError
+from common.exceptions import InternalSystemError, UnauthorizedError, UserError
 from django.db import transaction
 from django.db.models import QuerySet
 from django.utils import timezone
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models import Address, Facility, User, WellAuthorizationNumber
 from registration.models.bc_greenhouse_gas_id import BcGreenhouseGasId
 from registration.models.operation import Operation
@@ -43,7 +42,7 @@ class FacilityService:
         - `operation` (Operation): The operation instance to which access is being validated.
 
         Raises:
-        - `Exception`: If the user does not have access to the operation, an exception is raised with the message defined in `UNAUTHORIZED_MESSAGE`.
+        - `UnauthorizedError`: If the user does not have access to the operation.
         """
         # Retrieve the user instance based on the provided user_guid
         user: User = UserDataAccessService.get_by_guid(user_guid)
@@ -51,7 +50,7 @@ class FacilityService:
         # Check if the user has access to the specified operation
         if not operation.user_has_access(user.user_guid):
             # Raise an exception if access is denied
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
 
     @classmethod
     def prepare_facility_data(cls, payload: FacilityIn) -> dict:
@@ -165,7 +164,7 @@ class FacilityService:
         if user.is_industry_user() and not facility.operation.user_has_access(
             user.user_guid
         ):
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         return facility
 
     @classmethod
@@ -173,7 +172,7 @@ class FacilityService:
         """Retrieve a facility if the user is a CAS director."""
         user: User = UserDataAccessService.get_by_guid(user_guid)
         if not user.is_cas_director():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
 
         return FacilityDataAccessService.get_by_id(facility_id)
 
@@ -304,7 +303,7 @@ class FacilityService:
 
         facility.save(update_fields=["bcghg_id"])
         if facility.bcghg_id is None:
-            raise Exception("Failed to create a BCGHG ID for the facility.")
+            raise InternalSystemError("Failed to create a BCGHG ID for the facility.")
 
         return facility.bcghg_id
 
@@ -328,7 +327,7 @@ class FacilityService:
 
         user = UserDataAccessService.get_by_guid(user_guid)
         if not user.is_cas_analyst() and not user.is_cas_director():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         facility.operation_id = operation_id
         facility.save(update_fields=["operation_id"])
         return facility

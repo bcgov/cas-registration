@@ -92,8 +92,7 @@ class TestChangingRegistrationPurpose(CommonTestSetup):
             HTTP_AUTHORIZATION=self.auth_header_dumps,
         )
 
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
 
     def _set_new_registration_purpose(self, new_purpose):
@@ -144,8 +143,7 @@ class TestChangingRegistrationPurpose(CommonTestSetup):
             format="multipart",
             HTTP_AUTHORIZATION=self.auth_header_dumps,
         )
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
 
     def _set_operation_status(self, status):
@@ -166,8 +164,7 @@ class TestChangingRegistrationPurpose(CommonTestSetup):
                 kwargs={"operation_id": self.operation.id},
             ),
         )
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
 
     def _set_new_entrant_info(self):
@@ -184,8 +181,7 @@ class TestChangingRegistrationPurpose(CommonTestSetup):
             format="multipart",
             HTTP_AUTHORIZATION=self.auth_header_dumps,
         )
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
 
     def _set_registration_submission(self):
@@ -203,8 +199,7 @@ class TestChangingRegistrationPurpose(CommonTestSetup):
                 kwargs={"operation_id": self.operation.id},
             ),
         )
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
 
     ### Tests for Original Purpose = Reporting

@@ -1,5 +1,6 @@
 import uuid
 
+from django.core.exceptions import FieldDoesNotExist
 from django.db import connection, models
 from django.test import TestCase
 from registration.models import AppRole, User
@@ -28,17 +29,16 @@ class BaseTestCase(TestCase):
     def assertFieldLabel(self, instance, field_name, expected_label):
         try:
             field = instance._meta.get_field(field_name)
-            if isinstance(field, (models.ManyToOneRel, models.ManyToManyRel)):
-                # If the field is a ManyToOneRel or ManyToManyRel, get the field from the related model
-                self.assertEqual(field.related_model._meta.verbose_name, expected_label)
-            else:
-                self.assertEqual(field.verbose_name, expected_label)
-        except Exception as e:
-            print(e)
+        except FieldDoesNotExist:
             expected_fields = instance._meta.get_fields()
-            raise Exception(
-                f"Field not found: {field_name} not in expected set of fields [{expected_fields}]. Error: {e}"
+            self.fail(
+                f"Field not found: {field_name} not in expected set of fields [{expected_fields}]."
             )
+        if isinstance(field, (models.ManyToOneRel, models.ManyToManyRel)):
+            # If the field is a ManyToOneRel or ManyToManyRel, get the field from the related model
+            self.assertEqual(field.related_model._meta.verbose_name, expected_label)
+        else:
+            self.assertEqual(field.verbose_name, expected_label)
 
     def assertFieldMaxLength(self, instance, field_name, expected_max_length):
         field = instance._meta.get_field(field_name)

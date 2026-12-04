@@ -3,7 +3,7 @@ from datetime import date, datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from common.exceptions import UserError
+from common.exceptions import InternalSystemError, UnauthorizedError, UserError
 from common.lib.dataclasses import asdict
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
@@ -11,7 +11,6 @@ from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 from ninja import Query
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.emails import send_registration_and_boro_id_email
 from registration.enums.enums import EmailTemplateNames
 from registration.models import Operation, User
@@ -93,7 +92,7 @@ class OperationService:
             operation = OperationDataAccessService.get_by_id(operation_id)
         user: User = UserDataAccessService.get_by_guid(user_guid)
         if user.is_industry_user() and not operation.user_has_access(user.user_guid):
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         return operation
 
     @classmethod
@@ -746,7 +745,7 @@ class OperationService:
     ) -> BcObpsRegulatedOperation | None:
         user: User = UserDataAccessService.get_by_guid(user_guid)
         if not user.is_cas_director():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
 
         # This service is only used by internal users who are authorized to view everything, so we don't have to use get_if_authorized
         operation: Operation = OperationDataAccessService.get_by_id(operation_id)
@@ -763,7 +762,7 @@ class OperationService:
         operation.generate_unique_boro_id(user_guid=user_guid)
         operation.save(update_fields=["bc_obps_regulated_operation"])
         if operation.bc_obps_regulated_operation is None:
-            raise Exception("Failed to create a BORO ID for the operation.")
+            raise InternalSystemError("Failed to create a BORO ID for the operation.")
 
         # send an email to every Operation Representative for the operation, notifying them that a BORO ID has been issued.
         send_registration_and_boro_id_email(
@@ -780,7 +779,7 @@ class OperationService:
     ) -> BcGreenhouseGasId:
         user: User = UserDataAccessService.get_by_guid(user_guid)
         if not user.is_cas_director():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         # This service is only used by internal users who are authorized to view everything, so we don't have to use get_if_authorized
         operation = OperationDataAccessService.get_by_id(operation_id)
 
@@ -798,7 +797,7 @@ class OperationService:
 
         operation.save(update_fields=["bcghg_id"])
         if operation.bcghg_id is None:
-            raise Exception("Failed to create a BCGHG ID for the operation.")
+            raise InternalSystemError("Failed to create a BCGHG ID for the operation.")
 
         # For SFOs, facility should also have the BCGHG ID
         if operation.type == Operation.Types.SFO:
@@ -807,14 +806,14 @@ class OperationService:
             sfo_facility.bcghg_id = operation.bcghg_id
             sfo_facility.save(update_fields=["bcghg_id"])
             if sfo_facility.bcghg_id is None:
-                raise Exception("Failed to add the BCGHG ID to the facility.")
+                raise InternalSystemError("Failed to add the BCGHG ID to the facility.")
         return operation.bcghg_id
 
     @classmethod
     def clear_bcghg_id(cls, user_guid: UUID, operation_id: UUID) -> None:
         user: User = UserDataAccessService.get_by_guid(user_guid)
         if not user.is_cas_director():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         # This service is only used by internal users who are authorized to view everything, so we don't have to use get_if_authorized
         operation = OperationDataAccessService.get_by_id(operation_id)
 
@@ -833,7 +832,7 @@ class OperationService:
         """
         user = UserDataAccessService.get_by_guid(user_guid)
         if not user.is_cas_analyst() and not user.is_cas_director():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         operation.operator_id = operator_id
         operation.save(update_fields=["operator_id"])
 

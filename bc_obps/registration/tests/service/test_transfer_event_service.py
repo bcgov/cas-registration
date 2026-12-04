@@ -3,9 +3,9 @@ from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
+from common.constants import UNAUTHORIZED_MESSAGE
 from django.utils import timezone
 from model_bakery import baker
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models import TransferEvent
 from registration.models.contact import Contact
 from registration.schema import TransferEventCreateIn, TransferEventFilterSchema

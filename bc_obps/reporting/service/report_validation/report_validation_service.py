@@ -26,7 +26,7 @@ def collect_validation_plugins() -> list[Any]:
                 f"Plugin {plugin.__name__} needs to expose a `validate(report_version: ReportVersion) -> ReportValidationResult` function"
             )
         if not callable(plugin.validate):
-            raise AttributeError(
+            raise TypeError(
                 f"{plugin.__name__}'s `validate` attribute must be callable"
             )
 
