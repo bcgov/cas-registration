@@ -67,10 +67,15 @@ force-exclude = true # honour excludes when editors pass file paths explicitly
 
 [tool.ruff.lint]
 ignore = [
-  "F401",
   "RUF",
   "FURB",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# API package `__init__.py` files import every endpoint module so its routes register on the
+# router; those imports are side effects, not unused
+"*/api/__init__.py" = ["F401"]
+"*/api_v2/__init__.py" = ["F401"]
 
 [tool.ruff.lint.flake8-bugbear]
 # Django Ninja declares request params via call defaults (e.g. `filters: Schema = Query(...)`).
