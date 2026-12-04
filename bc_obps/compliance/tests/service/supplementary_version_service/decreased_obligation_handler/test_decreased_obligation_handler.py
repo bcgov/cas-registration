@@ -1,9 +1,12 @@
+from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
 import common.lib.pgtrigger as pgtrigger
 import pytest
 from compliance.models import (
+    ComplianceObligation,
+    CompliancePenalty,
     ComplianceReportVersion,
     ElicensingInvoice,
 )
@@ -496,7 +499,8 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         mock_mark_fully_met.assert_any_call(anchor.id)
         mock_mark_fully_met.assert_any_call(older.id)
         assert mock_void_invoices.call_count == 0
-        assert mock_reset_accruing_penalty_status.call_count == 0
+        # Fully met (even with CASH) → penalty status reset is attempted on both
+        assert mock_reset_accruing_penalty_status.call_count == 2
 
         # Leftover refund dollars AND cash present across invoices → record manual handling
         mock_record_manual_handling.assert_called_once_with(
@@ -1242,7 +1246,7 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
 
         mock_mark_fully_met.assert_called_once_with(prev_crv.id)
         mock_void_invoices.assert_not_called()
-        mock_reset_accruing_penalty_status.assert_not_called()
+        mock_reset_accruing_penalty_status.assert_called_once_with(prev_crv.id)
         mock_record_manual_handling.assert_not_called()
 
         # Placeholder status remains and no credits created
@@ -1719,7 +1723,7 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         mock_mark_fully_met.assert_any_call(anchor.id)
         mock_mark_fully_met.assert_any_call(older.id)
         mock_void_invoices.assert_not_called()
-        mock_reset_accruing_penalty_status.assert_not_called()
+        assert mock_reset_accruing_penalty_status.call_count == 2
         mock_record_manual_handling.assert_not_called()
 
         # Placeholder status remains and no credits created
@@ -1808,7 +1812,7 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         mock_mark_fully_met.assert_any_call(anchor.id)
         # CASH present on anchor → DO NOT void
         mock_void_invoices.assert_not_called()
-        mock_reset_accruing_penalty_status.assert_not_called()
+        mock_reset_accruing_penalty_status.assert_any_call(anchor.id)
         # Not all cleared → no manual handling
         mock_record_manual_handling.assert_not_called()
 
@@ -1877,6 +1881,101 @@ class TestDecreasedObligationHandler(BaseSupplementaryVersionServiceTest):
         mock_create_adjustment.assert_called_once()
         _, adj_kwargs = mock_create_adjustment.call_args
         assert adj_kwargs["date_adjustment_to_fee_date"] is True
+
+
+class TestResetAccruingPenaltyStatus:
+    def setup_method(self):
+        self.invoice = baker.make_recipe(
+            "compliance.tests.utils.elicensing_invoice",
+            outstanding_balance=ZERO_DECIMAL,
+            invoice_fee_balance=ZERO_DECIMAL,
+        )
+        self.obligation = baker.make_recipe(
+            "compliance.tests.utils.compliance_obligation",
+            compliance_report_version__status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_FULLY_MET,
+            elicensing_invoice=self.invoice,
+            penalty_status=ComplianceObligation.PenaltyStatus.ACCRUING,
+        )
+        self.compliance_report_version_id = self.obligation.compliance_report_version_id
+        self.deadline = self.obligation.compliance_report_version.compliance_report.compliance_period.compliance_deadline
+        self.fee_line_item = baker.make_recipe(
+            "compliance.tests.utils.elicensing_line_item",
+            elicensing_invoice=self.invoice,
+            line_item_type=ElicensingLineItem.LineItemType.FEE,
+        )
+
+    def _make_back_dated_decrease_adjustment(self):
+        baker.make_recipe(
+            "compliance.tests.utils.elicensing_adjustment",
+            elicensing_line_item=self.fee_line_item,
+            amount=Decimal("-100.00"),
+            adjustment_date=self.deadline - timedelta(days=30),
+            reason=ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT,
+            supplementary_compliance_report_version=baker.make_recipe(
+                "compliance.tests.utils.compliance_report_version",
+                is_supplementary=True,
+            ),
+        )
+
+    def _make_cash_payment(self, received_date):
+        baker.make_recipe(
+            "compliance.tests.utils.elicensing_payment",
+            elicensing_line_item=self.fee_line_item,
+            received_date=received_date,
+        )
+
+    def _penalty_status(self):
+        self.obligation.refresh_from_db()
+        return self.obligation.penalty_status
+
+    @pytest.mark.parametrize(
+        "payment_offset_days, expected_status",
+        [
+            # Voided invoice: no cash, the back-dated decrease adjustment alone clears the fee balance
+            (None, ComplianceObligation.PenaltyStatus.NONE),
+            # Cash paid before the deadline, the rest went overdue, then a decrease cleared it
+            (-1, ComplianceObligation.PenaltyStatus.NONE),
+            (0, ComplianceObligation.PenaltyStatus.NONE),
+            # Cash paid late: a real penalty accrued between the deadline and the payment
+            (1, ComplianceObligation.PenaltyStatus.ACCRUING),
+        ],
+    )
+    def test_resets_only_when_nothing_was_paid_after_the_deadline(
+        self, payment_offset_days, expected_status
+    ):
+        if payment_offset_days is not None:
+            self._make_cash_payment(self.deadline + timedelta(days=payment_offset_days))
+        self._make_back_dated_decrease_adjustment()
+
+        DecreasedObligationHandler._reset_accruing_penalty_status(
+            self.compliance_report_version_id
+        )
+
+        assert self._penalty_status() == expected_status
+
+    def test_keeps_accruing_when_a_penalty_already_exists(self):
+        baker.make_recipe(
+            "compliance.tests.utils.compliance_penalty",
+            compliance_obligation=self.obligation,
+            penalty_type=CompliancePenalty.PenaltyType.AUTOMATIC_OVERDUE,
+        )
+
+        DecreasedObligationHandler._reset_accruing_penalty_status(
+            self.compliance_report_version_id
+        )
+
+        assert self._penalty_status() == ComplianceObligation.PenaltyStatus.ACCRUING
+
+    def test_does_not_change_non_accruing_penalty_status(self):
+        ComplianceObligation.objects.filter(pk=self.obligation.pk).update(
+            penalty_status=ComplianceObligation.PenaltyStatus.PAID
+        )
+
+        DecreasedObligationHandler._reset_accruing_penalty_status(
+            self.compliance_report_version_id
+        )
+
+        assert self._penalty_status() == ComplianceObligation.PenaltyStatus.PAID
 
 
 class TestMarkPreviousVersionFullyMet:
