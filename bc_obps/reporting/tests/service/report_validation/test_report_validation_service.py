@@ -61,6 +61,13 @@ class TestReportValidationService:
             "reporting.service.report_validation.validators.required_fields.required_fields_report_review_facility_information",
             "reporting.service.report_validation.validators.supplementary_report_attachments_confirmation",
             "reporting.service.report_validation.validators.supplementary_report_version_change",
+            "reporting.service.report_validation.validators.required_fields.required_fields_report_non_attributable_emissions",
+            "reporting.service.report_validation.validators.required_fields.required_fields_report_production_data",
+            "reporting.service.report_validation.validators.required_fields.required_fields_report_emission_allocation",
+            "reporting.service.report_validation.validators.required_fields.required_fields_report_additional_data",
+            "reporting.service.report_validation.validators.required_fields.required_fields_report_new_entrant_information",
+            "reporting.service.report_validation.validators.required_fields.required_fields_report_electricity_import_data",
+            "reporting.service.report_validation.validators.report_emission_allocation_over_allocated_to_excluded",
         ]
 
     def test_validates_the_report_with_the_registered_plugins(
