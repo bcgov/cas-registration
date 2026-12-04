@@ -1,6 +1,6 @@
 import pytest
+from common.constants import UNAUTHORIZED_MESSAGE
 from model_bakery import baker
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models.bc_greenhouse_gas_id import BcGreenhouseGasId
 from registration.models.operation import Operation
 from registration.service.operation_service import OperationService

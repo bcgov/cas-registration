@@ -45,7 +45,7 @@ def resolve_function_from_path(function_path: str) -> Callable:
 
     # Ensure we have a callable function
     if not callable(current_obj):
-        raise ValueError(
+        raise ValueError(  # noqa: TRY004 - callers and tests expect ValueError
             f"Path {function_path} does not resolve to a callable function"
         )
 

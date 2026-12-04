@@ -1,7 +1,6 @@
 from uuid import UUID
 
-from common.exceptions import UserError
-from registration.constants import UNAUTHORIZED_MESSAGE
+from common.exceptions import UnauthorizedError, UserError
 from registration.models.user import User
 from registration.schema.user import UserUpdateRoleIn
 from registration.service.data_access_service.user_service import UserDataAccessService
@@ -17,7 +16,7 @@ class UserService:
             and admin_user.business_guid == target_user.business_guid
         ) or admin_user.is_irc_user():
             return target_user
-        raise Exception(UNAUTHORIZED_MESSAGE)
+        raise UnauthorizedError()
 
     @classmethod
     def update_user_role(

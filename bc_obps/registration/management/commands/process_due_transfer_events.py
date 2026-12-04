@@ -16,4 +16,4 @@ class Command(BaseCommand):
             self.stdout.write(
                 self.style.ERROR(f"Error processing due transfer events: {e}")
             )
-            raise e
+            raise

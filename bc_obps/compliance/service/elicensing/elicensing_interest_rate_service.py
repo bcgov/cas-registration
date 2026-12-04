@@ -27,8 +27,8 @@ class ElicensingInterestRateService:
             )
             cls._update_database_with_rates(interest_rates.periods)
             logger.info("Interest rate refresh completed successfully")
-        except Exception as exc:
-            logger.exception(f"Failed to refresh interest rates: {str(exc)}")
+        except Exception:
+            logger.exception("Failed to refresh interest rates")
             raise
 
     @classmethod

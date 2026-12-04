@@ -5,6 +5,7 @@ from datetime import datetime
 
 import time_machine
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.db import connection
 from django.http import HttpRequest, HttpResponse
 
@@ -19,7 +20,7 @@ class MockTimeMiddleware:
         )
 
         if settings.ENVIRONMENT == "prod":
-            raise Exception(
+            raise ImproperlyConfigured(
                 "Mock time middleware cannot be run in a production environment"
             )
 

@@ -66,5 +66,5 @@ class RlsMiddleware:
                     self._set_user_guid_and_role(cursor, user)
                 else:
                     self._reset_user_guid_and_role(cursor)
-        except Exception as e:
-            logger.exception(f"Failed to set user context: {str(e)}")
+        except Exception:
+            logger.exception("Failed to set user context")

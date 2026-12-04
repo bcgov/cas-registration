@@ -97,14 +97,12 @@ class BCCarbonRegistryAPIClient:
             self.token = data.access_token
             self.token_expiry = timezone.now() + timedelta(seconds=data.expires_in)
         except Timeout as e:
-            logger.exception("Authentication timed out: %s", str(e))
+            logger.exception("Authentication timed out")
             raise BCCarbonRegistryError(
                 f"Request timed out: {str(e)}", endpoint=url
             ) from e
         except ConnectionError as e:
-            logger.exception(
-                "Authentication failed due to connection error: %s", str(e)
-            )
+            logger.exception("Authentication failed due to connection error")
             raise BCCarbonRegistryError(
                 f"Connection error: {str(e)}", endpoint=url
             ) from e
@@ -115,13 +113,12 @@ class BCCarbonRegistryAPIClient:
                 else "No response available"
             )
             logger.exception(
-                "Authentication failed with HTTP error: %s, response: %s",
-                str(e),
+                "Authentication failed with HTTP error, response: %s",
                 response_text,
             )
             raise BCCarbonRegistryError(f"HTTP error: {str(e)}", endpoint=url) from e
         except (ValidationError, RequestException) as e:
-            logger.exception("Authentication failed: %s", str(e))
+            logger.exception("Authentication failed")
             raise BCCarbonRegistryError(
                 f"Invalid token response: {str(e)}", endpoint=url
             ) from e
@@ -183,7 +180,7 @@ class BCCarbonRegistryAPIClient:
                 validated_response = response_json
             return validated_response
         except ValidationError as e:
-            logger.exception("Invalid response from %s: %s", url, str(e))
+            logger.exception("Invalid response from %s", url)
             raise BCCarbonRegistryError(
                 f"Invalid response format: {str(e)}", endpoint=url
             ) from e
@@ -206,7 +203,7 @@ class BCCarbonRegistryAPIClient:
                     method, endpoint, data, params, response_model, _retried=True
                 )
             log_error_message(e)
-            logger.exception("Request to %s failed: %s", url, str(e))
+            logger.exception("Request to %s failed", url)
             raise BCCarbonRegistryError(
                 f"Request failed: {str(e)}", endpoint=url
             ) from e
@@ -214,7 +211,7 @@ class BCCarbonRegistryAPIClient:
             log_error_message(
                 e
             )  # If BCCR API returns a valid error response, this will log it
-            logger.exception("Request to %s failed: %s", url, str(e))
+            logger.exception("Request to %s failed", url)
             raise BCCarbonRegistryError(
                 f"Request failed: {str(e)}", endpoint=url
             ) from e

@@ -2,12 +2,11 @@ import logging
 from typing import cast
 from uuid import UUID
 
-from common.exceptions import UserError
+from common.exceptions import UnauthorizedError, UserError
 from django.db import transaction
 from django.db.models import QuerySet
 from django.utils import timezone
 from ninja import Query
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models import User
 from registration.models.event.transfer_event import TransferEvent
 from registration.schema import (
@@ -367,7 +366,7 @@ class TransferEventService:
     def get_if_authorized(cls, user_guid: UUID, transfer_id: UUID) -> TransferEvent:
         user: User = UserDataAccessService.get_by_guid(user_guid)
         if user.is_industry_user():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         transfer_event: TransferEvent = TransferEventDataAccessService.get_by_id(
             transfer_id
         )
@@ -379,7 +378,7 @@ class TransferEventService:
     ) -> TransferEvent:
         user = UserDataAccessService.get_by_guid(user_guid)
         if not user.is_cas_analyst() and not user.is_cas_director():
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         transfer_event = TransferEventDataAccessService.get_by_id(transfer_id)
         if transfer_event.status != TransferEvent.Statuses.TO_BE_TRANSFERRED:
             raise UserError(
