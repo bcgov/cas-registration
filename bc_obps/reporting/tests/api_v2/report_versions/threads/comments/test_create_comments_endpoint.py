@@ -9,10 +9,15 @@ class TestCreateCommentsV2Endpoints(CommonTestSetup):
     def setup_method(self):
         super().setup_method()
         self.report_version = make_recipe("reporting.tests.utils.report_version")
+        self.facility_report = make_recipe(
+            "reporting.tests.utils.facility_report",
+            report_version=self.report_version,
+            facility_name="The Facility",
+        )
         self.thread = make_recipe(
             "reporting.tests.utils.comment_thread",
             report_version_id=self.report_version.id,
-            facility_id=None,
+            facility_report_id=self.facility_report.id,
         )
         self.endpoint_under_test = f"/api/reporting/v2/report-version/{self.report_version.id}/threads/{self.thread.id}/comments"
 
@@ -26,8 +31,8 @@ class TestCreateCommentsV2Endpoints(CommonTestSetup):
         data = response.json()
         assert data == {
             "version_id": self.report_version.id,
-            "facility_id": None,
-            "facility_name": None,
+            "facility_report_id": self.facility_report.id,
+            "facility_name": "The Facility",
             "comments": [
                 {
                     "version_id": self.report_version.id,

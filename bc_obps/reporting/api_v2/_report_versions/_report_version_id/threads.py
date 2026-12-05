@@ -39,18 +39,11 @@ def get_comment_threads(
         report_id=report_id, user_guid=user.user_guid
     )
 
-    facilities_dict = ReportFacilitiesService.get_all_facilities_for_review(version_id)
+    facility_reports = ReportFacilitiesService.get_facility_reports_by_version_id(
+        version_id
+    )
 
-    facilities = [
-        {
-            "facility_id": facility["facility_id"],
-            "facility_name": facility["facility__name"],
-        }
-        for facility in [
-            *facilities_dict["current_facilities"],
-            *facilities_dict["past_facilities"],
-        ]
-    ]
+    facilities = facility_reports.values("id", "facility_name")
     can_create_comment_thread = user.is_cas_analyst() or user.is_cas_director()
 
     response = (
@@ -83,7 +76,7 @@ def create_thread(
         version_id=version_id,
         user_guid=user.user_guid,
         comment=payload.comment,
-        facility_id=payload.facility_id,
+        facility_report_id=payload.facility_report_id,
     )
 
     return 201, thread

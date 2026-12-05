@@ -13,7 +13,11 @@ pytestmark = pytest.mark.django_db
 class TestCommentThreadService:
     def setup_method(self):
         self.report_version = make_recipe("reporting.tests.utils.report_version")
-        self.facility = make_recipe("registration.tests.utils.facility")
+        self.facility_report = make_recipe(
+            "reporting.tests.utils.facility_report",
+            report_version=self.report_version,
+            facility_name="The Facility",
+        )
         self.user = make_recipe("registration.tests.utils.cas_director")
         # Set the session guid so the audit trigger populates created_by on new comments
         with connection.cursor() as cursor:
@@ -24,12 +28,12 @@ class TestCommentThreadService:
         thread = CommentThreadService.create_thread(
             version_id=self.report_version.id,
             user_guid=self.user.user_guid,
-            facility_id=self.facility.id,
+            facility_report_id=self.facility_report.id,
             comment="Test comment",
         )
         assert CommentThread.objects.all().count() == 1
         assert thread.report_version_id == self.report_version.id
-        assert thread.facility_id == self.facility.id
+        assert thread.facility_report_id == self.facility_report.id
         assert thread.comments.first().comment == "Test comment"
 
         response = CommentThreadSchema.model_validate(thread)
@@ -41,7 +45,7 @@ class TestCommentThreadService:
         thread = CommentThreadService.create_thread(
             version_id=self.report_version.id,
             user_guid=self.user.user_guid,
-            facility_id=self.facility.id,
+            facility_report_id=self.facility_report.id,
             comment="Test comment",
         )
         other_user = make_recipe("registration.tests.utils.cas_analyst")
@@ -72,13 +76,13 @@ class TestCommentThreadService:
         expected_thread_1 = CommentThreadService.create_thread(
             version_id=self.report_version.id,
             user_guid=self.user.user_guid,
-            facility_id=self.facility.id,
+            facility_report_id=self.facility_report.id,
             comment="I'm a little tea pot.",
         )
         expected_thread_2 = CommentThreadService.create_thread(
             version_id=other_report_version.id,
             user_guid=self.user.user_guid,
-            facility_id=self.facility.id,
+            facility_report_id=self.facility_report.id,
             comment="Twinkle twinkle little star.",
         )
         other_thread = make_recipe("reporting.tests.utils.comment_thread")
