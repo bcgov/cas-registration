@@ -219,6 +219,13 @@ class ReportService:
             data.bc_obps_regulated_operation_id
         )
 
+        # Operation activities being selected or deselected, identified before the operation's activities are replaced
+        previous_activity_ids = set(
+            report_operation.activities.values_list("id", flat=True)
+        )
+        added_activity_ids = set(data.activities) - previous_activity_ids
+        removed_activity_ids = previous_activity_ids - set(data.activities)
+
         # Fetch and set ManyToMany fields
         activities = Activity.objects.filter(id__in=data.activities)
         report_operation.activities.set(activities)
@@ -239,26 +246,44 @@ class ReportService:
                 report_version_id, facility_report_ids
             )
 
-            # Facility reports with reported data for a removed product, identified before that data is pruned
+            # Facility reports with reported data for a removed product or activity, identified before that data is pruned
             facility_report_ids_losing_data = set(
                 ReportProductService.get_reported_products(report_version_id)
                 .exclude(product_id__in=data.regulated_products)
                 .values_list("facility_report_id", flat=True)
+            ) | set(
+                FacilityReportService.get_reported_activities(report_version_id)
+                .filter(activity_id__in=removed_activity_ids)
+                .values_list("facility_report_id", flat=True)
             )
 
+            # Remove deselected operation activities from every facility report that has them selected
+            if removed_activity_ids:
+                for f in facility_reports.filter(
+                    activities__id__in=removed_activity_ids
+                ).distinct():
+                    remaining_activity_ids = [
+                        activity_id
+                        for activity_id in f.activities.values_list("id", flat=True)
+                        if activity_id not in removed_activity_ids
+                    ]
+                    FacilityReportService.set_activities_for_facility_report(
+                        facility_report=f, activities=remaining_activity_ids
+                    )
+
             for f in facility_reports:
-                # For facility reports that haven't yet been marked Completed,
-                # add all operation-level activities as defaults (without removing any existing facility-level selections the user may have made)
-                if not f.is_completed:
+                # For facility reports that haven't yet been marked Completed, add only the newly selected operation activities as defaults,
+                # so activities the user deselected at the facility level are not re-added
+                if not f.is_completed and added_activity_ids:
                     FacilityReportService.add_activities_to_facility_report(
-                        facility_report=f, activities=data.activities
+                        facility_report=f, activities=list(added_activity_ids)
                     )
                 # Always update regulated products
                 FacilityReportService.prune_report_product_data_for_facility_report(
                     facility_report=f, regulated_products=data.regulated_products
                 )
 
-            # Facilities that lost reported product data must re-allocate their emissions, so they are no longer complete
+            # Facilities that lost reported data may need to re-allocate their emissions, so they are no longer complete
             facility_reports.filter(
                 id__in=facility_report_ids_losing_data, is_completed=True
             ).update(is_completed=False)

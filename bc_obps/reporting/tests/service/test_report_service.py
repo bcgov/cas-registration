@@ -11,11 +11,15 @@ from registration.tests.utils.bakers import (
     operator_baker,
 )
 from reporting.models import (
+    EmissionCategory,
     FacilityReport,
+    ReportActivity,
+    ReportEmissionAllocation,
     ReportingYear,
     ReportOperation,
     ReportProduct,
     ReportProductEmissionAllocation,
+    ReportRawActivityData,
     ReportVersion,
 )
 from reporting.schema.report_operation import ReportOperationIn
@@ -476,8 +480,7 @@ class TestReportService(TestCase):
         activities at the operation level, those newly-selected operation activities
         are added to the facility report (so they appear pre-selected in the
         operation list on the Review Facility Information page). Activities removed
-        from the operation are NOT removed from the facility, so any user-made
-        facility-level selections are preserved.
+        from the operation are also removed from the facility.
         """
         operator = baker.make_recipe("registration.tests.utils.operator")
         operation = operation_baker(type=Operation.Types.LFO, operator_id=operator.id)
@@ -496,7 +499,7 @@ class TestReportService(TestCase):
         report_activity = baker.make_recipe(
             "reporting.tests.utils.report_activity",
             facility_report=facility_report,
-            activity_id=2,
+            activity_id=1,
         )
 
         data = ReportOperationIn(
@@ -519,11 +522,10 @@ class TestReportService(TestCase):
         facility_report.refresh_from_db()
 
         # Newly-selected operation activities (18, 14) are added.
-        # Existing facility activities (1, 2, 3) are preserved -- including 2 & 3
-        # which were deselected at the operation level (user choice is not lost).
+        # Activities deselected at the operation level (2, 3) are removed.
         self.assertQuerySetEqual(
             facility_report.activities.all(),
-            Activity.objects.filter(id__in=[1, 2, 3, 18, 14]),
+            Activity.objects.filter(id__in=[1, 18, 14]),
             ordered=False,
         )
         # Existing report activity rows for kept activities are preserved.
@@ -532,6 +534,59 @@ class TestReportService(TestCase):
             [report_activity],
             ordered=False,
         )
+
+    def test_lfo_does_not_re_add_operation_activities_deselected_at_facility_level(
+        self,
+    ):
+        """
+        For LFOs, an operation activity the user deselected at the facility level
+        must not be re-added when the operation is saved again; only newly selected
+        operation activities are added to the facility.
+        """
+        operator = baker.make_recipe("registration.tests.utils.operator")
+        operation = operation_baker(type=Operation.Types.LFO, operator_id=operator.id)
+        report = baker.make_recipe("reporting.tests.utils.report", operation=operation)
+        report_version = baker.make_recipe(
+            "reporting.tests.utils.report_version", report=report
+        )
+        report_operation = baker.make_recipe(
+            "reporting.tests.utils.report_operation", report_version=report_version
+        )
+        report_operation.activities.set([1, 2])
+        facility_report = baker.make_recipe(
+            "reporting.tests.utils.facility_report", report_version=report_version
+        )
+        # Operation activity 2 was deselected at the facility level
+        facility_report.activities.set([1])
+
+        for activities, expected_facility_activity_ids in [
+            # Saving the operation without changing its activities keeps the deselection
+            ([1, 2], [1]),
+            # Selecting a new operation activity adds only that activity
+            ([1, 2, 18], [1, 18]),
+        ]:
+            data = ReportOperationIn(
+                operator_legal_name="Updated Legal Name",
+                operator_trade_name="Updated Trade Name",
+                operation_name="Updated Operation Name",
+                operation_type="Linear Facilities Operation",
+                operation_bcghgid="Updated BC GHID",
+                bc_obps_regulated_operation_id="Updated Regulated Operation ID",
+                activities=activities,
+                regulated_products=[1],
+                operation_representative_name=[1, 2],
+                operation_report_type="New Report Type",
+                registration_purpose="OBPS Regulated Operation",
+            )
+
+            ReportService.save_report_operation(report_version.id, data)
+
+            facility_report.refresh_from_db()
+            self.assertQuerySetEqual(
+                facility_report.activities.all(),
+                Activity.objects.filter(id__in=expected_facility_activity_ids),
+                ordered=False,
+            )
 
     def test_lfo_sets_initial_activities_for_facility_without_activities(self):
         """
@@ -582,7 +637,7 @@ class TestReportService(TestCase):
 
     def test_lfo_does_not_update_activities_for_completed_facility_report(self):
         """
-        Once a facility report is marked as completed, changes to operation-level
+        Once a facility report is marked as completed, newly-selected operation-level
         activities must NOT propagate to that facility's activities.
         """
         operator = baker.make_recipe("registration.tests.utils.operator")
@@ -609,7 +664,7 @@ class TestReportService(TestCase):
             operation_type="Linear Facilities Operation",
             operation_bcghgid="Updated BC GHID",
             bc_obps_regulated_operation_id="Updated Regulated Operation ID",
-            activities=[1, 18, 14],
+            activities=[1, 2, 3, 18, 14],
             regulated_products=[1],
             operation_representative_name=[1, 2],
             operation_report_type="New Report Type",
@@ -654,17 +709,20 @@ class TestReportService(TestCase):
             **kwargs,
         )
 
-    def _allocate_emissions(self, report_product, allocated_quantity):
+    def _allocate_emissions(
+        self, report_product, allocated_quantity, emission_category=None
+    ):
+        report_emission_allocation, _ = ReportEmissionAllocation.objects.get_or_create(
+            report_version=report_product.report_version,
+            facility_report=report_product.facility_report,
+        )
         return make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
             report_version=report_product.report_version,
-            report_emission_allocation=make_recipe(
-                "reporting.tests.utils.report_emission_allocation",
-                report_version=report_product.report_version,
-                facility_report=report_product.facility_report,
-            ),
+            report_emission_allocation=report_emission_allocation,
             report_product=report_product,
             allocated_quantity=allocated_quantity,
+            **({"emission_category": emission_category} if emission_category else {}),
         )
 
     def _save_lfo_report_operation(self, report_version, regulated_products):
@@ -770,6 +828,229 @@ class TestReportService(TestCase):
                 facility_report.refresh_from_db()
                 assert facility_report.is_completed is expected_is_completed
                 assert not ReportProduct.objects.filter(id=report_product.id).exists()
+
+    def _report_activity_data(
+        self, facility_report, activity_id, emission_category=None
+    ):
+        """
+        Creates reported activity data (report activity and raw activity data) for a facility report,
+        with an emission in the given emission category, if any.
+        """
+        report_activity = make_recipe(
+            "reporting.tests.utils.report_activity",
+            report_version=facility_report.report_version,
+            facility_report=facility_report,
+            activity_id=activity_id,
+        )
+        if emission_category:
+            report_source_type = make_recipe(
+                "reporting.tests.utils.report_source_type",
+                report_version=facility_report.report_version,
+                report_activity=report_activity,
+            )
+            make_recipe(
+                "reporting.tests.utils.report_emission",
+                report_version=facility_report.report_version,
+                report_source_type=report_source_type,
+                report_fuel=None,
+            ).emission_categories.set([emission_category])
+        raw_activity_data = make_recipe(
+            "reporting.tests.utils.report_raw_activity_data",
+            report_version=facility_report.report_version,
+            facility_report=facility_report,
+            activity_id=activity_id,
+        )
+        return report_activity, raw_activity_data
+
+    def test_lfo_removes_deselected_activity_data_from_facility_reports(self):
+        operation = operation_baker(
+            type=Operation.Types.LFO,
+            operator_id=make_recipe("registration.tests.utils.operator").id,
+        )
+        report = make_recipe("reporting.tests.utils.report", operation=operation)
+        report_version = make_recipe(
+            "reporting.tests.utils.report_version", report=report
+        )
+        make_recipe(
+            "reporting.tests.utils.report_operation", report_version=report_version
+        ).activities.set([1, 2])
+
+        # Has reported data for the removed activity (2) and an "Other activities" selection (5)
+        affected_facility_report = make_recipe(
+            "reporting.tests.utils.facility_report",
+            report_version=report_version,
+            is_completed=True,
+        )
+        affected_facility_report.activities.set([1, 2, 5])
+        kept_category, removed_category = EmissionCategory.objects.order_by("id")[:2]
+        kept_report_activity, kept_raw_data = self._report_activity_data(
+            affected_facility_report, activity_id=1, emission_category=kept_category
+        )
+        other_report_activity, other_raw_data = self._report_activity_data(
+            affected_facility_report, activity_id=5
+        )
+        removed_report_activity, removed_raw_data = self._report_activity_data(
+            affected_facility_report, activity_id=2, emission_category=removed_category
+        )
+        affected_report_product = self._report_product(
+            affected_facility_report, product_id=1
+        )
+        affected_allocation = self._allocate_emissions(
+            affected_report_product,
+            allocated_quantity=10,
+            emission_category=removed_category,
+        )
+        kept_allocation = self._allocate_emissions(
+            affected_report_product,
+            allocated_quantity=10,
+            emission_category=kept_category,
+        )
+
+        # Only reported data for the kept activity (1)
+        unaffected_facility_report = make_recipe(
+            "reporting.tests.utils.facility_report",
+            report_version=report_version,
+            is_completed=True,
+        )
+        unaffected_facility_report.activities.set([1])
+        unaffected_report_activity, unaffected_raw_data = self._report_activity_data(
+            unaffected_facility_report, activity_id=1
+        )
+        unaffected_allocation = self._allocate_emissions(
+            self._report_product(unaffected_facility_report, product_id=1),
+            allocated_quantity=10,
+        )
+
+        # Has the removed activity selected, but no reported data for it
+        selected_only_facility_report = make_recipe(
+            "reporting.tests.utils.facility_report",
+            report_version=report_version,
+            is_completed=True,
+        )
+        selected_only_facility_report.activities.set([1, 2])
+
+        self._save_lfo_report_operation(report_version, regulated_products=[1])
+
+        # The removed activity's selection, data and the emission allocations in its emissions' categories are deleted
+        self.assertQuerySetEqual(
+            affected_facility_report.activities.all(),
+            Activity.objects.filter(id__in=[1, 5]),
+            ordered=False,
+        )
+        assert not ReportActivity.objects.filter(id=removed_report_activity.id).exists()
+        assert not ReportRawActivityData.objects.filter(id=removed_raw_data.id).exists()
+        assert not ReportProductEmissionAllocation.objects.filter(
+            id=affected_allocation.id
+        ).exists()
+        # Emission allocations in other categories are preserved
+        assert ReportProductEmissionAllocation.objects.filter(
+            id=kept_allocation.id
+        ).exists()
+        # Data for kept and "Other activities" selections is preserved
+        assert (
+            ReportActivity.objects.filter(
+                id__in=[kept_report_activity.id, other_report_activity.id]
+            ).count()
+            == 2
+        )
+        assert (
+            ReportRawActivityData.objects.filter(
+                id__in=[kept_raw_data.id, other_raw_data.id]
+            ).count()
+            == 2
+        )
+
+        # The unaffected facility report is unchanged
+        self.assertQuerySetEqual(
+            unaffected_facility_report.activities.all(),
+            Activity.objects.filter(id__in=[1]),
+            ordered=False,
+        )
+        assert ReportActivity.objects.filter(id=unaffected_report_activity.id).exists()
+        assert ReportRawActivityData.objects.filter(id=unaffected_raw_data.id).exists()
+        assert ReportProductEmissionAllocation.objects.filter(
+            id=unaffected_allocation.id
+        ).exists()
+
+        # The removed activity is deselected even without reported data
+        self.assertQuerySetEqual(
+            selected_only_facility_report.activities.all(),
+            Activity.objects.filter(id__in=[1]),
+            ordered=False,
+        )
+
+        # Completion is reset only where reported data was lost
+        for facility_report, expected_is_completed in [
+            (affected_facility_report, False),
+            (unaffected_facility_report, True),
+            (selected_only_facility_report, True),
+        ]:
+            facility_report.refresh_from_db()
+            assert facility_report.is_completed is expected_is_completed
+
+    def test_sfo_removes_deselected_activity_data_and_emission_allocations(self):
+        operation = operation_baker(
+            type=Operation.Types.SFO,
+            operator_id=make_recipe("registration.tests.utils.operator").id,
+        )
+        report = make_recipe("reporting.tests.utils.report", operation=operation)
+        report_version = make_recipe(
+            "reporting.tests.utils.report_version", report=report
+        )
+        make_recipe(
+            "reporting.tests.utils.report_operation", report_version=report_version
+        ).activities.set([1, 2])
+        facility_report = make_recipe(
+            "reporting.tests.utils.facility_report", report_version=report_version
+        )
+        facility_report.activities.set([1, 2])
+        kept_category, removed_category = EmissionCategory.objects.order_by("id")[:2]
+        kept_report_activity, kept_raw_data = self._report_activity_data(
+            facility_report, activity_id=1, emission_category=kept_category
+        )
+        removed_report_activity, removed_raw_data = self._report_activity_data(
+            facility_report, activity_id=2, emission_category=removed_category
+        )
+        report_product = self._report_product(facility_report, product_id=1)
+        allocation = self._allocate_emissions(
+            report_product, allocated_quantity=10, emission_category=removed_category
+        )
+        kept_allocation = self._allocate_emissions(
+            report_product, allocated_quantity=10, emission_category=kept_category
+        )
+
+        ReportService.save_report_operation(
+            report_version.id,
+            ReportOperationIn(
+                operator_legal_name="Updated Legal Name",
+                operator_trade_name="Updated Trade Name",
+                operation_name="Updated Operation Name",
+                operation_type="Single Facility Operation",
+                operation_bcghgid="Updated BC GHID",
+                bc_obps_regulated_operation_id="Updated Regulated Operation ID",
+                activities=[1],
+                regulated_products=[1],
+                operation_representative_name=[1, 2],
+                operation_report_type="New Report Type",
+                registration_purpose="OBPS Regulated Operation",
+            ),
+        )
+
+        self.assertQuerySetEqual(
+            facility_report.activities.all(),
+            Activity.objects.filter(id__in=[1]),
+            ordered=False,
+        )
+        assert not ReportActivity.objects.filter(id=removed_report_activity.id).exists()
+        assert not ReportRawActivityData.objects.filter(id=removed_raw_data.id).exists()
+        assert not ReportProductEmissionAllocation.objects.filter(
+            id=allocation.id
+        ).exists()
+        assert ReportProductEmissionAllocation.objects.filter(
+            id=kept_allocation.id
+        ).exists()
+        assert ReportActivity.objects.filter(id=kept_report_activity.id).exists()
+        assert ReportRawActivityData.objects.filter(id=kept_raw_data.id).exists()
 
     def test_sfo_removes_deselected_product_data_and_emission_allocations(self):
         operation = operation_baker(
