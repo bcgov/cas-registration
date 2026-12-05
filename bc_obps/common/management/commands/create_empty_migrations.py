@@ -30,6 +30,6 @@ class Command(BaseCommand):
             except Exception as e:  # noqa: BLE001 - report the failure and continue with the next app
                 self.stdout.write(
                     self.style.ERROR(
-                        f"Failed to create migration for {app_label}: {str(e)}"
+                        f"Failed to create migration for {app_label}: {e!s}"
                     )
                 )

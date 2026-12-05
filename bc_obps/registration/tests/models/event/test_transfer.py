@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from model_bakery import baker
 from registration.models import Operation, Operator, TransferEvent
 from registration.tests.constants import (
@@ -18,7 +20,7 @@ from registration.tests.models.event.event_base_model_mixin import EventBaseMode
 
 class TransferEventModelTest(EventBaseModelMixin):
     model = TransferEvent
-    fixtures = [
+    fixtures: ClassVar[list[str]] = [
         USER_FIXTURE,
         ADDRESS_FIXTURE,
         CONTACT_FIXTURE,

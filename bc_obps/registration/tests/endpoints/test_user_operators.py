@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, ClassVar
 
 from bc_obps.settings import NINJA_PAGINATION_PER_PAGE
 from common.tests.utils.helpers import assert_error_response
@@ -14,7 +14,7 @@ from registration.utils import custom_reverse_lazy
 class TestCreateUserOperator(CommonTestSetup):
     endpoint = custom_reverse_lazy("create_operator_and_user_operator")
 
-    payload = {
+    payload: ClassVar[dict[str, Any]] = {
         "legal_name": "Legal Name",
         "trade_name": "Trade name",
         "business_structure": "BC Corporation",

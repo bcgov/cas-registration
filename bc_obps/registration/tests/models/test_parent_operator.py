@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from common.tests.utils.helpers import BaseTestCase
 from registration.tests.constants import (
     ADDRESS_FIXTURE,
@@ -10,7 +12,7 @@ from registration.tests.utils.bakers import parent_operator_baker
 
 
 class ParentOperatorModelTest(BaseTestCase):
-    fixtures = [
+    fixtures: ClassVar[list[str]] = [
         USER_FIXTURE,
         ADDRESS_FIXTURE,
         CONTACT_FIXTURE,

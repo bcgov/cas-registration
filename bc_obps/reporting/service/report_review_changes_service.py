@@ -1,7 +1,7 @@
 import logging
 import re
 from collections import namedtuple
-from typing import Any, TypedDict
+from typing import Any, ClassVar, TypedDict
 
 from deepdiff import DeepDiff
 
@@ -38,7 +38,7 @@ class ReportReviewChangesService:
     - Human-readable diff change outputs
     """
 
-    CONFIGS: list[ReplaceIndexConfig] = [
+    CONFIGS: ClassVar[list[ReplaceIndexConfig]] = [
         {
             "regex": re.compile(
                 r"root\['report_new_entrant'\]\[(\d+)\]\['productions'\]\[(\d+)\](.*)"
@@ -98,7 +98,7 @@ class ReportReviewChangesService:
         },
     ]
 
-    COMPLIANCE_CONFIG: ComplianceConfig = {
+    COMPLIANCE_CONFIG: ClassVar[ComplianceConfig] = {
         "regex": re.compile(
             r"root\['report_compliance_summary'\]\['products'\]\[(\d+)\](.*)"
         ),

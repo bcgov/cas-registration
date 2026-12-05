@@ -1,4 +1,5 @@
 import json
+from typing import Any, ClassVar
 
 from common.tests.utils.test_files import create_test_file
 from model_bakery import baker
@@ -8,7 +9,7 @@ from registration.utils import custom_reverse_lazy
 
 
 class TestPostOperationRegistrationInformationEndpoint(CommonTestSetup):
-    mock_payload = {
+    mock_payload: ClassVar[dict[str, Any]] = {
         "payload": json.dumps(
             {
                 "registration_purpose": "Reporting Operation",

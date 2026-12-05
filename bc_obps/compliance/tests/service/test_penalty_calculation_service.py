@@ -824,7 +824,7 @@ class TestPenaltyCalculationService:
     def test_idempotent_penalty_creation_initial_run(self, mock_create_invoice):
         test_penalty_data = CalculatedPenaltyData(
             penalty_type=CompliancePenalty.PenaltyType.AUTOMATIC_OVERDUE,
-            penalty_charge_rate=Decimal(0.01),
+            penalty_charge_rate=Decimal("0.01"),
             days_late=5,
             accumulated_penalty=Decimal("1000.01"),
             accumulated_compounding=Decimal("50.00"),
@@ -853,7 +853,7 @@ class TestPenaltyCalculationService:
     ):
         test_penalty_data = CalculatedPenaltyData(
             penalty_type=CompliancePenalty.PenaltyType.AUTOMATIC_OVERDUE,
-            penalty_charge_rate=Decimal(0.01),
+            penalty_charge_rate=Decimal("0.01"),
             days_late=5,
             accumulated_penalty=Decimal("1000.01"),
             accumulated_compounding=Decimal("50.00"),

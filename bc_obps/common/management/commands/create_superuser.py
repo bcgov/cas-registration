@@ -25,7 +25,7 @@ class Command(BaseCommand):
             except Exception as e:  # noqa: BLE001 - report any failure to whoever ran the command
                 self.stdout.write(
                     self.style.ERROR(
-                        f"An error occurred while creating the superuser: {str(e)}"
+                        f"An error occurred while creating the superuser: {e!s}"
                     )
                 )
                 return

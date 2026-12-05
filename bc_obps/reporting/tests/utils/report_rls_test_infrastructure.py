@@ -30,7 +30,7 @@ class ReportRlsTestSetup:
     parent_object_2010_draft: Any | None
     parent_object_2013_draft: Any | None
 
-    def __init__(self, parent_object: str = None):
+    def __init__(self, parent_object: str | None = None):
         self.approved_user_operator = make_recipe(
             "registration.tests.utils.approved_user_operator"
         )

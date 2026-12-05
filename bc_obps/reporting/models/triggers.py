@@ -55,7 +55,7 @@ def get_sql_relation_alias_generator() -> Iterator[str]:
     i = 0
     while True:
         i += 1
-        yield f"rel{str(i)}"
+        yield f"rel{i!s}"
 
 
 def immutable_report_version_trigger(
