@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from django.db.models import Q
@@ -24,6 +24,14 @@ class OperationDesignatedOperatorTimelinePlus:
 
 
 class OperationDesignatedOperatorTimelineService:
+    @staticmethod
+    def get_reporting_year_end(reporting_year: int) -> datetime:
+        """
+        Dec 31 (00:00 UTC) of the reporting year: the operator designated at this moment reports for the year.
+        Mirrors the erc.report RLS policy, which compares timeline dates to '<reporting_year>-12-31'::date.
+        """
+        return datetime(reporting_year, 12, 31, tzinfo=UTC)
+
     @classmethod
     def get_current_timeline(
         cls, operator_id: UUID, operation_id: UUID
@@ -52,9 +60,10 @@ class OperationDesignatedOperatorTimelineService:
         """
 
         try:
+            reporting_year_end = cls.get_reporting_year_end(reporting_year)
             timeline = OperationDesignatedOperatorTimeline.objects.get(
-                Q(end_date__year__gt=reporting_year) | Q(end_date__isnull=True),
-                start_date__year__lte=reporting_year,
+                Q(end_date__gte=reporting_year_end) | Q(end_date__isnull=True),
+                start_date__lte=reporting_year_end,
                 operation_id=operation_id,
             )
         except OperationDesignatedOperatorTimeline.DoesNotExist:

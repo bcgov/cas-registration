@@ -68,6 +68,9 @@ from registration.service.facility_designated_operation_timeline_service import 
     FacilityDesignatedOperationTimelineService,
 )
 from registration.service.facility_service import FacilityService
+from registration.service.operation_designated_operator_timeline_service import (
+    OperationDesignatedOperatorTimelineService,
+)
 from registration.signals.signals import operation_registration_purpose_changed
 from registration.utils import is_document_scan_complete
 from reporting.models.report import Report
@@ -970,10 +973,17 @@ class OperationService:
         timelines = list(
             OperationDesignatedOperatorTimeline.objects.select_related("operation")
             .filter(
-                Q(end_date__year__gt=year_values[0]) | Q(end_date__isnull=True),
+                Q(
+                    end_date__gte=OperationDesignatedOperatorTimelineService.get_reporting_year_end(
+                        year_values[0]
+                    )
+                )
+                | Q(end_date__isnull=True),
                 operator_id=user_operator.operator_id,
                 operation__status=Operation.Statuses.REGISTERED,
-                start_date__year__lte=year_values[-1],
+                start_date__lte=OperationDesignatedOperatorTimelineService.get_reporting_year_end(
+                    year_values[-1]
+                ),
             )
             .order_by("operation__name")
         )
@@ -988,10 +998,13 @@ class OperationService:
         reportable_operations: list[dict] = []
         seen: set[tuple[UUID, int]] = set()
         for year in year_values:
+            year_end = (
+                OperationDesignatedOperatorTimelineService.get_reporting_year_end(year)
+            )
             for timeline in timelines:
-                if timeline.start_date is None or timeline.start_date.year > year:
+                if timeline.start_date is None or timeline.start_date > year_end:
                     continue
-                if timeline.end_date is not None and timeline.end_date.year <= year:
+                if timeline.end_date is not None and timeline.end_date < year_end:
                     continue
 
                 operation_year = (timeline.operation_id, year)

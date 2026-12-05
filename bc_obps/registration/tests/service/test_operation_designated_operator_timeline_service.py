@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 from django.utils import timezone
 from model_bakery import baker
@@ -103,3 +105,37 @@ class TestOperationDesignatedOperatorTimelineService:
             operation.id, 2023
         )
         assert result_none is None
+
+    @staticmethod
+    def test_get_operation_designated_operator_for_reporting_year_transfer_effective_dec_31():
+        # Transfer effective dates are stored at 09:00 UTC (DateWidget); the erc.report RLS policy assigns the
+        # reporting year to the operator designated at '<year>-12-31'::date, i.e. the operator before the transfer
+        operation = baker.make_recipe("registration.tests.utils.operation")
+        from_operator = baker.make_recipe("registration.tests.utils.operator")
+        to_operator = baker.make_recipe("registration.tests.utils.operator")
+        transfer_date = datetime(2024, 12, 31, 9, tzinfo=UTC)
+
+        baker.make_recipe(
+            "registration.tests.utils.operation_designated_operator_timeline",
+            operation=operation,
+            operator=from_operator,
+            start_date=datetime(2024, 6, 5, tzinfo=UTC),
+            end_date=transfer_date,
+        )
+        baker.make_recipe(
+            "registration.tests.utils.operation_designated_operator_timeline",
+            operation=operation,
+            operator=to_operator,
+            start_date=transfer_date,
+            end_date=None,
+        )
+
+        result_2024 = OperationDesignatedOperatorTimelineService.get_operation_designated_operator_for_reporting_year(
+            operation.id, 2024
+        )
+        assert result_2024.operator == from_operator
+
+        result_2025 = OperationDesignatedOperatorTimelineService.get_operation_designated_operator_for_reporting_year(
+            operation.id, 2025
+        )
+        assert result_2025.operator == to_operator
