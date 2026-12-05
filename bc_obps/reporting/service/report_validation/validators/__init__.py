@@ -8,6 +8,7 @@ from . import (
     # report_activity_json_validation,  # Suspended as part of https://github.com/bcgov/cas-registration/issues/4873
     report_data_by_fuel_type_validator,
     report_emission_allocation_other_excluded_category,
+    report_emission_allocation_over_allocated_to_excluded,
     report_emission_allocation_validator,
     report_fuel_has_amount,
     report_regulated_product_presence,
@@ -40,6 +41,7 @@ __all__ = [
     # "report_activity_json_validation", # Suspended as part of https://github.com/bcgov/cas-registration/issues/4873
     "report_emission_allocation_validator",
     "report_emission_allocation_other_excluded_category",
+    "report_emission_allocation_over_allocated_to_excluded",
     "report_data_by_fuel_type_validator",
     "report_regulated_product_presence",
     "reporting_configuration_validator",
