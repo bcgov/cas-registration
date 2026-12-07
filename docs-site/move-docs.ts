@@ -14,7 +14,10 @@ function syncDirectory(source: string, target: string) {
     console.log("mkdir", target);
   }
 
-  const items = fs.readdirSync(source, { withFileTypes: true });
+  const items = fs.readdirSync(source, { withFileTypes: true }).filter(
+    // Any dot-prefixed items are excluded
+    (item) => !item.name.startsWith("."),
+  );
 
   items.forEach((item) => {
     const sourcePath = path.join(source as string, item.name);
