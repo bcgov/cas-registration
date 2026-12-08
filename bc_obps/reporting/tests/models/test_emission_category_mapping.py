@@ -92,126 +92,96 @@ class TestInitialData(TestCase):
 
     def test_emission_category_mapping_correct_activities(self):
         flaring_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(emission_category__category_name="Flaring emissions")
-                .values_list("activity__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(emission_category__category_name="Flaring emissions")
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         fugitive_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(emission_category__category_name="Fugitive emissions")
-                .values_list("activity__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(emission_category__category_name="Fugitive emissions")
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         industrial_process_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(emission_category__category_name="Industrial process emissions")
-                .values_list("activity__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(emission_category__category_name="Industrial process emissions")
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         onsite_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(
-                    emission_category__category_name="On-site transportation emissions"
-                )
-                .values_list("activity__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(emission_category__category_name="On-site transportation emissions")
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         stationary_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(
-                    emission_category__category_name="Stationary fuel combustion emissions"
-                )
-                .values_list("activity__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(
+                emission_category__category_name="Stationary fuel combustion emissions"
             )
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         venting_useful_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(emission_category__category_name="Venting emissions — useful")
-                .values_list("activity__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(emission_category__category_name="Venting emissions — useful")
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         venting_non_useful_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(
-                    emission_category__category_name="Venting emissions — non-useful"
-                )
-                .values_list("activity__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(emission_category__category_name="Venting emissions — non-useful")
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         waste_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(emission_category__category_name="Emissions from waste")
-                .values_list("activity__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(emission_category__category_name="Emissions from waste")
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         wastewater_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(emission_category__category_name="Emissions from wastewater")
-                .values_list("activity__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(emission_category__category_name="Emissions from wastewater")
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
 
         # FUEL EXCLUDED
         woody_biomass_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(
-                    emission_category__category_name="CO2 emissions from excluded woody biomass"
-                )
-                .values_list("activity__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(
+                emission_category__category_name="CO2 emissions from excluded woody biomass"
             )
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         excluded_biomass_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(
-                    emission_category__category_name="Other emissions from excluded biomass"
-                )
-                .values_list("activity__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(
+                emission_category__category_name="Other emissions from excluded biomass"
             )
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
         excluded_nonbiomass_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(
-                    emission_category__category_name="Emissions from excluded non-biomass"
-                )
-                .values_list("activity__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(
+                emission_category__category_name="Emissions from excluded non-biomass"
             )
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
 
         # OTHER
         lfo_line_tracing_activities = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("activity")
-                .filter(
-                    emission_category__category_name="Emissions from line tracing and non-processing and non-compression activities"
-                )
-                .values_list("activity__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("activity")
+            .filter(
+                emission_category__category_name="Emissions from line tracing and non-processing and non-compression activities"
             )
+            .values_list("activity__name", flat=True)
+            .distinct()
         )
 
         self.assertEqual(
@@ -406,126 +376,96 @@ class TestInitialData(TestCase):
 
     def test_emission_category_mapping_correct_source_types(self):
         flaring_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(emission_category__category_name="Flaring emissions")
-                .values_list("source_type__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(emission_category__category_name="Flaring emissions")
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         fugitive_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(emission_category__category_name="Fugitive emissions")
-                .values_list("source_type__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(emission_category__category_name="Fugitive emissions")
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         industrial_process_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(emission_category__category_name="Industrial process emissions")
-                .values_list("source_type__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(emission_category__category_name="Industrial process emissions")
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         onsite_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(
-                    emission_category__category_name="On-site transportation emissions"
-                )
-                .values_list("source_type__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(emission_category__category_name="On-site transportation emissions")
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         stationary_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(
-                    emission_category__category_name="Stationary fuel combustion emissions"
-                )
-                .values_list("source_type__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(
+                emission_category__category_name="Stationary fuel combustion emissions"
             )
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         venting_useful_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(emission_category__category_name="Venting emissions — useful")
-                .values_list("source_type__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(emission_category__category_name="Venting emissions — useful")
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         venting_non_useful_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(
-                    emission_category__category_name="Venting emissions — non-useful"
-                )
-                .values_list("source_type__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(emission_category__category_name="Venting emissions — non-useful")
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         waste_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(emission_category__category_name="Emissions from waste")
-                .values_list("source_type__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(emission_category__category_name="Emissions from waste")
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         wastewater_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(emission_category__category_name="Emissions from wastewater")
-                .values_list("source_type__name", flat=True)
-                .distinct()
-            )
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(emission_category__category_name="Emissions from wastewater")
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
 
         # FUEL EXCLUDED
         woody_biomass_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(
-                    emission_category__category_name="CO2 emissions from excluded woody biomass"
-                )
-                .values_list("source_type__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(
+                emission_category__category_name="CO2 emissions from excluded woody biomass"
             )
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         excluded_biomass_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(
-                    emission_category__category_name="Other emissions from excluded biomass"
-                )
-                .values_list("source_type__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(
+                emission_category__category_name="Other emissions from excluded biomass"
             )
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
         excluded_nonbiomass_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(
-                    emission_category__category_name="Emissions from excluded non-biomass"
-                )
-                .values_list("source_type__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(
+                emission_category__category_name="Emissions from excluded non-biomass"
             )
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
 
         # OTHER
         lfo_line_tracing_sources = sorted(
-            list(
-                EmissionCategoryMapping.objects.select_related("source_type")
-                .filter(
-                    emission_category__category_name="Emissions from line tracing and non-processing and non-compression activities"
-                )
-                .values_list("source_type__name", flat=True)
-                .distinct()
+            EmissionCategoryMapping.objects.select_related("source_type")
+            .filter(
+                emission_category__category_name="Emissions from line tracing and non-processing and non-compression activities"
             )
+            .values_list("source_type__name", flat=True)
+            .distinct()
         )
 
         self.assertEqual(

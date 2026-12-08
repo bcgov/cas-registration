@@ -117,7 +117,7 @@ class TestInitialData(TestCase):
             ]
         )
         existing_methodologies = sorted(
-            list(Methodology.objects.values_list("name", flat=True))
+            Methodology.objects.values_list("name", flat=True)
         )
         self.assertEqual(len(existing_methodologies), len(expected_methodologies))
         self.assertEqual(existing_methodologies, expected_methodologies)

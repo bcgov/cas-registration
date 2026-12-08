@@ -34,7 +34,7 @@ class TestInitialData(TestCase):
             ]
         )
         existing_gas_type_formulae = sorted(
-            list(GasType.objects.values_list("chemical_formula", flat=True))
+            GasType.objects.values_list("chemical_formula", flat=True)
         )
 
         self.assertEqual(

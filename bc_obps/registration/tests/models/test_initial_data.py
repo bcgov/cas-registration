@@ -22,9 +22,7 @@ class TestInitialData(TestCase):
                 "industry_user",
             ]
         )
-        existing_roles = sorted(
-            list(AppRole.objects.values_list("role_name", flat=True))
-        )
+        existing_roles = sorted(AppRole.objects.values_list("role_name", flat=True))
 
         self.assertEqual(len(existing_roles), len(expected_roles))
         self.assertEqual(existing_roles, expected_roles)
@@ -34,7 +32,7 @@ class TestInitialData(TestCase):
             ["Senior Officer", "Operation Representative", "Authorized Signing Officer"]
         )
         existing_roles = sorted(
-            list(BusinessRole.objects.values_list("role_name", flat=True))
+            BusinessRole.objects.values_list("role_name", flat=True)
         )
 
         self.assertEqual(len(existing_roles), len(expected_roles))
@@ -53,7 +51,7 @@ class TestInitialData(TestCase):
             ]
         )
         existing_structures = sorted(
-            list(BusinessStructure.objects.values_list("name", flat=True))
+            BusinessStructure.objects.values_list("name", flat=True)
         )
 
         self.assertEqual(len(existing_structures), len(expected_structures))
@@ -75,9 +73,7 @@ class TestInitialData(TestCase):
                 "new_entrant_application",
             ]
         )
-        existing_types = sorted(
-            list(DocumentType.objects.values_list("name", flat=True))
-        )
+        existing_types = sorted(DocumentType.objects.values_list("name", flat=True))
 
         self.assertEqual(len(existing_types), len(expected_types))
         self.assertEqual(existing_types, expected_types)
@@ -151,10 +147,8 @@ class TestInitialData(TestCase):
             ]
         )
         existing_codes = sorted(
-            list(
-                NaicsCode.objects.values_list(
-                    "naics_code", "naics_description", "is_regulated"
-                )
+            NaicsCode.objects.values_list(
+                "naics_code", "naics_description", "is_regulated"
             )
         )
         self.assertEqual(len(existing_codes), len(expected_codes))
@@ -207,7 +201,7 @@ class TestInitialData(TestCase):
             ]
         )
         existing_products = sorted(
-            list(RegulatedProduct.objects.values_list("name", flat=True))
+            RegulatedProduct.objects.values_list("name", flat=True)
         )
         self.assertEqual(len(existing_products), len(expected_products))
         self.assertEqual(existing_products, expected_products)
@@ -275,7 +269,7 @@ class TestInitialData(TestCase):
             ]
         )
         existing_activities = sorted(
-            list(Activity.objects.values_list("name", "applicable_to"))
+            Activity.objects.values_list("name", "applicable_to")
         )
         self.assertEqual(len(existing_activities), len(expected_activities))
         self.assertEqual(existing_activities, expected_activities)

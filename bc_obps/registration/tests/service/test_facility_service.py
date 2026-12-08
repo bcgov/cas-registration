@@ -437,14 +437,10 @@ class TestUpdateFacility:
         # need to convert payload.well_authorization_numbers to int for comparison
         # because well_authorization_number is an IntegerField in the model but a str in FacilityIn schema
         assert sorted(
-            list(
-                facility.well_authorization_numbers.values_list(
-                    "well_authorization_number", flat=True
-                )
+            facility.well_authorization_numbers.values_list(
+                "well_authorization_number", flat=True
             )
-        ) == sorted(
-            list([int(number) for number in payload.well_authorization_numbers])
-        )
+        ) == sorted([int(number) for number in payload.well_authorization_numbers])
         assert facility.address.street_address == payload.street_address
         assert facility.address.municipality == payload.municipality
         assert facility.address.province == payload.province

@@ -69,7 +69,7 @@ force-exclude = true # honour excludes when editors pass file paths explicitly
 ignore = [
   "F401",
   "B", "TRY", "SIM", "BLE", "RUF",
-  "C", "FURB",
+  "FURB",
 ]
 
 [tool.black]
