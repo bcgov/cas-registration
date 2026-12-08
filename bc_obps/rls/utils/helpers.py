@@ -1,4 +1,4 @@
-from typing import Any, Dict, List
+from typing import Any
 
 from common.enums import Schemas
 from rls.enums import RlsOperations, RlsRoles
@@ -73,7 +73,7 @@ def generate_rls_policies(
                                     needed to generate the RLS policies
         table (Any <enum> ): The table for which the policies are being generated. An enum value is expected, such as ReportingTableNames.FACILITY_REPORT.
     Returns:
-        List[RlsPolicy]: A list of RlsPolicy objects representing the policies for the specified table.
+        list[RlsPolicy]: A list of RlsPolicy objects representing the policies for the specified table.
     """
     policies = []
     for role in role_policy_mapping:
@@ -138,7 +138,7 @@ def generate_report_policy_mapping_from_grants(
 
 
 # The above function (generate_report_policy_mapping_from_grants) can be deprecated & all calls to it from Reporting & Compliance can be refactored to use this one.
-# This functiion has been simplified and improved to use a single policy mapping parameter that allows for individual role - operation pairs to have different using statements.
+# This function has been simplified and improved to use a single policy mapping parameter that allows for individual role - operation pairs to have different using statements.
 def generate_policy_mapping(
     role_operation_policy_mapping: dict[RlsRoles, list[dict[str, str]]],
 ) -> dict[RlsRoles, list[dict[str, str]]]:
@@ -157,7 +157,6 @@ def generate_policy_mapping(
         policy_mapping[role] = []
         for operation_policy in operation_policies:
             for operation, statement in operation_policy.items():
-                policy_data = {"operation": operation}
-                policy_data["using_statement"] = statement
+                policy_data = {"operation": operation, "using_statement": statement}
                 policy_mapping[role].append(policy_data)
     return policy_mapping

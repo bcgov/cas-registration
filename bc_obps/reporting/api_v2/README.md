@@ -54,10 +54,7 @@ https://docs.pydantic.dev/latest/concepts/models/#generic-models
 
 ```py
 # A payload type that is a ninja schema itself
-TPayload = TypeVar("TPayload", bound=Schema)
-
-
-class ReportingBaseSchema(Generic[TPayload]):
+class ReportingBaseSchema[TPayload: Schema](Schema):
     payload: TPayload
     json_schema: dict  # or some fancier type?
     program_data: ProgramDataSchema
