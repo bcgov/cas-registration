@@ -48,6 +48,17 @@ class Command(BaseCommand):
                 )
             else:
                 self.stdout.write(self.style.WARNING(f"Role {role} already exists."))
+            self.grant_set_role_to_current_user(cursor, role)
+
+    @staticmethod
+    def grant_set_role_to_current_user(cursor, role):
+        """
+        Allow the database user running the app to `SET ROLE` to the given role
+        """
+        grant_query = SQL(
+            "grant {} to current_user with inherit false, set true"
+        ).format(Identifier(role))
+        cursor.execute(grant_query)
 
     def reverse_init_roles(self, cursor, roles):
         for role in roles:
