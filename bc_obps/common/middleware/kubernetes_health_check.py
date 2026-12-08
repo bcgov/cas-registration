@@ -40,8 +40,8 @@ class KubernetesHealthCheckMiddleware:
                 row = cursor.fetchone()
                 if row is None:
                     return HttpResponseServerError("db: invalid response")
-        except Exception as e:
-            logger.exception(e)
+        except Exception:
+            logger.exception("Health check failed: cannot connect to database.")
             return HttpResponseServerError("db: cannot connect to database.")
 
         # Call get_stats() to connect to each memcached instance and get it's stats.
@@ -57,8 +57,8 @@ class KubernetesHealthCheckMiddleware:
                         return HttpResponseServerError(
                             "cache: cannot connect to cache."
                         )
-        except Exception as e:
-            logger.exception(e)
+        except Exception:
+            logger.exception("Health check failed: cannot connect to cache.")
             return HttpResponseServerError("cache: cannot connect to cache.")
 
         return HttpResponse("OK. Server is ready.")

@@ -98,8 +98,7 @@ class TestOperationRegistration(CommonTestSetup):
             HTTP_AUTHORIZATION=self.auth_header_dumps,
         )
 
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
 
     def _set_facilities(self):
@@ -124,8 +123,7 @@ class TestOperationRegistration(CommonTestSetup):
             facility_payload,
             custom_reverse_lazy("create_facilities"),
         )
-        if response.status_code != 201:
-            raise Exception(response.json())
+        assert response.status_code == 201, response.json()
         self.operation.refresh_from_db()
 
     def _set_new_entrant_application(self):
@@ -144,8 +142,7 @@ class TestOperationRegistration(CommonTestSetup):
             HTTP_AUTHORIZATION=self.auth_header_dumps,
         )
 
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
 
     def _set_opted_in_operation_detail(self):
@@ -168,8 +165,7 @@ class TestOperationRegistration(CommonTestSetup):
                 kwargs={"operation_id": self.operation.id},
             ),
         )
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
 
     def _set_operation_representative(self):
@@ -194,8 +190,7 @@ class TestOperationRegistration(CommonTestSetup):
                 kwargs={"operation_id": self.operation.id},
             ),
         )
-        if response.status_code != 201:
-            raise Exception(response.json())
+        assert response.status_code == 201, response.json()
         self.operation_representative_id = response.json()["id"]
         self.operation.refresh_from_db()
 
@@ -222,8 +217,7 @@ class TestOperationRegistration(CommonTestSetup):
                 kwargs={"operation_id": self.operation.id},
             ),
         )
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
         self.updated_at = (
             self.operation.updated_at
@@ -239,8 +233,7 @@ class TestOperationRegistration(CommonTestSetup):
                 "operation_boro_id", kwargs={"operation_id": self.operation.id}
             ),
         )
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
         # save the generated boro_id to compare later
         self.boro_id = self.operation.bc_obps_regulated_operation.id
@@ -255,8 +248,7 @@ class TestOperationRegistration(CommonTestSetup):
                 "operation_bcghg_id", kwargs={"operation_id": self.operation.id}
             ),
         )
-        if response.status_code != 200:
-            raise Exception(response.json())
+        assert response.status_code == 200, response.json()
         self.operation.refresh_from_db()
         # save the generated bcghg_id to compare later
         self.bcghg_id = self.operation.bcghg_id.id

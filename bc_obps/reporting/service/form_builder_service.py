@@ -2,6 +2,7 @@ import json
 from collections.abc import Sequence
 from typing import Any
 
+from common.exceptions import InternalSystemError
 from django.core.cache import caches
 from django.db.models import Prefetch, QuerySet
 from registration.models import Activity
@@ -52,7 +53,7 @@ def handle_methodologies(
         # Use the precomputed map for quick access
         key = (gas_type_id, methodology_id)
         if key not in fetched_config_map:
-            raise Exception(
+            raise InternalSystemError(
                 f"No configuration found for activity_id {activity_id} & source_type_id {source_type_id} "
                 f"& gas_type_id {gas_type_id} & methodology_id {methodology_id}"
             )
@@ -158,7 +159,7 @@ def handle_gas_types(
         config_element_for_methodologies = fetched_config_map.get(gas_type_id, [])
 
         if not config_element_for_methodologies:
-            raise Exception(
+            raise InternalSystemError(
                 f"No configuration found for activity_id {activity_id} & source_type_id {source_type_id} "
                 f"& gas_type_id {gas_type_id} & configuration {config_id}"
             )
@@ -278,7 +279,7 @@ def build_source_type_schema(
             valid_to__gte=config_id,
         )
     except Exception:
-        raise Exception(
+        raise InternalSystemError(
             f"No schema found for activity_id {activity_id} & source_type_id {source_type_id} & configuration {config_id}"
         )
 
@@ -378,7 +379,7 @@ def build_schema(
 
     # Except if no valid config elements are found
     if not valid_config_elements:
-        raise Exception(
+        raise InternalSystemError(
             f"No valid source_types found for activity_id {activity} & configuration {config_id}"
         )
     # If only one config element is found, the source type is mandatory & should be added to the schema
@@ -469,7 +470,7 @@ class FormBuilderService:
               activity, source types, and the report date.
         """
         if activity is None:
-            raise Exception("Cannot build a schema without Activity data")
+            raise InternalSystemError("Cannot build a schema without Activity data")
 
         report_date = get_report_valid_date_from_version_id(report_version_id)
         # Get config objects

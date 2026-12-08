@@ -1,4 +1,3 @@
-UNAUTHORIZED_MESSAGE = "Unauthorized."
 BASE_ENDPOINT = "/api/registration/"
 DEFAULT_API_NAMESPACE = "api-1.0.0"
 

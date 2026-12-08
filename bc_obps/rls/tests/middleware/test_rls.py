@@ -95,7 +95,8 @@ class TestRlsMiddleware(TestCase):
             self.middleware._set_user_context(self.user)
 
         # Assert the error was logged
-        self.assertIn("Failed to set user context: Database error", log.output[0])
+        self.assertIn("Failed to set user context", log.output[0])
+        self.assertIn("Exception: Database error", log.output[0])
 
     @patch("rls.middleware.rls.connection.cursor")
     def test_set_user_context_logs_error_on_failure_anonymous(self, mock_cursor):
@@ -105,4 +106,5 @@ class TestRlsMiddleware(TestCase):
             self.middleware._set_user_context(None)
 
         # Assert the error was logged
-        self.assertIn("Failed to set user context: Database error", log.output[0])
+        self.assertIn("Failed to set user context", log.output[0])
+        self.assertIn("Exception: Database error", log.output[0])

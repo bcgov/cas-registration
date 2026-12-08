@@ -3,8 +3,8 @@ from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
+from common.constants import UNAUTHORIZED_MESSAGE
 from model_bakery import baker
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models import (
     Address,
     AppRole,

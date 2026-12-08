@@ -1,12 +1,11 @@
 from typing import cast
 from uuid import UUID
 
-from common.exceptions import UserError
+from common.exceptions import UnauthorizedError, UserError
 from django.db import transaction
 from django.db.models import QuerySet
 from ninja import Query
 from ninja.types import DictStrAny
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models.business_role import BusinessRole
 from registration.models.contact import Contact
 from registration.schema import (
@@ -32,7 +31,7 @@ class ContactService:
         user_contacts = ContactDataAccessService.get_all_contacts_for_user(user)
         contact = user_contacts.filter(id=contact_id).first()
         if user.is_industry_user() and not contact:
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
         return contact
 
     @classmethod
@@ -117,7 +116,7 @@ class ContactService:
     ) -> Contact:
         # Make sure user has access to the contact
         if not ContactDataAccessService.user_has_access(user_guid, contact_id):
-            raise Exception(UNAUTHORIZED_MESSAGE)
+            raise UnauthorizedError()
 
         address_data = payload.dict(
             include={"street_address", "municipality", "province", "postal_code"}

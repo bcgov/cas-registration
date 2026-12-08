@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
+from common.constants import UNAUTHORIZED_MESSAGE
 from common.exceptions import UserError
 from common.lib import pgtrigger
 from common.service.email.email_service import EmailService
@@ -11,7 +12,6 @@ from common.tests.utils.test_files import create_test_file
 from django.test import override_settings
 from django.utils import timezone
 from model_bakery import baker
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.enums.enums import EmailTemplateNames
 from registration.models.activity import Activity
 from registration.models.address import Address

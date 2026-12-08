@@ -7,7 +7,7 @@ from itertools import chain
 from common.management.commands.custom_migrate import has_unapplied_migrations
 from common.models.scanned_file_storage_mixin import ScannedFileStorageMixin
 from common.service.error_service.handle_exception import ExceptionHandler
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from registration.models import Document
 from reporting.models.report_attachment import ReportAttachment
 
@@ -40,7 +40,9 @@ class Command(BaseCommand):
 
             while has_unapplied_migrations():
                 if time.time() - wait_start > timeout:
-                    raise Exception("Timed out waiting for migrations to be applied.")
+                    raise CommandError(
+                        "Timed out waiting for migrations to be applied."
+                    )
                 time.sleep(10)
                 logger.info(".")
 
@@ -78,9 +80,9 @@ class Command(BaseCommand):
             self._run_check_loop(RUN_FOREVER, REPETITIONS, REPEAT_DELAY)
 
         except Exception as e:
-            logger.exception(f"Unhandled error: {e}")
+            logger.exception("Unhandled error")
             ExceptionHandler.capture_sentry_exception(e, "document_file_status_error")
-            raise e
+            raise
 
     def _run_check_loop(
         self, run_forever: bool, repetitions: int, repeat_delay: int
@@ -135,6 +137,6 @@ class Command(BaseCommand):
                 ExceptionHandler.capture_sentry_exception(
                     e, "document_file_status_error"
                 )
-                raise e
+                raise
 
         logger.info("Completed check loop")

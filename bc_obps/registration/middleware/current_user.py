@@ -27,8 +27,8 @@ class CurrentUserMiddleware:
                 return JsonResponse(
                     {"error": "Invalid Authorization header"}, status=400
                 )
-            except Exception as e:
-                logger.exception(f"Unexpected error in CurrentUserMiddleware: {e}")
+            except Exception:
+                logger.exception("Unexpected error in CurrentUserMiddleware")
 
         return self.get_response(request)
 

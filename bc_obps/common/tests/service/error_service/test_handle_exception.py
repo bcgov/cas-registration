@@ -2,6 +2,7 @@ import json
 from unittest.mock import patch
 
 import pytest
+from common.constants import UNAUTHORIZED_MESSAGE
 from common.exceptions import UserError
 from common.service.error_service.handle_exception import (
     ExceptionHandler,
@@ -14,7 +15,6 @@ from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db.utils import DatabaseError, InternalError, ProgrammingError
 from django.http import HttpRequest
 from ninja.responses import Response
-from registration.constants import UNAUTHORIZED_MESSAGE
 from reporting.service.exceptions import ReportValidationException
 from reporting.service.report_validation.report_validation_error import (
     ReportValidationError,

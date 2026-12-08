@@ -1,6 +1,6 @@
 import pytest
+from common.constants import UNAUTHORIZED_MESSAGE
 from model_bakery import baker
-from registration.constants import UNAUTHORIZED_MESSAGE
 from registration.models.operation import Operation
 from registration.service.data_access_service.operation_designated_operator_timeline_service import (
     OperationDesignatedOperatorTimelineDataAccessService,
