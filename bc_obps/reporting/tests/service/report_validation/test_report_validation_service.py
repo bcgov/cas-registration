@@ -42,13 +42,9 @@ class TestReportValidationService:
             "reporting.service.report_validation.validators.mandatory_verification_statement",
             "reporting.service.report_validation.validators.operation_boroid_presence",
             "reporting.service.report_validation.validators.report_attachments_are_scanned",
-            "reporting.service.report_validation.validators.supplementary_report_version_change",
-            "reporting.service.report_validation.validators.supplementary_report_attachments_confirmation",
-            "reporting.service.report_validation.validators.report_emission_allocation_validator",
-            "reporting.service.report_validation.validators.report_emission_allocation_other_excluded_category",
-            "reporting.service.report_validation.validators.report_emission_allocation_over_allocated_to_excluded",
             "reporting.service.report_validation.validators.report_data_by_fuel_type_validator",
             "reporting.service.report_validation.validators.report_emission_allocation_other_excluded_category",
+            "reporting.service.report_validation.validators.report_emission_allocation_over_allocated_to_excluded",
             "reporting.service.report_validation.validators.report_emission_allocation_validator",
             "reporting.service.report_validation.validators.report_fuel_has_amount",
             "reporting.service.report_validation.validators.report_regulated_product_presence",
@@ -64,6 +60,8 @@ class TestReportValidationService:
             "reporting.service.report_validation.validators.required_fields.required_fields_report_production_data",
             "reporting.service.report_validation.validators.required_fields.required_fields_report_review_facilities",
             "reporting.service.report_validation.validators.required_fields.required_fields_report_review_facility_information",
+            "reporting.service.report_validation.validators.supplementary_report_attachments_confirmation",
+            "reporting.service.report_validation.validators.supplementary_report_version_change",
         ]
 
     def test_validates_the_report_with_the_registered_plugins(
