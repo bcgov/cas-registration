@@ -37,6 +37,9 @@ class ReportValidationErrorKey(StrEnum):
     REPORT_ACTIVITY_JSON_VALIDATION = "report_activity_json_validation"
     REPORT_FUEL_MISSING_AMOUNT = "report_fuel_missing_amount"
     MISSING_REGULATED_PRODUCT = "missing_regulated_product"
+    PRODUCT_EXCLUDED_EMISSION_OVER_ALLOCATION = (
+        "product_excluded_emission_over_allocation"
+    )
 
 
 class ErrorContext(BaseModel):
@@ -62,6 +65,7 @@ class ErrorContext(BaseModel):
     missing_fields: list[str] | None = None
     expected_range: str | None = None
     user_input: str | None = None
+    product_name: str | None = None
 
 
 @dataclass
