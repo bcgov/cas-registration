@@ -26,19 +26,14 @@ const TARGET_DIR = path.join(__repo_root, "docs-site/src/content/docs");
 
 const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"];
 
-interface options {
-  dryrun: boolean;
+interface Values {
+  "dry-run": boolean;
   quiet: boolean;
 }
 
-const OPTIONS = {
-  dryrun: values["dry-run"],
-  quiet: values["quiet"],
-};
-
-function syncDirectory(source: string, target: string, options: options) {
-  const isDryRun = options.dryrun;
-  const isQuiet = options.quiet;
+function copyDirectory(source: string, target: string, options: Values) {
+  const isDryRun = options["dry-run"];
+  const isQuiet = options["quiet"];
 
   if (!fs.existsSync(target)) {
     !isQuiet && console.log("mkdir", target);
@@ -56,7 +51,7 @@ function syncDirectory(source: string, target: string, options: options) {
     const targetPath = path.join(target as string, item.name);
 
     if (item.isDirectory()) {
-      syncDirectory(sourcePath, targetPath, options);
+      copyDirectory(sourcePath, targetPath, options);
     } else if (item.isFile()) {
       const ext = path.extname(item.name).toLowerCase();
 
@@ -77,7 +72,7 @@ function syncDirectory(source: string, target: string, options: options) {
   });
 }
 
-console.log("📃 Running with options: ", OPTIONS);
-console.log("🔄 Syncing docs folder for Starlight site builder");
-syncDirectory(SOURCE_DIR, TARGET_DIR, OPTIONS);
-console.log("✅ Sync completed!");
+console.log("📃 Running with options: ", JSON.stringify(values));
+console.log("🔄 Copying docs folder for Starlight site builder");
+copyDirectory(SOURCE_DIR, TARGET_DIR, values);
+console.log("✅ Copy completed!");
