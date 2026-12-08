@@ -21,7 +21,7 @@ class CurrentUserMiddleware:
             try:
                 user_guid = self._extract_user_guid(auth_header)
                 user = self.get_or_cache_user(user_guid)
-                setattr(request, "current_user", user)
+                request.current_user = user  # type: ignore[attr-defined]
             except ValueError as e:
                 logger.warning(f"Invalid Authorization header: {e}", exc_info=True)
                 return JsonResponse(

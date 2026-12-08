@@ -1,5 +1,5 @@
 import pytest
-from django.core.exceptions import ValidationError
+from django.core.exceptions import FieldError, ValidationError
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from model_bakery import baker
@@ -350,7 +350,7 @@ class TestReportAttachmentService:
         assert result == []
 
     def test_get_all_attachments_invalid_sort_field(self):
-        with pytest.raises(Exception):
+        with pytest.raises(FieldError, match="Cannot resolve keyword 'silly_field'"):
             ReportAttachmentService.get_all_attachments({}, "silly_field", "desc")
 
     def test_get_attachment_returns_the_right_record(self):

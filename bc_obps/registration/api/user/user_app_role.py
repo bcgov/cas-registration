@@ -28,7 +28,7 @@ def get_user_role(
     otherwise returns a dictionary with role_name set to None.
     This approach avoids errors for new or unknown users and delegates handling to the frontend.
     """
-    if getattr(request, "current_user") is not None:
+    if request.current_user is not None:  # type: ignore[attr-defined]
         user_guid: UUID = get_current_user_guid(request)
         return 200, UserDataAccessService.get_app_role(user_guid)
     return 200, {"role_name": None}
