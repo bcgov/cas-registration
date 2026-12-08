@@ -22,7 +22,7 @@ class Command(BaseCommand):
             except IntegrityError:
                 self.stdout.write(self.style.ERROR("Superuser already exists."))
                 return
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - report any failure to whoever ran the command
                 self.stdout.write(
                     self.style.ERROR(
                         f"An error occurred while creating the superuser: {str(e)}"

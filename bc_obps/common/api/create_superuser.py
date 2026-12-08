@@ -20,8 +20,8 @@ def setup(request: HttpRequest) -> HttpResponse:
         try:
             call_command("create_superuser")
             return HttpResponse("Superuser created successfully.", status=200)
-        except Exception as e:
-            logger.error(f"An error occurred while creating the superuser: {str(e)}")
+        except Exception:
+            logger.exception("An error occurred while creating the superuser")
             return HttpResponse("An error occurred while creating the superuser.")
     else:
         return HttpResponse(

@@ -80,8 +80,8 @@ class EmailService:
                     )
                 else:
                     logger.error("Logger: Failed to retrieve CHES access token")
-        except Exception as exc:
-            logger.error(f"Logger: Exception in _get_token {str(exc)}")
+        except Exception:
+            logger.exception("Logger: Exception in _get_token")
 
     def _make_request(
         self, endpoint: str, method: str | None = "GET", data: Any | None = None
