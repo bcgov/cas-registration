@@ -32,11 +32,9 @@ __all__ = [
     "operation_boroid_presence",
     # "report_activity_json_validation", # Suspended as part of https://github.com/bcgov/cas-registration/issues/4873
     "report_attachments_are_scanned",
-    "report_emission_allocation_validator",
-    "report_emission_allocation_other_excluded_category",
-    "report_emission_allocation_over_allocated_to_excluded",
     "report_data_by_fuel_type_validator",
     "report_emission_allocation_other_excluded_category",
+    "report_emission_allocation_over_allocated_to_excluded",
     "report_emission_allocation_validator",
     "report_fuel_has_amount",
     "report_regulated_product_presence",
@@ -54,10 +52,4 @@ __all__ = [
     "required_fields_report_review_facility_information",
     "supplementary_report_attachments_confirmation",
     "supplementary_report_version_change",
-    "required_fields_report_non_attributable_emissions",
-    "required_fields_report_production_data",
-    "required_fields_report_emission_allocation",
-    "required_fields_report_additional_data",
-    "required_fields_report_new_entrant_information",
-    "required_fields_report_electricity_import_data",
 ]
