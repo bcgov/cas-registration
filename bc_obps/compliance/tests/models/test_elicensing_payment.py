@@ -109,7 +109,7 @@ class TestElicensingPaymentRls(BaseTestCase):
                     SET amount = %s
                     WHERE id = %s
                 """,
-                (Decimal("999"), approved_elicensing_payment.id),
+                (Decimal(999), approved_elicensing_payment.id),
             )
             return cursor.rowcount
 
@@ -120,7 +120,7 @@ class TestElicensingPaymentRls(BaseTestCase):
                     SET amount = %s
                     WHERE id = %s
                 """,
-                (Decimal("999"), random_elicensing_payment.id),
+                (Decimal(999), random_elicensing_payment.id),
             )
             return cursor.rowcount
 

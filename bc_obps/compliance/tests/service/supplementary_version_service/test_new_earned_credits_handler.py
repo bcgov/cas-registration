@@ -91,13 +91,13 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("500"),
+            credited_emissions=Decimal(500),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -127,13 +127,13 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("500"),
+            credited_emissions=Decimal(500),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -169,13 +169,13 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("100"),  # Previous has credited emissions
+                credited_emissions=Decimal(100),  # Previous has credited emissions
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("500"),
+            credited_emissions=Decimal(500),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -210,7 +210,7 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("100"),
+            credited_emissions=Decimal(100),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -254,7 +254,7 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("100"),
+            credited_emissions=Decimal(100),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -296,13 +296,13 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("0"),  # New has no credited emissions
+            credited_emissions=Decimal(0),  # New has no credited emissions
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -331,13 +331,13 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("500"),
+            credited_emissions=Decimal(500),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(
@@ -360,7 +360,7 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
         assert result.status == ComplianceReportVersion.ComplianceStatus.EARNED_CREDITS
         assert result.report_compliance_summary_id == self.new_summary.id
         assert result.compliance_report_id == self.compliance_report.id
-        assert result.credited_emissions_delta_from_previous == Decimal("500")
+        assert result.credited_emissions_delta_from_previous == Decimal(500)
         assert result.is_supplementary is True
         assert result.previous_version == self.previous_compliance_report_version
         mock_create_earned_credits.assert_called_once_with(result)
@@ -383,13 +383,13 @@ class TestNewEarnedCreditsHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("0"),
+                credited_emissions=Decimal(0),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("500"),
+            credited_emissions=Decimal(500),
             report_version=self.report_version_2,
         )
         self.compliance_report = baker.make_recipe(

@@ -542,9 +542,7 @@ class ReportReviewChangesService:
                     exclude_regex_paths=[r".*?id'\]$"],
                 )
                 for item in cls._parse_deepdiff_items(diff, prev_fac, curr_fac):
-                    normalized_path = (
-                        item.path[4:] if item.path.startswith("root") else item.path
-                    )
+                    normalized_path = item.path.removeprefix("root")
                     full_path = (
                         f"root['facility_reports']['{fac_name}']{normalized_path}"
                     )

@@ -68,10 +68,10 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
         mock_elicensing.side_effect = self.fake_handle_obligation_pre_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_pre_invoice(Decimal("100"))
+        self._create_initial_report_with_obligation_pre_invoice(Decimal(100))
         self._submit_supplementary_report(
-            excess_emissions=Decimal("0"),
-            credited_emissions=Decimal("100"),
+            excess_emissions=Decimal(0),
+            credited_emissions=Decimal(100),
         )
 
         self._assert_initial_crv_superceded()
@@ -123,10 +123,10 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
         mock_elicensing.side_effect = self.fake_handle_obligation_pre_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_pre_invoice(Decimal("100"))
+        self._create_initial_report_with_obligation_pre_invoice(Decimal(100))
         self._submit_supplementary_report(
-            excess_emissions=Decimal("0"),
-            credited_emissions=Decimal("0"),
+            excess_emissions=Decimal(0),
+            credited_emissions=Decimal(0),
         )
 
         self._assert_initial_crv_superceded()
@@ -177,10 +177,10 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
         mock_elicensing.side_effect = self.fake_handle_obligation_pre_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_pre_invoice(Decimal("100"))
+        self._create_initial_report_with_obligation_pre_invoice(Decimal(100))
         self._submit_supplementary_report(
-            excess_emissions=Decimal("200"),
-            credited_emissions=Decimal("0"),
+            excess_emissions=Decimal(200),
+            credited_emissions=Decimal(0),
         )
 
         self._assert_initial_crv_superceded()
@@ -202,7 +202,7 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
         new_obligation = ComplianceObligation.objects.get(
             compliance_report_version=new_crv
         )
-        expected_fee = Decimal("200") * self.charge_rate  # 8000.00
+        expected_fee = Decimal(200) * self.charge_rate  # 8000.00
         assert new_obligation.fee_amount_dollars == expected_fee
         assert new_obligation.elicensing_invoice is None
 
@@ -236,10 +236,10 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
         mock_elicensing.side_effect = self.fake_handle_obligation_pre_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_obligation_pre_invoice(Decimal("200"))
+        self._create_initial_report_with_obligation_pre_invoice(Decimal(200))
         self._submit_supplementary_report(
-            excess_emissions=Decimal("100"),
-            credited_emissions=Decimal("0"),
+            excess_emissions=Decimal(100),
+            credited_emissions=Decimal(0),
         )
 
         self._assert_initial_crv_superceded()
@@ -261,7 +261,7 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
         new_obligation = ComplianceObligation.objects.get(
             compliance_report_version=new_crv
         )
-        expected_fee = Decimal("100") * self.charge_rate  # 4000.00
+        expected_fee = Decimal(100) * self.charge_rate  # 4000.00
         assert new_obligation.fee_amount_dollars == expected_fee
         assert new_obligation.elicensing_invoice is None
 
@@ -287,10 +287,10 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
                   new CRV NO_OBLIGATION_OR_EARNED_CREDITS.
         """
         self._create_base_infrastructure()
-        self._create_initial_report_with_earned_credits(Decimal("100"))
+        self._create_initial_report_with_earned_credits(Decimal(100))
         self._submit_supplementary_report(
-            excess_emissions=Decimal("0"),
-            credited_emissions=Decimal("0"),
+            excess_emissions=Decimal(0),
+            credited_emissions=Decimal(0),
         )
 
         self._assert_initial_crv_superceded()
@@ -341,10 +341,10 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
         mock_elicensing.side_effect = self.fake_handle_obligation_pre_invoice
 
         self._create_base_infrastructure()
-        self._create_initial_report_with_earned_credits(Decimal("100"))
+        self._create_initial_report_with_earned_credits(Decimal(100))
         self._submit_supplementary_report(
-            excess_emissions=Decimal("100"),
-            credited_emissions=Decimal("0"),
+            excess_emissions=Decimal(100),
+            credited_emissions=Decimal(0),
         )
 
         self._assert_initial_crv_superceded()
@@ -366,7 +366,7 @@ class TestSupercedeSupplementary(ComplianceIntegrationTestBase):
         new_obligation = ComplianceObligation.objects.get(
             compliance_report_version=new_crv
         )
-        expected_fee = Decimal("100") * self.charge_rate  # 4000.00
+        expected_fee = Decimal(100) * self.charge_rate  # 4000.00
         assert new_obligation.fee_amount_dollars == expected_fee
         assert new_obligation.elicensing_invoice is None
 

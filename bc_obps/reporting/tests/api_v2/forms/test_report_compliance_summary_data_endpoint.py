@@ -90,11 +90,11 @@ class TestComplianceSummaryFormV2Endpoints(CommonTestSetup):
             is_new_entrant=False,
             emissions_attributable_for_compliance_totals=EmissionsAttributableForComplianceTotals(
                 attributable_for_reporting=Decimal("100.0"),
-                excluded_by_fuels=Decimal("0"),
-                non_useful_venting=Decimal("0"),
-                fugitive=Decimal("0"),
+                excluded_by_fuels=Decimal(0),
+                non_useful_venting=Decimal(0),
+                fugitive=Decimal(0),
                 remaining_npnc=Decimal("10.0"),
-                allocated_to_unregulated_products=Decimal("0"),
+                allocated_to_unregulated_products=Decimal(0),
                 annual_emissions_attributable_for_compliance=Decimal("90.0"),
             ),
         )

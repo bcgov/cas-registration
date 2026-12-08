@@ -129,9 +129,7 @@ class TestReportVerificationService(TestCase):
         mock_get_registration_purpose.return_value = {
             "registration_purpose": Operation.Purposes.REPORTING_OPERATION
         }
-        mock_get_emissions.return_value = {
-            "attributable_for_threshold": Decimal("26000")
-        }
+        mock_get_emissions.return_value = {"attributable_for_threshold": Decimal(26000)}
 
         # Act: Call the method to determine if the report needs verification
         result = ReportVerificationService.get_report_verification_status(
@@ -161,9 +159,7 @@ class TestReportVerificationService(TestCase):
         mock_get_registration_purpose.return_value = {
             "registration_purpose": Operation.Purposes.REPORTING_OPERATION
         }
-        mock_get_emissions.return_value = {
-            "attributable_for_threshold": Decimal("24000")
-        }
+        mock_get_emissions.return_value = {"attributable_for_threshold": Decimal(24000)}
 
         # Act: Call the method to determine if the report needs verification
         result = ReportVerificationService.get_report_verification_status(

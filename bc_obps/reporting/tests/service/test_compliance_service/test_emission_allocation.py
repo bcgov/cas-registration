@@ -273,7 +273,7 @@ class TestEmissionAllocation(TestCase):
         make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
             emission_category=EmissionCategory.objects.get(pk=7),
-            allocated_quantity=Decimal("10"),
+            allocated_quantity=Decimal(10),
             report_product__product=RegulatedProduct.objects.get(
                 name="Fat, oil and grease collection, refining and storage"
             ),
@@ -285,7 +285,7 @@ class TestEmissionAllocation(TestCase):
         make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
             emission_category=EmissionCategory.objects.get(pk=1),
-            allocated_quantity=Decimal("20"),
+            allocated_quantity=Decimal(20),
             report_product__product=RegulatedProduct.objects.get(
                 name="Fat, oil and grease collection, refining and storage"
             ),
@@ -295,7 +295,7 @@ class TestEmissionAllocation(TestCase):
         make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
             emission_category=EmissionCategory.objects.get(pk=6),
-            allocated_quantity=Decimal("2"),
+            allocated_quantity=Decimal(2),
             report_product__product=RegulatedProduct.objects.get(
                 name="Fat, oil and grease collection, refining and storage"
             ),
@@ -304,7 +304,7 @@ class TestEmissionAllocation(TestCase):
         )
 
         fog_allocated_emissions = get_fog_emissions(report_version.id)
-        assert fog_allocated_emissions == Decimal("22")
+        assert fog_allocated_emissions == Decimal(22)
 
     def test_get_allocated_to_unregulated_products(self):
         report_version = make_recipe("reporting.tests.utils.report_version")

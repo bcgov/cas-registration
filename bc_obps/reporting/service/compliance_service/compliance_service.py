@@ -140,7 +140,7 @@ class ComplianceService:
         )
         attributable_sum = records.aggregate(emission_sum=Sum("emission"))
 
-        return attributable_sum["emission_sum"] or Decimal("0")
+        return attributable_sum["emission_sum"] or Decimal(0)
 
     @staticmethod
     def get_production_totals(report_version_id: int) -> dict[str, Decimal]:
@@ -154,9 +154,9 @@ class ComplianceService:
         apr_dec_sum = records.aggregate(production_sum=Sum("production_data_apr_dec"))
 
         return {
-            "annual_amount": annual_production_sum["production_sum"] or Decimal("0"),
-            "jan_mar": jan_mar_sum["production_sum"] or Decimal("0"),
-            "apr_dec": apr_dec_sum["production_sum"] or Decimal("0"),
+            "annual_amount": annual_production_sum["production_sum"] or Decimal(0),
+            "jan_mar": jan_mar_sum["production_sum"] or Decimal(0),
+            "apr_dec": apr_dec_sum["production_sum"] or Decimal(0),
         }
 
     @staticmethod
@@ -174,10 +174,9 @@ class ComplianceService:
         apr_dec_sum = records.aggregate(production_sum=Sum("production_data_apr_dec"))
 
         return {
-            "annual_amount": product_annual_amount_sum["production_sum"]
-            or Decimal("0"),
-            "jan_mar": jan_mar_sum["production_sum"] or Decimal("0"),
-            "apr_dec": apr_dec_sum["production_sum"] or Decimal("0"),
+            "annual_amount": product_annual_amount_sum["production_sum"] or Decimal(0),
+            "jan_mar": jan_mar_sum["production_sum"] or Decimal(0),
+            "apr_dec": apr_dec_sum["production_sum"] or Decimal(0),
         }
 
     @staticmethod
@@ -192,7 +191,7 @@ class ComplianceService:
         initial_compliance_period: int = 2024,
     ) -> Decimal:
         # Handle divide by 0 error if allocated_for_compliance is 0
-        industrial_process_compliance_allocated_division = Decimal("0")
+        industrial_process_compliance_allocated_division = Decimal(0)
         if allocated_for_compliance > 0:
             industrial_process_compliance_allocated_division = (
                 allocated_industrial_process / allocated_for_compliance
@@ -201,7 +200,7 @@ class ComplianceService:
         product_emission_limit = (production_for_emission_limit * pwaei) * (
             reduction_factor
             - (
-                (Decimal("1") - (industrial_process_compliance_allocated_division))
+                (Decimal(1) - (industrial_process_compliance_allocated_division))
                 * tightening_rate
                 * (compliance_period - initial_compliance_period)
             )

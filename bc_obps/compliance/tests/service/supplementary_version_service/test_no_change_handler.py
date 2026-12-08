@@ -25,13 +25,13 @@ class TestNoChangeHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("500"),
+            excess_emissions=Decimal(500),
             credited_emissions=0,
             report_version=self.report_version_2,
         )
@@ -62,7 +62,7 @@ class TestNoChangeHandler(BaseSupplementaryVersionServiceTest):
         )
         assert result.report_compliance_summary_id == self.new_summary.id
         assert result.compliance_report_id == self.compliance_report.id
-        assert result.excess_emissions_delta_from_previous == Decimal("0")
+        assert result.excess_emissions_delta_from_previous == Decimal(0)
         assert result.is_supplementary is True
         assert result.previous_version == self.previous_compliance_report_version
 
@@ -74,13 +74,13 @@ class TestNoChangeHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("100"),
+                credited_emissions=Decimal(100),
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             excess_emissions=0,
-            credited_emissions=Decimal("100"),
+            credited_emissions=Decimal(100),
             report_version=self.report_version_2,
         )
         # Act
@@ -95,13 +95,13 @@ class TestNoChangeHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("100"),
+                excess_emissions=Decimal(100),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
         self.new_summary = baker.make_recipe(
             "reporting.tests.utils.report_compliance_summary",
-            excess_emissions=Decimal("100"),
+            excess_emissions=Decimal(100),
             credited_emissions=0,
             report_version=self.report_version_2,
         )

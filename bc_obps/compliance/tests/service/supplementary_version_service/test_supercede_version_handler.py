@@ -73,13 +73,13 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("600"),
+                credited_emissions=Decimal(600),
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("500"),
+                credited_emissions=Decimal(500),
                 report_version=self.report_version_2,
             )
         self.compliance_report = baker.make_recipe(
@@ -116,13 +116,13 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("600"),
+                credited_emissions=Decimal(600),
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("500"),
+                credited_emissions=Decimal(500),
                 report_version=self.report_version_2,
             )
         self.compliance_report = baker.make_recipe(
@@ -160,13 +160,13 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("600"),
+                excess_emissions=Decimal(600),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_2,
             )
@@ -201,13 +201,13 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("600"),
+                excess_emissions=Decimal(600),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_2,
             )
@@ -276,19 +276,19 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
         ):
             initial_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("600"),
+                excess_emissions=Decimal(600),
                 credited_emissions=0,
                 report_version=report_version_1,
             )
             second_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=report_version_2,
             )
             third_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("400"),
+                excess_emissions=Decimal(400),
                 credited_emissions=0,
                 report_version=report_version_3,
             )
@@ -339,13 +339,13 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("800"),
+                credited_emissions=Decimal(800),
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
                 excess_emissions=0,
-                credited_emissions=Decimal("500"),
+                credited_emissions=Decimal(500),
                 report_version=self.report_version_2,
             )
         self.previous_compliance_report_version = baker.make_recipe(
@@ -389,7 +389,7 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
             new_compliance_version.previous_version
             == self.previous_compliance_report_version
         )
-        assert credit_record.earned_credits_amount == Decimal("500")
+        assert credit_record.earned_credits_amount == Decimal(500)
         assert (
             credit_record.issuance_status
             == ComplianceEarnedCredit.IssuanceStatus.CREDITS_NOT_ISSUED
@@ -406,13 +406,13 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("800"),
+                excess_emissions=Decimal(800),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_2,
             )
@@ -467,13 +467,13 @@ class TestSupercededHandler(BaseSupplementaryVersionServiceTest):
         ):
             self.previous_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("800"),
+                excess_emissions=Decimal(800),
                 credited_emissions=0,
                 report_version=self.report_version_1,
             )
             self.new_summary = baker.make_recipe(
                 "reporting.tests.utils.report_compliance_summary",
-                excess_emissions=Decimal("500"),
+                excess_emissions=Decimal(500),
                 credited_emissions=0,
                 report_version=self.report_version_2,
             )

@@ -5,7 +5,7 @@ from model_bakery import baker
 from registration.models import Operation
 from reporting.models import ReportVersion
 
-ZERO_DECIMAL = Decimal("0")
+ZERO_DECIMAL = Decimal(0)
 
 
 @pytest.mark.django_db

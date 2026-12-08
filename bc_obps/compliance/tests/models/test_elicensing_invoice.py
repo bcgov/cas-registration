@@ -73,7 +73,7 @@ class TestElicensingInvoiceRls(BaseTestCase):
         def insert_function(cursor):
             ElicensingInvoice.objects.create(
                 elicensing_client_operator=approved_client_operator,
-                outstanding_balance=Decimal("888"),
+                outstanding_balance=Decimal(888),
                 invoice_fee_balance=Decimal("100.01"),
                 invoice_interest_balance=Decimal("0.00"),
                 invoice_number="INV-0002",
@@ -101,7 +101,7 @@ class TestElicensingInvoiceRls(BaseTestCase):
                     SET invoice_fee_balance = %s
                     WHERE id = %s
                 """,
-                (Decimal("999"), approved_elicensing_invoice.id),
+                (Decimal(999), approved_elicensing_invoice.id),
             )
             return cursor.rowcount
 
@@ -112,7 +112,7 @@ class TestElicensingInvoiceRls(BaseTestCase):
                     SET invoice_fee_balance = %s
                     WHERE id = %s
                 """,
-                (Decimal("999"), random_elicensing_invoice.id),
+                (Decimal(999), random_elicensing_invoice.id),
             )
             return cursor.rowcount
 

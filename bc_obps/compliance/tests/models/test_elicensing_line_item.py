@@ -105,7 +105,7 @@ class TestElicensingLineItemRls(BaseTestCase):
                 object_id=123456,
                 guid="550e8400-e29b-41d4-a716-446655440000",
                 fee_date="2024-10-01",
-                base_amount=Decimal("888"),
+                base_amount=Decimal(888),
             )
 
         def forbidden_insert_function(cursor):
@@ -127,7 +127,7 @@ class TestElicensingLineItemRls(BaseTestCase):
                     SET base_amount = %s
                     WHERE id = %s
                 """,
-                (Decimal("999"), approved_elicensing_line_item.id),
+                (Decimal(999), approved_elicensing_line_item.id),
             )
             return cursor.rowcount
 
@@ -138,7 +138,7 @@ class TestElicensingLineItemRls(BaseTestCase):
                     SET base_amount = %s
                     WHERE id = %s
                 """,
-                (Decimal("999"), random_elicensing_line_item.id),
+                (Decimal(999), random_elicensing_line_item.id),
             )
             return cursor.rowcount
 

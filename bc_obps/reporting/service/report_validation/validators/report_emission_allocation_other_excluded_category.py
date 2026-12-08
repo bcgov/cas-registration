@@ -51,7 +51,7 @@ def validate_facility_report(
             .filter(emission_categories=cat)
             .filter(emission_categories__category_type="other_excluded")
             .aggregate(Sum("emission"))["emission__sum"]
-        ) or Decimal("0")
+        ) or Decimal(0)
 
         """
         FOG product needs to be excluded from this validation,
@@ -73,7 +73,7 @@ def validate_facility_report(
                 report_emission_allocation__facility_report_id=facility_report.id,
             )
             .aggregate(Sum("allocated_quantity"))["allocated_quantity__sum"]
-            or Decimal("0")
+            or Decimal(0)
         )
 
         if other_excluded_emission_total < allocated_to_non_reg_products:

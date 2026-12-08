@@ -46,20 +46,20 @@ class TestComplianceSummaryService(TestCase):
         ## SETUP ##
         report_product_1 = make_recipe(
             "reporting.tests.utils.report_product",
-            annual_production=Decimal("10000"),
-            production_data_apr_dec=Decimal("5000"),
+            annual_production=Decimal(10000),
+            production_data_apr_dec=Decimal(5000),
         )
         report_product_2 = make_recipe(
             "reporting.tests.utils.report_product",
             report_version=report_product_1.report_version,
-            annual_production=Decimal("100000"),
-            production_data_apr_dec=Decimal("25000"),
+            annual_production=Decimal(100000),
+            production_data_apr_dec=Decimal(25000),
         )
         report_product_3 = make_recipe(
             "reporting.tests.utils.report_product",
             report_version=report_product_1.report_version,
-            annual_production=Decimal("200000"),
-            production_data_apr_dec=Decimal("150000"),
+            annual_production=Decimal(200000),
+            production_data_apr_dec=Decimal(150000),
         )
 
         ## TESTS ##
@@ -143,9 +143,9 @@ class TestComplianceSummaryService(TestCase):
     def test_get_emission_limit(self):
         emission_limit_for_test = ComplianceService.calculate_product_emission_limit(
             pwaei=Decimal("0.5"),
-            production_for_emission_limit=Decimal("20000"),
-            allocated_industrial_process=Decimal("5000"),
-            allocated_for_compliance=Decimal("20000"),
+            production_for_emission_limit=Decimal(20000),
+            allocated_industrial_process=Decimal(5000),
+            allocated_for_compliance=Decimal(20000),
             tightening_rate=Decimal("0.1"),
             reduction_factor=Decimal("0.65"),
             compliance_period=2025,
@@ -166,14 +166,14 @@ class TestComplianceSummaryService(TestCase):
         #  = 10000 * (0.65 - 0.075)
         #  = 10000 * 0.575
         #  = 5750
-        assert emission_limit_for_test == Decimal("5750")
+        assert emission_limit_for_test == Decimal(5750)
 
     def test_get_emission_limit_handles_divide_by_zero(self):
         emission_limit_for_test = ComplianceService.calculate_product_emission_limit(
             pwaei=Decimal("0.5"),
-            production_for_emission_limit=Decimal("20000"),
-            allocated_industrial_process=Decimal("5000"),
-            allocated_for_compliance=Decimal("0"),
+            production_for_emission_limit=Decimal(20000),
+            allocated_industrial_process=Decimal(5000),
+            allocated_for_compliance=Decimal(0),
             tightening_rate=Decimal("0.1"),
             reduction_factor=Decimal("0.65"),
             compliance_period=2025,
@@ -194,4 +194,4 @@ class TestComplianceSummaryService(TestCase):
         #  = 10000 * (0.65 - 0.1)
         #  = 10000 * 0.55
         #  = 5500
-        assert emission_limit_for_test == Decimal("5500")
+        assert emission_limit_for_test == Decimal(5500)
