@@ -88,7 +88,7 @@ def operator_baker(custom_properties=None) -> Operator:
 
 
 def operation_baker(
-    operator_id: uuid.UUID = None, **properties
+    operator_id: uuid.UUID | None = None, **properties
 ) -> Operation | list[Operation]:
     if "type" not in properties:
         properties["type"] = cycle([choice for choice in Operation.Types])

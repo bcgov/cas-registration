@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+from typing import ClassVar
 
 from common.management.commands.snapshot_db import (
     is_historical_model,
@@ -15,11 +16,11 @@ class SquashIntegrityTestBase(TestCase):
     # Each app subclass must set __test__ = True to opt in.
     __test__ = False
 
-    SNAPSHOT_APPS: list[str] = []
+    SNAPSHOT_APPS: ClassVar[list[str]] = []
     SNAPSHOT_PATH: str = ""
 
     # Tables to skip entirely
-    KNOWN_EXCLUSION_KEYS: set[str] = set()
+    KNOWN_EXCLUSION_KEYS: ClassVar[set[str]] = set()
 
     @classmethod
     def setUpClass(cls):

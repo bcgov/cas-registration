@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from registration.models import TemporaryShutdownEvent
 from registration.tests.constants import (
     ADDRESS_FIXTURE,
@@ -17,7 +19,7 @@ from registration.tests.models.event.event_base_model_mixin import EventBaseMode
 
 class TemporaryShutdownEventModelTest(EventBaseModelMixin):
     model = TemporaryShutdownEvent
-    fixtures = [
+    fixtures: ClassVar[list[str]] = [
         USER_FIXTURE,
         ADDRESS_FIXTURE,
         CONTACT_FIXTURE,

@@ -5,8 +5,8 @@ from unittest.mock import patch
 from .http_mocks import UnmockedExternalCall, mock_external_http
 
 __all__ = [
-    "e2e_sandbox",
     "UnmockedExternalCall",
+    "e2e_sandbox",
     "mock_external_http",
 ]
 

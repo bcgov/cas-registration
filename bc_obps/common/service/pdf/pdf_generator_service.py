@@ -56,7 +56,7 @@ class PDFGeneratorService:
         try:
             pdf_file = HTML(string=html_string).write_pdf()
         except Exception as e:
-            logger.error(f"Failed to generate PDF: {str(e)}")
+            logger.error(f"Failed to generate PDF: {e!s}")
             raise ValueError("Failed to generate PDF document") from e
 
         total_size = len(pdf_file) if pdf_file else 0

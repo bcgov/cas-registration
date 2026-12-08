@@ -127,7 +127,7 @@ class ElicensingInvoiceAdmin(admin.ModelAdmin):
     )
     list_filter = ("is_void",)
     search_fields = ("invoice_number", "compliance_obligation__obligation_id")
-    actions = ["refresh_and_process_compliance_updates"]
+    actions = ["refresh_and_process_compliance_updates"]  # noqa: RUF012 - django-stubs types ModelAdmin.actions as an instance attribute, so ClassVar is rejected by mypy
 
     @admin.action(description="Refresh from eLicensing and process compliance updates")
     def refresh_and_process_compliance_updates(

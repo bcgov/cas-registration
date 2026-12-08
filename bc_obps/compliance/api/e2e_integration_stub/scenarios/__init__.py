@@ -18,10 +18,10 @@ SCENARIO_HANDLERS: dict[str, ScenarioHandler] = {
 
 __all__ = [
     "SCENARIO_HANDLERS",
+    "EarnedCreditsDirectorApproveScenario",
+    "EarnedCreditsRequestIssuanceScenario",
+    "MakeObligationOverdueScenario",
+    "PayObligationScenario",
     "ScenarioHandler",
     "SubmitReportScenario",
-    "EarnedCreditsRequestIssuanceScenario",
-    "EarnedCreditsDirectorApproveScenario",
-    "PayObligationScenario",
-    "MakeObligationOverdueScenario",
 ]

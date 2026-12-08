@@ -1,3 +1,5 @@
+from typing import Any, ClassVar
+
 from django.test import TestCase
 from model_bakery.baker import make_recipe
 from reporting.models import ReportElectricityImportData
@@ -8,7 +10,7 @@ from reporting.service.report_electricity_import_data_service import (
 
 
 class TestElectricityImportDataService(TestCase):
-    TEST_PAYLOAD = {
+    TEST_PAYLOAD: ClassVar[dict[str, Any]] = {
         "import_specified_electricity": 0.05,
         "import_specified_emissions": 0,
         "import_unspecified_electricity": 9,

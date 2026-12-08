@@ -1,4 +1,5 @@
 import uuid
+from typing import ClassVar
 
 from common.tests.utils.helpers import BaseTestCase
 from django.core.exceptions import ValidationError
@@ -16,7 +17,7 @@ from rls.middleware.rls import RlsMiddleware
 
 
 class UserModelTest(BaseTestCase):
-    fixtures = [USER_FIXTURE, DOCUMENT_FIXTURE]
+    fixtures: ClassVar[list[str]] = [USER_FIXTURE, DOCUMENT_FIXTURE]
 
     @classmethod
     def setUpTestData(cls):

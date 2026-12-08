@@ -3,7 +3,7 @@ import os
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 from common.constants import UNAUTHORIZED_MESSAGE
 from common.exceptions import UnauthorizedError, UserError
@@ -35,7 +35,9 @@ class ExceptionResponse:
 
 
 class ExceptionHandler:
-    EXCEPTION_MAP: dict[tuple[type[BaseException], ...], ExceptionResponse] = {
+    EXCEPTION_MAP: ClassVar[
+        dict[tuple[type[BaseException], ...], ExceptionResponse]
+    ] = {
         (BCCarbonRegistryError,): ExceptionResponse(
             "The system cannot connect to the external application. Please try again later. If the problem persists, contact GHGRegulator@gov.bc.ca for help.",
             400,

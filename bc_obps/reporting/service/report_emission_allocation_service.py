@@ -232,7 +232,7 @@ class ReportEmissionAllocationService:
                         existing_allocation.delete()
                     continue
 
-                report_emission_allocation_record, _ = (
+                _report_emission_allocation_record, _ = (
                     ReportProductEmissionAllocation.objects.update_or_create(
                         report_emission_allocation=report_emission_allocation,
                         report_version_id=report_version_id,

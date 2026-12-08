@@ -114,7 +114,7 @@ class EmailService:
             response = self._make_request("/health")
             return response.json()
         except Exception as exc:
-            logger.error(f"Logger: Exception in /email/health_check {str(exc)}")
+            logger.error(f"Logger: Exception in /email/health_check {exc!s}")
             raise
 
     def get_message_status(self, message_id: UUID) -> Any | None:
@@ -136,7 +136,7 @@ class EmailService:
             return response.json()
         except Exception as exc:
             logger.error(
-                f"Logger: Exception retrieving message status for {message_id} - {str(exc)}"
+                f"Logger: Exception retrieving message status for {message_id} - {exc!s}"
             )
             raise
 
@@ -172,7 +172,7 @@ class EmailService:
             return response.json()
         except Exception as exc:
             logger.error(
-                f"Logger: Exception in merging template and sending! - {str(exc)}"
+                f"Logger: Exception in merging template and sending! - {exc!s}"
             )
             raise
 
