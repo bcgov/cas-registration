@@ -33,14 +33,14 @@ def validate_facility_report(
             .filter(report_product=rp)
             .filter(Q(emission_category__category_type="basic"))
             .aggregate(Sum("allocated_quantity"))["allocated_quantity__sum"]
-            or Decimal("0")
+            or Decimal(0)
         )
         allocated_to_excluded_categories_total = (
             ReportProductEmissionAllocation.objects.select_related("emission_category")
             .filter(report_product=rp)
             .filter(~Q(emission_category__category_type="basic"))
             .aggregate(Sum("allocated_quantity"))["allocated_quantity__sum"]
-            or Decimal("0")
+            or Decimal(0)
         )
         if allocated_to_basic_categories_total < allocated_to_excluded_categories_total:
             facility_report_errors[
