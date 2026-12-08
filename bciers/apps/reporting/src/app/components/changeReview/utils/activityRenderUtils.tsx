@@ -48,27 +48,80 @@ const getFieldDisplayTitles = (
 export const getDeletedStyles = (isDeleted: boolean): React.CSSProperties =>
   isDeleted ? { textDecoration: "line-through", color: "#666" } : {};
 
+const NUMBER_FORMAT: Intl.NumberFormatOptions = { maximumFractionDigits: 4 };
+const numberFormatter = new Intl.NumberFormat(undefined, NUMBER_FORMAT);
+
 export const renderNumberField = (
   key: string,
   deletedStyles: React.CSSProperties,
   value: number,
   label: string = key,
+  inputStyles: React.CSSProperties = {},
 ): React.ReactNode => (
   <NumberField.Root
     name={key}
     disabled
     value={transformToNumberOrUndefined(value)}
-    format={{ maximumFractionDigits: 4 }}
+    format={NUMBER_FORMAT}
   >
     <NumberField.Group>
       <NumberField.Input
-        style={{ ...numberStyles, ...deletedStyles }}
+        style={{ ...numberStyles, ...inputStyles, ...deletedStyles }}
         name={key}
         aria-label={label}
       />
     </NumberField.Group>
   </NumberField.Root>
 );
+
+/**
+ * Renders a number field followed by its unit
+ */
+export const renderNumberWithUnit = (
+  key: string,
+  deletedStyles: React.CSSProperties,
+  value: number,
+  label: string,
+  unit: string,
+): React.ReactNode => {
+  const numberValue = transformToNumberOrUndefined(value);
+  const formattedLength =
+    numberValue === undefined ? 1 : numberFormatter.format(numberValue).length;
+
+  return (
+    <span className="flex items-center gap-1">
+      {renderNumberField(key, deletedStyles, value, label, {
+        width: `${formattedLength + 1}ch`,
+      })}
+      <span className="whitespace-nowrap text-bc-bg-blue" style={deletedStyles}>
+        {unit}
+      </span>
+    </span>
+  );
+};
+
+const getFuelUnit = (obj: Record<string, unknown>): string | undefined => {
+  const fuelType = obj.fuelType as Record<string, unknown> | undefined;
+  return typeof fuelType?.fuelUnit === "string" && fuelType.fuelUnit
+    ? fuelType.fuelUnit
+    : undefined;
+};
+
+/**
+ * Renders a number, with the fuel unit beside it when one is provided.
+ * Assumes every numeric field alongside a fuelType (e.g. annualFuelAmount,
+ * q1FuelAmount) is measured in that fuel's unit.
+ */
+const renderNumberValue = (
+  key: string,
+  deletedStyles: React.CSSProperties,
+  value: number,
+  label: string,
+  fuelUnit?: string,
+): React.ReactNode =>
+  fuelUnit
+    ? renderNumberWithUnit(key, deletedStyles, value, label, fuelUnit)
+    : renderNumberField(key, deletedStyles, value, label);
 
 /** Renders a single `label: value` row. Handles numbers with NumberField, others as text. */
 export const renderField = (
@@ -195,6 +248,8 @@ export const renderObject = (
 
   // ---- Object branch ------------------------------------------------------
   if (obj && typeof obj === "object") {
+    const fuelUnit = getFuelUnit(obj as Record<string, unknown>);
+
     return Object.entries(obj).map(([key, value], idx) => {
       if (key === FIELD_DISPLAY_TITLES_KEY) return null;
 
@@ -266,11 +321,15 @@ export const renderObject = (
         );
       }
 
-      // Special: fuelType — flatten children, no label
+      // Special: fuelType — flatten children, no label. fuelUnit is shown beside
       if (key === "fuelType" && isObjOrArr && !Array.isArray(value)) {
+        const { fuelUnit: _fuelUnit, ...fuelTypeFields } = value as Record<
+          string,
+          unknown
+        >;
         return (
           <React.Fragment key={`${key}-${idx}`}>
-            {renderObject(value, "", isDeleted, fieldDisplayTitles)}
+            {renderObject(fuelTypeFields, "", isDeleted, fieldDisplayTitles)}
           </React.Fragment>
         );
       }
@@ -295,11 +354,12 @@ export const renderObject = (
               {renderObject(value, key, isDeleted, fieldDisplayTitles)}
             </span>
           ) : typeof value === "number" ? (
-            renderNumberField(
+            renderNumberValue(
               key,
               deletedStyles,
               value,
               getFieldLabel(key, fieldDisplayTitles),
+              fuelUnit,
             )
           ) : (
             <span style={deletedStyles}>{String(value)}</span>

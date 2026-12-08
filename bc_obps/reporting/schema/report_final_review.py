@@ -6,6 +6,7 @@ from registration.models import Operation
 from reporting.models import (
     EmissionCategory,
     FacilityReport,
+    FuelType,
     ReportActivity,
     ReportAdditionalData,
     ReportComplianceSummary,
@@ -184,6 +185,66 @@ def add_methodology_display_titles(
     return value
 
 
+def _collect_fuel_names(value: Any, fuel_names: set[str]) -> None:
+    if isinstance(value, dict):
+        fuel_type = value.get("fuelType")
+        if isinstance(fuel_type, dict) and fuel_type.get("fuelName"):
+            fuel_names.add(fuel_type["fuelName"])
+        for child_value in value.values():
+            _collect_fuel_names(child_value, fuel_names)
+    elif isinstance(value, list):
+        for item in value:
+            _collect_fuel_names(item, fuel_names)
+
+
+def _apply_fuel_units(value: Any, fuel_units: dict[str, str]) -> Any:
+    if isinstance(value, dict):
+        updated = {
+            key: _apply_fuel_units(child_value, fuel_units)
+            for key, child_value in value.items()
+        }
+        fuel_type = updated.get("fuelType")
+        if isinstance(fuel_type, dict):
+            fuel_unit = fuel_units.get(fuel_type.get("fuelName", ""))
+            if fuel_unit:
+                updated["fuelType"] = {**fuel_type, "fuelUnit": fuel_unit}
+        return updated
+
+    if isinstance(value, list):
+        return [_apply_fuel_units(item, fuel_units) for item in value]
+
+    return value
+
+
+def get_fuel_units(value: Any) -> dict[str, str]:
+    """
+    Returns a fuel name -> unit map for every fuel referenced in the given json.
+    """
+    fuel_names: set[str] = set()
+    _collect_fuel_names(value, fuel_names)
+    if not fuel_names:
+        return {}
+
+    return dict(
+        FuelType.objects.filter(name__in=fuel_names).values_list("name", "unit")
+    )
+
+
+def add_fuel_units(value: Any, fuel_units: dict[str, str] | None = None) -> Any:
+    """
+    Adds `fuelUnit` to every `fuelType` object in raw activity json using a prebuilt `fuel_units` map
+    """
+    if fuel_units is None:
+        fuel_units = get_fuel_units(value)
+    if not fuel_units:
+        return value
+
+    return _apply_fuel_units(value, fuel_units)
+
+
+FUEL_UNITS_ATTR = "_fuel_units"
+
+
 class ReportRawActivityDataSchema(ModelSchema):
     activity: str
     source_types: dict
@@ -199,6 +260,7 @@ class ReportRawActivityDataSchema(ModelSchema):
         field_titles = get_reporting_field_display_titles()
 
         json_data = add_methodology_display_titles(json_data, field_titles)
+        json_data = add_fuel_units(json_data, getattr(obj, FUEL_UNITS_ATTR, None))
 
         source_type_section = json_data.get("sourceTypes", {})
         source_type_section_keys = set(source_type_section.keys())
@@ -341,7 +403,10 @@ class FacilityReportSchema(ModelSchema):
 
     @staticmethod
     def resolve_activity_data(obj: FacilityReport) -> dict[str, ReportRawActivityData]:
-        activities = obj.reportrawactivitydata_records.all()
+        activities = list(obj.reportrawactivitydata_records.all())
+        fuel_units = get_fuel_units([activity.json_data for activity in activities])
+        for activity in activities:
+            setattr(activity, FUEL_UNITS_ATTR, fuel_units)
         return {activity.activity.name: activity for activity in activities}
 
     @staticmethod
