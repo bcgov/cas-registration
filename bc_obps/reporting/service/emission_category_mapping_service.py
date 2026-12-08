@@ -79,13 +79,14 @@ class EmissionCategoryMappingService:
         activity_id: int, methodology_data: dict
     ) -> bool:
         activity = Activity.objects.filter(id=activity_id).first()
-        if activity and activity.slug == "pulp_and_paper":
-            if methodology_data["methodology"] in ["Solids-HHV", "Solids-CC"]:
-                return True
-            elif methodology_data["methodology"] in [
-                "Alternative Parameter Measurement Methodology",
-                "Replacement Methodology",
-            ]:
-                if methodology_data.get("isWoodyBiomass", False):
-                    return True
+        if not activity or activity.slug != "pulp_and_paper":
+            return False
+        methodology = methodology_data["methodology"]
+        if methodology in ["Solids-HHV", "Solids-CC"]:
+            return True
+        if methodology in [
+            "Alternative Parameter Measurement Methodology",
+            "Replacement Methodology",
+        ]:
+            return bool(methodology_data.get("isWoodyBiomass", False))
         return False

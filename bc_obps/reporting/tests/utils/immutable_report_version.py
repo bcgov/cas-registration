@@ -45,26 +45,28 @@ def assert_immutable_report_version(
     report_version.save()
 
     # Update
-    with transaction.atomic():
-        with pytest.raises(
+    with (
+        transaction.atomic(),
+        pytest.raises(
             ProgrammingError,
             match=IMMUTABLE_REPORT_ERROR_MESSAGE_MATCH,
-        ):
-            if decimal_value_to_update != Decimal("0"):
-                setattr(model_under_test, str_field_to_update, decimal_value_to_update)
-            else:
-                setattr(
-                    model_under_test, str_field_to_update, "{'test': 'forbid change'}"
-                )
-            model_under_test.save()
+        ),
+    ):
+        if decimal_value_to_update != Decimal("0"):
+            setattr(model_under_test, str_field_to_update, decimal_value_to_update)
+        else:
+            setattr(model_under_test, str_field_to_update, "{'test': 'forbid change'}")
+        model_under_test.save()
 
     # Delete
-    with transaction.atomic():
-        with pytest.raises(
+    with (
+        transaction.atomic(),
+        pytest.raises(
             ProgrammingError,
             match=IMMUTABLE_REPORT_ERROR_MESSAGE_MATCH,
-        ):
-            model_under_test.delete()
+        ),
+    ):
+        model_under_test.delete()
 
     # Insert
     with transaction.atomic():

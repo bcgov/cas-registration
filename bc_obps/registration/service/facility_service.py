@@ -162,9 +162,10 @@ class FacilityService:
         """Retrieve a facility if the user is authorized to access it."""
         facility: Facility = FacilityDataAccessService.get_by_id(facility_id)
         user: User = UserDataAccessService.get_by_guid(user_guid)
-        if user.is_industry_user():
-            if not facility.operation.user_has_access(user.user_guid):
-                raise Exception(UNAUTHORIZED_MESSAGE)
+        if user.is_industry_user() and not facility.operation.user_has_access(
+            user.user_guid
+        ):
+            raise Exception(UNAUTHORIZED_MESSAGE)
         return facility
 
     @classmethod

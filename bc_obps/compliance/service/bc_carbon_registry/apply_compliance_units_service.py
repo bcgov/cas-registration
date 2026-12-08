@@ -224,10 +224,7 @@ class ApplyComplianceUnitsService:
             return False
 
         # Use whichever field represents the current obligation balance (e.g., equivalent_value).
-        if obligation_data.equivalent_value <= 0:
-            return False
-
-        return True
+        return obligation_data.equivalent_value > 0
 
     @classmethod
     def _validate_quantity_limits(
