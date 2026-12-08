@@ -1,5 +1,5 @@
 import logging
-from typing import Any, cast
+from typing import Any, Self, cast
 
 import requests
 from django.conf import settings
@@ -46,7 +46,7 @@ class ELicensingAPIClient:
     INVOICE_ENDPOINT = "/invoice"
     INTEREST_RATES_ENDPOINT = "/interestRates"
 
-    def __new__(cls) -> "ELicensingAPIClient":
+    def __new__(cls) -> Self:
         """Singleton pattern to ensure only one instance of ELicensingAPIClient is created"""
         if cls._instance is None:
             cls._instance = super().__new__(cls)

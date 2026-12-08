@@ -23,9 +23,6 @@ class TestReportEmissionAllocationApi(CommonTestSetup):
             report_version=report_version,
             regulated_products=RegulatedProduct.objects.filter(id__in=[29, 1]),
         )
-        self.test_user_guid = make_recipe(
-            "registration.tests.utils.industry_operator_user"
-        ).user_guid
         self.facility_report = make_recipe(
             "reporting.tests.utils.facility_report", report_version=report_version
         )
@@ -649,13 +646,24 @@ class TestReportEmissionAllocationApi(CommonTestSetup):
         )
 
         # Assert: Verify the service was called with correct parameters
-        mock_post_method.assert_called_once_with
-        (
-            self.report_version_id,
-            self.facility_uuid,
-            self.mock_post_payload,
-            self.test_user_guid,
+        mock_post_method.assert_called_once()
+        version_id, facility_id, payload, user_guid = mock_post_method.call_args.args
+        assert version_id == self.report_version_id
+        assert facility_id == self.facility_uuid
+        assert user_guid == self.user.user_guid
+        assert (
+            payload.allocation_methodology
+            == self.mock_post_payload["allocation_methodology"]
         )
+        assert [
+            allocation.emission_category_id
+            for allocation in payload.report_product_emission_allocations
+        ] == [
+            allocation["emission_category_id"]
+            for allocation in self.mock_post_payload[
+                "report_product_emission_allocations"
+            ]
+        ]
 
     def test_validates_report_version_id(self):
         with RlsManager.bypass_rls():
