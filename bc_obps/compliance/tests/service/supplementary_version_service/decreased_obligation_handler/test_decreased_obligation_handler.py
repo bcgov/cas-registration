@@ -2,8 +2,8 @@ from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
-import common.lib.pgtrigger as pgtrigger
 import pytest
+from common.lib import pgtrigger
 from compliance.models import (
     ComplianceObligation,
     CompliancePenalty,
