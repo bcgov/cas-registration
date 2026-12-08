@@ -25,7 +25,7 @@ class TestInitRolesCommand(TestCase):
         command.init_roles(mock_cursor, ["role1", "role2"])
 
         # Assertions
-        self.assertEqual(mock_cursor.execute.call_count, 4)
+        self.assertEqual(mock_cursor.execute.call_count, 6)
         mock_cursor.execute.assert_any_call(
             Composed([SQL("select 1 from pg_roles where rolname = "), Literal("role1")])
         )
@@ -38,6 +38,16 @@ class TestInitRolesCommand(TestCase):
         mock_cursor.execute.assert_any_call(
             Composed([SQL("select 1 from pg_roles where rolname = "), Literal("role2")])
         )
+        for role in ["role1", "role2"]:
+            mock_cursor.execute.assert_any_call(
+                Composed(
+                    [
+                        SQL("grant "),
+                        Identifier(role),
+                        SQL(" to current_user with inherit false, set true"),
+                    ]
+                )
+            )
 
     def test_reverse_init_roles(self):
         # Mock the cursor
