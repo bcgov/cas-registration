@@ -9,6 +9,7 @@ from registration.models import Activity, Facility
 from registration.service.activity_service import ActivityService
 from reporting.models import (
     ReportActivity,
+    ReportEmission,
     ReportProduct,
     ReportProductEmissionAllocation,
 )
@@ -114,7 +115,24 @@ class FacilityReportService:
                 facility_report, field_name, getattr(facility_report_data, field_name)
             )
 
+        facility_report.reported_activity_ids = list(  # type: ignore[attr-defined]
+            cls.get_reported_activities(report_version_id)
+            .filter(facility_report_id=facility_report.id)
+            .values_list("activity_id", flat=True)
+            .distinct()
+            .order_by("activity_id")
+        )
+
         return facility_report
+
+    @classmethod
+    def get_reported_activities(
+        cls, report_version_id: int
+    ) -> QuerySet[ReportActivity]:
+        """
+        Returns ReportActivity records (activities with reported data) for a report version.
+        """
+        return ReportActivity.objects.filter(report_version_id=report_version_id)
 
     @classmethod
     def get_facility_report_by_version_id(cls, report_version_id: int) -> UUID | None:
@@ -145,23 +163,37 @@ class FacilityReportService:
     @classmethod
     def set_activities_for_facility_report(
         cls, facility_report: FacilityReport, activities: list[int]
-    ) -> None:
+    ) -> bool:
+        """
+        Sets the facility report's activities and deletes the reported data of removed activities.
+        Returns True if reported activity data was deleted.
+        """
         facility_report.activities.set(Activity.objects.filter(id__in=activities))
         report_activities_to_prune = ReportActivity.objects.filter(
             facility_report_id=facility_report.id
         ).exclude(activity_id__in=activities)
 
         if report_activities_to_prune:
+            # Emission categories of the removed activities' emissions, identified before the cascade deletes those emissions
+            affected_emission_category_ids = set(
+                ReportEmission.objects.filter(
+                    report_source_type__report_activity__in=report_activities_to_prune
+                ).values_list("emission_categories__id", flat=True)
+            ) - {None}
             # If activities are removed from a facility_report, then the corresponding report_activity data must be delete-cascaded
             report_activities_to_prune.delete()
-            # If activities are removed from a facility report, then the allocation of emissions to all products must be deleted & re-allocated by the user
+            # The totals of the removed emissions' categories change, so only those categories' product allocations must be deleted & re-allocated by the user
             ReportProductEmissionAllocation.objects.filter(
-                report_emission_allocation__facility_report_id=facility_report.id
+                report_emission_allocation__facility_report_id=facility_report.id,
+                emission_category_id__in=affected_emission_category_ids,
             ).delete()
             # If activities are removed from a facility_report, then the corresponding raw activity data must be delete-cascaded
             ReportRawActivityData.objects.filter(
                 facility_report_id=facility_report.id
             ).exclude(activity_id__in=activities).delete()
+            return True
+
+        return False
 
     @classmethod
     def prune_report_product_data_for_facility_report(
@@ -208,9 +240,12 @@ class FacilityReportService:
         facility_report.facility_type = data.facility_type.strip()
         # Update ManyToMany fields (activities, report_products)
         if hasattr(data, "activities"):
-            cls.set_activities_for_facility_report(
+            has_removed_reported_activity_data = cls.set_activities_for_facility_report(
                 facility_report=facility_report, activities=data.activities
             )
+            # A facility that lost reported activity data may need to re-allocate its emissions, so it is no longer complete
+            if has_removed_reported_activity_data:
+                facility_report.is_completed = False
         if hasattr(data, "regulated_products"):
             cls.prune_report_product_data_for_facility_report(
                 facility_report=facility_report,

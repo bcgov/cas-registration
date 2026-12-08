@@ -57,6 +57,7 @@ export default async function FacilityReviewPage({
       schema={reviewSchema}
       operationId={facilityData.operation_id}
       isSyncAllowed={isSyncAllowed}
+      reportedActivityIds={facilityData.reported_activity_ids ?? []}
     />
   );
 }

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import MultiStepFormWithTaskList from "@bciers/components/form/MultiStepFormWithTaskList";
 import SimpleModal from "@bciers/components/modal/SimpleModal";
+import ActivityRemovalModal from "@reporting/src/app/components/shared/ActivityRemovalModal";
 import { RJSFSchema } from "@rjsf/utils";
 import {
   buildOperationReviewSchema,
@@ -46,6 +47,7 @@ interface Props {
   facilityId: string;
   isSyncAllowed: boolean;
   reportedProductIds: number[];
+  reportedActivityIds: number[];
 }
 
 export default function OperationReviewForm({
@@ -61,6 +63,7 @@ export default function OperationReviewForm({
   facilityId,
   isSyncAllowed,
   reportedProductIds,
+  reportedActivityIds,
 }: Readonly<Props>) {
   const [pendingChangeReportType, setPendingChangeReportType] =
     useState<string>();
@@ -68,6 +71,9 @@ export default function OperationReviewForm({
   const [formDataBeforeProductRemoval, setFormDataBeforeProductRemoval] =
     useState<any>();
   const [removedProductName, setRemovedProductName] = useState<string>();
+  const [formDataBeforeActivityRemoval, setFormDataBeforeActivityRemoval] =
+    useState<any>();
+  const [removedActivityName, setRemovedActivityName] = useState<string>();
   const [pageSchema, setPageSchema] = useState(schema);
   const [representatives, setRepresentatives] = useState(allRepresentatives);
   const [hasReps, setHasReps] = useState(allRepresentatives.length > 0);
@@ -133,6 +139,23 @@ export default function OperationReviewForm({
       );
     }
 
+    const removedReportedActivityIds = (formDataState?.activities ?? []).filter(
+      (id: number) =>
+        reportedActivityIds.includes(id) &&
+        !updatedFormData?.activities?.includes(id),
+    );
+    if (removedReportedActivityIds.length > 0) {
+      setFormDataBeforeActivityRemoval(formDataState);
+      setRemovedActivityName(
+        allActivities
+          .filter((activity) =>
+            removedReportedActivityIds.includes(activity.id),
+          )
+          .map((activity) => activity.name)
+          .join(", "),
+      );
+    }
+
     setFormDataState(updatedFormData);
   };
 
@@ -143,6 +166,15 @@ export default function OperationReviewForm({
 
   const confirmProductRemoval = () => {
     setFormDataBeforeProductRemoval(undefined);
+  };
+
+  const cancelActivityRemoval = () => {
+    setFormDataState(formDataBeforeActivityRemoval);
+    setFormDataBeforeActivityRemoval(undefined);
+  };
+
+  const confirmActivityRemoval = () => {
+    setFormDataBeforeActivityRemoval(undefined);
   };
 
   const handleSync = async () => {
@@ -251,6 +283,12 @@ export default function OperationReviewForm({
         If you proceed, any data entered for this product will be removed from
         this report.
       </SimpleModal>
+      <ActivityRemovalModal
+        open={formDataBeforeActivityRemoval !== undefined}
+        activityName={removedActivityName}
+        onCancel={cancelActivityRemoval}
+        onConfirm={confirmActivityRemoval}
+      />
       <MultiStepFormWithTaskList
         initialStep={navigationInfo.headerStepIndex}
         steps={navigationInfo.headerSteps}

@@ -6,6 +6,7 @@ import {
 } from "@reporting/src/data/jsonSchema/facilities";
 import { actionHandler } from "@bciers/actions";
 import MultiStepFormWithTaskList from "@bciers/components/form/MultiStepFormWithTaskList";
+import ActivityRemovalModal from "@reporting/src/app/components/shared/ActivityRemovalModal";
 import { RJSFSchema } from "@rjsf/utils";
 import { NavigationInformation } from "@reporting/src/app/components/taskList/types";
 import { getUpdatedFacilityReportDetails } from "@reporting/src/app/utils/getUpdatedFacilityReportDetails";
@@ -26,6 +27,7 @@ interface Props {
   formsData: FacilityReviewFormData;
   schema: RJSFSchema;
   isSyncAllowed?: boolean;
+  reportedActivityIds?: number[];
 }
 
 export interface FacilityReviewFormData {
@@ -48,8 +50,12 @@ export const FacilityReview: React.FC<Props> = ({
   formsData,
   schema,
   isSyncAllowed = true,
+  reportedActivityIds = [],
 }) => {
   const [formData, setFormData] = useState<FacilityReviewFormData>(formsData);
+  const [formDataBeforeActivityRemoval, setFormDataBeforeActivityRemoval] =
+    useState<FacilityReviewFormData>();
+  const [removedActivityName, setRemovedActivityName] = useState<string>();
   const { setErrors, renderedErrors } = useValidationErrors();
   const uiSchema = buildFacilityReviewUiSchema(operationId, facility_id);
   const { showSnackbar } = useSnackbar();
@@ -107,8 +113,58 @@ export const FacilityReview: React.FC<Props> = ({
     showSnackbar("Changes synced successfully");
   };
 
+  const handleChange = (data: { formData: FacilityReviewFormData }) => {
+    const updatedFormData = { ...formData, ...data.formData };
+    // Activity selections hold names, so map them to ids to compare with reportedActivityIds
+    const activityNameToIdMap = new Map<string, number>(
+      [...facilityActivities, ...otherActivities].map(
+        (activity: ActivityData) => [activity.name, activity.id],
+      ),
+    );
+    const getSelectedActivityIds = (selection: FacilityReviewFormData) =>
+      [
+        ...(selection.facility_activities ?? []),
+        ...(selection.other_activities ?? []),
+      ].map((activityName: string) => activityNameToIdMap.get(activityName));
+    const updatedActivityIds = getSelectedActivityIds(updatedFormData);
+    const removedReportedActivityIds = getSelectedActivityIds(formData).filter(
+      (id) =>
+        id !== undefined &&
+        reportedActivityIds.includes(id) &&
+        !updatedActivityIds.includes(id),
+    );
+    if (removedReportedActivityIds.length > 0) {
+      setFormDataBeforeActivityRemoval(formData);
+      setRemovedActivityName(
+        [...facilityActivities, ...otherActivities]
+          .filter((activity) =>
+            removedReportedActivityIds.includes(activity.id),
+          )
+          .map((activity) => activity.name)
+          .join(", "),
+      );
+    }
+
+    setFormData(updatedFormData);
+  };
+
+  const cancelActivityRemoval = () => {
+    setFormData(formDataBeforeActivityRemoval as FacilityReviewFormData);
+    setFormDataBeforeActivityRemoval(undefined);
+  };
+
+  const confirmActivityRemoval = () => {
+    setFormDataBeforeActivityRemoval(undefined);
+  };
+
   return (
     <>
+      <ActivityRemovalModal
+        open={formDataBeforeActivityRemoval !== undefined}
+        activityName={removedActivityName}
+        onCancel={cancelActivityRemoval}
+        onConfirm={confirmActivityRemoval}
+      />
       <MultiStepFormWithTaskList
         schema={schema}
         uiSchema={{
@@ -124,14 +180,7 @@ export const FacilityReview: React.FC<Props> = ({
         }}
         formData={formData}
         onSubmit={handleSubmit}
-        onChange={
-          ((data: { formData: FacilityReviewFormData }) => {
-            setFormData((prevFormData: FacilityReviewFormData) => ({
-              ...prevFormData,
-              ...data.formData,
-            }));
-          }) as (data: object) => void
-        }
+        onChange={handleChange as (data: object) => void}
         continueUrl={navigationInformation.continueUrl}
         initialStep={navigationInformation.headerStepIndex}
         steps={navigationInformation.headerSteps}

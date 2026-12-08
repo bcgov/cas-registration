@@ -4,6 +4,7 @@ from django.test import TestCase
 from model_bakery import baker
 from registration.models.activity import Activity
 from reporting.models import (
+    EmissionCategory,
     ReportActivity,
     ReportEmission,
     ReportFuel,
@@ -69,6 +70,72 @@ class TestFacilityReportService(TestCase):
         assert other_activity_ids == {
             a.id for a in Activity.objects.exclude(id__in=[a1.id, a2.id])
         }
+
+    @staticmethod
+    def test_returns_facility_report_with_reported_activity_ids_for_facility_only():
+        facility_report = baker.make_recipe("reporting.tests.utils.facility_report")
+        other_facility_report = baker.make_recipe(
+            "reporting.tests.utils.facility_report",
+            report_version=facility_report.report_version,
+        )
+        a1 = activity_baker()
+        a2 = activity_baker()
+        a3 = activity_baker()
+        baker.make_recipe(
+            "reporting.tests.utils.report_activity",
+            report_version=facility_report.report_version,
+            facility_report=facility_report,
+            activity=a2,
+        )
+        baker.make_recipe(
+            "reporting.tests.utils.report_activity",
+            report_version=facility_report.report_version,
+            facility_report=facility_report,
+            activity=a1,
+        )
+        # Activity reported for another facility in the same version is excluded
+        baker.make_recipe(
+            "reporting.tests.utils.report_activity",
+            report_version=facility_report.report_version,
+            facility_report=other_facility_report,
+            activity=a3,
+        )
+
+        result = FacilityReportService.get_facility_report_by_version_and_id(
+            report_version_id=facility_report.report_version_id,
+            facility_id=facility_report.facility_id,
+        )
+
+        assert result.reported_activity_ids == sorted([a1.id, a2.id])
+
+    @staticmethod
+    def test_get_reported_activities_includes_all_facilities_and_excludes_other_versions():
+        def make_report_activity(facility_report):
+            # Keep the report activity's version consistent with its facility report's version
+            return baker.make_recipe(
+                "reporting.tests.utils.report_activity",
+                report_version=facility_report.report_version,
+                facility_report=facility_report,
+            )
+
+        facility_report = baker.make_recipe("reporting.tests.utils.facility_report")
+        second_facility_report = baker.make_recipe(
+            "reporting.tests.utils.facility_report",
+            report_version=facility_report.report_version,
+        )
+        report_activities = [
+            make_report_activity(fr) for fr in [facility_report, second_facility_report]
+        ]
+        other_version_report_activity = make_report_activity(
+            baker.make_recipe("reporting.tests.utils.facility_report")
+        )
+
+        result = FacilityReportService.get_reported_activities(
+            facility_report.report_version_id
+        )
+
+        assert set(result) == set(report_activities)
+        assert other_version_report_activity not in result
 
     def test_get_activities_throws_if_facility_report_does_not_exist(self):
         with self.assertRaises(ObjectDoesNotExist) as exception_context:
@@ -187,10 +254,14 @@ class TestFacilityReportService(TestCase):
             "reporting.tests.utils.report_fuel", report_unit_id=unit_2.id
         )
         emission_1 = baker.make_recipe(
-            "reporting.tests.utils.report_emission", report_fuel_id=fuel_1.id
+            "reporting.tests.utils.report_emission",
+            report_source_type_id=source_type_1.id,
+            report_fuel_id=fuel_1.id,
         )
         emission_2 = baker.make_recipe(
-            "reporting.tests.utils.report_emission", report_fuel_id=fuel_2.id
+            "reporting.tests.utils.report_emission",
+            report_source_type_id=source_type_2.id,
+            report_fuel_id=fuel_2.id,
         )
         baker.make_recipe(
             "reporting.tests.utils.report_methodology", report_emission_id=emission_1.id
@@ -198,13 +269,22 @@ class TestFacilityReportService(TestCase):
         baker.make_recipe(
             "reporting.tests.utils.report_methodology", report_emission_id=emission_2.id
         )
+        kept_category, removed_category = EmissionCategory.objects.order_by("id")[:2]
+        emission_1.emission_categories.set([kept_category])
+        emission_2.emission_categories.set([removed_category])
         report_emission_allocation = baker.make_recipe(
             "reporting.tests.utils.report_emission_allocation",
             facility_report_id=facility_report.id,
         )
+        kept_allocation = baker.make_recipe(
+            "reporting.tests.utils.report_product_emission_allocation",
+            report_emission_allocation=report_emission_allocation,
+            emission_category=kept_category,
+        )
         baker.make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
             report_emission_allocation=report_emission_allocation,
+            emission_category=removed_category,
         )
 
         data = SaveFacilityReportData(
@@ -238,16 +318,51 @@ class TestFacilityReportService(TestCase):
             ReportMethodology.objects.filter(report_emission_id=emission_2.id).count()
             == 0
         )
-        # ReportProductEmissionAllocation objects are not cascaded by the ReportActivity delete, but should also be cleared & re-entered if an activity is removed from the set
+        # ReportProductEmissionAllocation objects are not cascaded by the ReportActivity delete, but allocations in the removed emissions' categories
+        # must be cleared & re-entered; allocations in other categories are kept
         report_emission_allocation_obj = ReportEmissionAllocation.objects.filter(
             facility_report_id=facility_report.id
         ).first()
-        assert (
+        assert list(
             ReportProductEmissionAllocation.objects.filter(
                 report_emission_allocation=report_emission_allocation_obj
-            ).count()
-            == 0
-        )
+            )
+        ) == [kept_allocation]
+
+    @staticmethod
+    def test_save_facility_report_marks_incomplete_only_when_reported_activity_data_removed():
+        for saved_activity_ids, expected_is_completed in [
+            # Removing an activity without reported data keeps the facility complete
+            ([1, 2], True),
+            # Removing an activity with reported data marks the facility incomplete
+            ([2, 3], False),
+        ]:
+            facility_report = baker.make_recipe(
+                "reporting.tests.utils.facility_report", is_completed=True
+            )
+            facility_report.activities.set([1, 2, 3])
+            baker.make_recipe(
+                "reporting.tests.utils.report_activity",
+                report_version=facility_report.report_version,
+                facility_report=facility_report,
+                activity_id=1,
+            )
+
+            data = SaveFacilityReportData(
+                facility_name=facility_report.facility_name,
+                facility_type=facility_report.facility_type,
+                facility_bcghgid=facility_report.facility_bcghgid,
+                activities=saved_activity_ids,
+                regulated_products=[],
+            )
+            FacilityReportService.save_facility_report(
+                report_version_id=facility_report.report_version_id,
+                facility_id=facility_report.facility_id,
+                data=data,
+            )
+
+            facility_report.refresh_from_db()
+            assert facility_report.is_completed is expected_is_completed
 
     @staticmethod
     def test_deleting_report_activity_data_cascades_correctly():
