@@ -10,7 +10,7 @@ from reporting.tests.utils.report_access_validation import (
 
 class TestReportFacilityListEndpoint(CommonTestSetup):
     @patch(
-        "reporting.service.report_facilities_service.ReportFacilitiesService.get_report_facility_list_by_version_id"
+        "reporting.service.report_facilities_service.ReportFacilitiesService.get_facility_list_by_version_id"
     )
     def test_returns_data_as_provided_by_the_service(
         self,
@@ -37,7 +37,7 @@ class TestReportFacilityListEndpoint(CommonTestSetup):
             self,
             "industry_user",
             custom_reverse_lazy(
-                "get_report_facility_list_by_version_id",
+                "get_facility_list_by_version_id",
                 kwargs={"version_id": report_version.id},
             ),
         )
@@ -56,6 +56,4 @@ class TestReportFacilityListEndpoint(CommonTestSetup):
         assert response_json["facilities"][1] == "Facility 2"
 
     def test_validates_report_version_id(self):
-        assert_report_version_ownership_is_validated(
-            "get_report_facility_list_by_version_id"
-        )
+        assert_report_version_ownership_is_validated("get_facility_list_by_version_id")
