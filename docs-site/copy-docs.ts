@@ -31,6 +31,9 @@ const TARGET_DIR = path.join(__repo_root, "docs-site/src/content/docs");
 
 const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"];
 
+const pathFromRepo = (displayPath: string) =>
+  path.relative(__repo_root, displayPath);
+
 interface Values {
   "dry-run": boolean;
   quiet: boolean;
@@ -64,7 +67,7 @@ function copyDirectory(source: string, target: string, options: Values) {
   const isQuiet = options["quiet"];
 
   if (!fs.existsSync(target)) {
-    !isQuiet && console.log("mkdir", target);
+    !isQuiet && console.log("mkdir", pathFromRepo(target));
     !isDryRun && fs.mkdirSync(target, { recursive: true });
   }
 
@@ -98,13 +101,13 @@ function copyDirectory(source: string, target: string, options: Values) {
 
         !isQuiet &&
           console.log(
-            `Copying sourcePath: ${sourcePath} to targetPath with frontMatter added: ${targetPath}`,
+            `Copying sourcePath "${pathFromRepo(sourcePath)}" to targetPath "${pathFromRepo(targetPath)}" (adding frontmatter)`,
           );
         !isDryRun && fs.writeFileSync(targetPath, content);
       } else if (IMAGE_EXTENSIONS.includes(ext)) {
         !isQuiet &&
           console.log(
-            `Copying sourcePath: ${sourcePath} to targetPath: ${targetPath}`,
+            `Copying sourcePath "${pathFromRepo(item.name)}" to targetPath: "${pathFromRepo(targetPath)}"`,
           );
         !isDryRun && fs.copyFileSync(sourcePath, targetPath);
       }
@@ -115,7 +118,7 @@ function copyDirectory(source: string, target: string, options: Values) {
 console.log("📃 Running with options: ", JSON.stringify(values));
 // Wipe out the target directory to remove any cached files.
 if (values["clear-target"] && fs.existsSync(TARGET_DIR)) {
-  console.log("🗑️ Clearing target directory: ", TARGET_DIR);
+  console.log("🗑️ Clearing target directory: ", pathFromRepo(TARGET_DIR));
   !values["dry-run"] && fs.rmSync(TARGET_DIR, { recursive: true, force: true });
 }
 console.log("🔄 Copying docs folder for Starlight site builder");
