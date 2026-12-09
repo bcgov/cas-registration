@@ -37,6 +37,24 @@ interface Values {
   "clear-target": boolean;
 }
 
+// Appends frontmatter, if missing. `Title` frontmatter meta is required for Starlight.
+function appendMissingFrontmatter(mdContent: string): string {
+  if (!mdContent.startsWith("---")) {
+    const h1Match = mdContent.match(/^#\s+(.+)$/m);
+    let title = "";
+    let body = mdContent;
+
+    if (h1Match) {
+      title = h1Match[1].trim().replace(/"/g, '\\"');
+      body = mdContent.slice(h1Match[0].length);
+    }
+
+    return `---\ntitle: "${title}"\n---\n\n${body}`;
+  }
+
+  return mdContent;
+}
+
 function copyDirectory(source: string, target: string, options: Values) {
   const isDryRun = options["dry-run"];
   const isQuiet = options["quiet"];
@@ -62,11 +80,15 @@ function copyDirectory(source: string, target: string, options: Values) {
       const ext = path.extname(item.name).toLowerCase();
 
       if (ext === ".md") {
+        let content = fs.readFileSync(sourcePath, "utf-8");
+
+        content = appendMissingFrontmatter(content);
+
         !isQuiet &&
           console.log(
-            `Copying sourcePath: ${sourcePath} to targetPath: ${targetPath}`,
+            `Copying sourcePath: ${sourcePath} to targetPath with frontMatter added: ${targetPath}`,
           );
-        !isDryRun && fs.copyFileSync(sourcePath, targetPath);
+        !isDryRun && fs.writeFileSync(targetPath, content);
       } else if (IMAGE_EXTENSIONS.includes(ext)) {
         !isQuiet &&
           console.log(
