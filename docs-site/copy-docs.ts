@@ -38,18 +38,22 @@ interface Values {
 }
 
 // Appends frontmatter, if missing. `Title` frontmatter meta is required for Starlight.
-function appendMissingFrontmatter(mdContent: string): string {
+function appendMissingFrontmatter(
+  mdContent: string,
+  template: string | null,
+): string {
   if (!mdContent.startsWith("---")) {
     const h1Match = mdContent.match(/^#\s+(.+)$/m);
     let title = "";
     let body = mdContent;
+    const templateMeta = template ?? "";
 
     if (h1Match) {
       title = h1Match[1].trim().replace(/"/g, '\\"');
       body = mdContent.slice(h1Match[0].length);
     }
 
-    return `---\ntitle: "${title}"\n---\n\n${body}`;
+    return `---\ntitle: "${title}"\n${templateMeta}---\n\n${body}`;
   }
 
   return mdContent;
@@ -72,7 +76,8 @@ function copyDirectory(source: string, target: string, options: Values) {
   items.forEach((item) => {
     const sourcePath = path.join(source as string, item.name);
 
-    const targetPath = path.join(target as string, item.name);
+    const targetName = item.name === "README.md" ? "index.md" : item.name;
+    const targetPath = path.join(target, targetName);
 
     if (item.isDirectory()) {
       copyDirectory(sourcePath, targetPath, options);
@@ -82,7 +87,14 @@ function copyDirectory(source: string, target: string, options: Values) {
       if (ext === ".md") {
         let content = fs.readFileSync(sourcePath, "utf-8");
 
-        content = appendMissingFrontmatter(content);
+        // Special configuration if this is the root home page
+        const isRootIndex = item.name === "README.md" && source === SOURCE_DIR;
+        const rootTemplate = "template: splash\neditUrl: false\n";
+
+        content = appendMissingFrontmatter(
+          content,
+          isRootIndex ? rootTemplate : null,
+        );
 
         !isQuiet &&
           console.log(
