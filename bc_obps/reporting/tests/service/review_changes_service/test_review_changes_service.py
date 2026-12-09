@@ -231,3 +231,110 @@ class TestReportReviewChangesService:
         results = ReportReviewChangesService.get_report_version_diff_changes(prev, curr)
 
         assert results == []
+
+
+def _facility_reports(count: int, emissions: int = 100, start: int = 0) -> dict:
+    return {
+        f"Facility {i}": {
+            "facility": f"00000000-0000-0000-0000-{i:012d}",
+            "facility_name": f"Facility {i}",
+            "total_emissions": emissions,
+        }
+        for i in range(start, start + count)
+    }
+
+
+class TestReportReviewChangesDiffSummary:
+    def test_one_changed_facility_out_of_many_is_displayed(
+        self, mock_get_reporting_field_titles
+    ):
+        prev = {"facility_reports": _facility_reports(25)}
+        curr = {"facility_reports": _facility_reports(25)}
+        curr["facility_reports"]["Facility 3"]["total_emissions"] = 200
+
+        result = ReportReviewChangesService.get_report_version_diff_summary(prev, curr)
+
+        assert result["changed_facility_count"] == 1
+        assert result["facility_changes_exceed_limit"] is False
+        assert [c["field"] for c in result["changed"]] == [
+            "root['facility_reports']['Facility 3']['total_emissions']"
+        ]
+
+    def test_below_limit_displays_facility_changes(
+        self, mock_get_reporting_field_titles
+    ):
+        prev = {"facility_reports": _facility_reports(30)}
+        curr = {"facility_reports": _facility_reports(19, emissions=200)}
+        curr["facility_reports"].update(_facility_reports(11, start=19))
+
+        result = ReportReviewChangesService.get_report_version_diff_summary(prev, curr)
+
+        assert result["changed_facility_count"] == 19
+        assert result["facility_changes_exceed_limit"] is False
+        assert len(result["changed"]) == 19
+
+    def test_at_limit_hides_facility_changes_but_keeps_other_changes(
+        self, mock_get_reporting_field_titles
+    ):
+        prev = {"total_emissions": 500, "facility_reports": _facility_reports(20)}
+        curr = {
+            "total_emissions": 750,
+            "facility_reports": _facility_reports(20, emissions=200),
+        }
+
+        result = ReportReviewChangesService.get_report_version_diff_summary(prev, curr)
+
+        assert result["changed_facility_count"] == 20
+        assert result["facility_changes_exceed_limit"] is True
+        assert [c["field"] for c in result["changed"]] == ["root['total_emissions']"]
+
+    def test_added_removed_and_renamed_facilities_each_count_once(
+        self, mock_get_reporting_field_titles
+    ):
+        prev = {"facility_reports": _facility_reports(3)}
+        curr = {"facility_reports": _facility_reports(3)}
+        # removed
+        del curr["facility_reports"]["Facility 0"]
+        # added
+        curr["facility_reports"].update(_facility_reports(1, start=5))
+        # renamed, with an additional change on the same facility
+        renamed = curr["facility_reports"].pop("Facility 1")
+        curr["facility_reports"]["Renamed Facility"] = {
+            **renamed,
+            "facility_name": "Renamed Facility",
+            "total_emissions": 300,
+        }
+
+        result = ReportReviewChangesService.get_report_version_diff_summary(prev, curr)
+
+        assert result["changed_facility_count"] == 3
+        assert result["facility_changes_exceed_limit"] is False
+
+    def test_facility_names_sharing_a_prefix_are_counted_separately(
+        self, mock_get_reporting_field_titles
+    ):
+        prev = {
+            "facility_reports": {
+                "Plant": {"facility_name": "Plant", "total_emissions": 1},
+                "Plant B": {"facility_name": "Plant B", "total_emissions": 1},
+            }
+        }
+        curr = {
+            "facility_reports": {
+                "Plant": {"facility_name": "Plant", "total_emissions": 1},
+                "Plant B": {"facility_name": "Plant B", "total_emissions": 2},
+            }
+        }
+
+        result = ReportReviewChangesService.get_report_version_diff_summary(prev, curr)
+
+        assert result["changed_facility_count"] == 1
+
+    def test_no_previous_facility_reports(self, mock_get_reporting_field_titles):
+        result = ReportReviewChangesService.get_report_version_diff_summary({}, {})
+
+        assert result == {
+            "changed": [],
+            "changed_facility_count": 0,
+            "facility_changes_exceed_limit": False,
+        }
