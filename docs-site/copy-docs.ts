@@ -14,6 +14,11 @@ const { values } = util.parseArgs({
       type: "boolean",
       default: false,
     },
+    "clear-target": {
+      short: "f",
+      type: "boolean",
+      default: false,
+    },
   },
 });
 
@@ -29,6 +34,7 @@ const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"];
 interface Values {
   "dry-run": boolean;
   quiet: boolean;
+  "clear-target": boolean;
 }
 
 function copyDirectory(source: string, target: string, options: Values) {
@@ -73,6 +79,11 @@ function copyDirectory(source: string, target: string, options: Values) {
 }
 
 console.log("📃 Running with options: ", JSON.stringify(values));
+// Wipe out the target directory to remove any cached files.
+if (values["clear-target"] && fs.existsSync(TARGET_DIR)) {
+  console.log("🗑️ Clearing target directory: ", TARGET_DIR);
+  !values["dry-run"] && fs.rmSync(TARGET_DIR, { recursive: true, force: true });
+}
 console.log("🔄 Copying docs folder for Starlight site builder");
 copyDirectory(SOURCE_DIR, TARGET_DIR, values);
 console.log("✅ Copy completed!");
