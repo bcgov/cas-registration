@@ -9,8 +9,8 @@ const { values } = util.parseArgs({
       type: "boolean",
       default: false,
     },
-    quiet: {
-      short: "q",
+    verbose: {
+      short: "v",
       type: "boolean",
       default: false,
     },
@@ -36,7 +36,7 @@ const pathFromRepo = (displayPath: string) =>
 
 interface Values {
   "dry-run": boolean;
-  quiet: boolean;
+  verbose: boolean;
   "clear-target": boolean;
 }
 
@@ -109,10 +109,10 @@ function transformMarkdownLinks(content: string): string {
 
 function copyDirectory(source: string, target: string, options: Values) {
   const isDryRun = options["dry-run"];
-  const isQuiet = options["quiet"];
+  const isVerbose = options["verbose"];
 
   if (!fs.existsSync(target)) {
-    !isQuiet && console.log("mkdir", pathFromRepo(target));
+    isVerbose && console.log("Creating directory", pathFromRepo(target));
     !isDryRun && fs.mkdirSync(target, { recursive: true });
   }
 
@@ -147,15 +147,15 @@ function copyDirectory(source: string, target: string, options: Values) {
 
         content = transformMarkdownLinks(content);
 
-        !isQuiet &&
+        isVerbose &&
           console.log(
-            `Copying sourcePath "${pathFromRepo(sourcePath)}" to targetPath "${pathFromRepo(targetPath)}" (adding frontmatter and reformatting links)`,
+            `Copying ${pathFromRepo(sourcePath)} to "${pathFromRepo(targetPath)}`,
           );
         !isDryRun && fs.writeFileSync(targetPath, content);
       } else if (IMAGE_EXTENSIONS.includes(ext)) {
-        !isQuiet &&
+        isVerbose &&
           console.log(
-            `Copying sourcePath "${pathFromRepo(item.name)}" to targetPath: "${pathFromRepo(targetPath)}"`,
+            `Copying image ${pathFromRepo(sourcePath)} to targetPath: ${pathFromRepo(targetPath)}`,
           );
         !isDryRun && fs.copyFileSync(sourcePath, targetPath);
       }
@@ -163,12 +163,14 @@ function copyDirectory(source: string, target: string, options: Values) {
   });
 }
 
-console.log("📃 Running with options: ", JSON.stringify(values));
+console.log("📃 Running with options:", JSON.stringify(values));
 // Wipe out the target directory to remove any cached files.
 if (values["clear-target"] && fs.existsSync(TARGET_DIR)) {
-  console.log("🗑️ Clearing target directory: ", pathFromRepo(TARGET_DIR));
+  console.log("🗑️ Clearing target directory:", pathFromRepo(TARGET_DIR));
   !values["dry-run"] && fs.rmSync(TARGET_DIR, { recursive: true, force: true });
 }
-console.log("🔄 Copying docs folder for Starlight site builder");
+console.log(
+  "🔄 Copying docs folder for Starlight site builder, adding frontmatter and reformatting links",
+);
 copyDirectory(SOURCE_DIR, TARGET_DIR, values);
 console.log("✅ Copy completed!");
