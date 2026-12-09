@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('reporting', '0226_refresh_json_schemas'),
+        ('reporting', '0227_V5_26_0'),
     ]
 
     operations = [
