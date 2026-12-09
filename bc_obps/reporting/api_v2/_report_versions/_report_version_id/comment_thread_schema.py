@@ -1,6 +1,5 @@
 import datetime
 from typing import Annotated
-from uuid import UUID
 
 from ninja import Field, ModelSchema, Schema
 from pydantic import StringConstraints
