@@ -109,7 +109,8 @@ def _is_false_positive_product_change(change: dict[str, Any]) -> bool:
 
 def _last_item_report_product_id(change: dict[str, Any]) -> bool:
     """
-    Edge case to check if last item is report_product_id, which would show empty diff category
+    Check if the change is only to a report_product_id, which a supplementary report
+    regenerates without any change to the product data
     """
     field = change.get("field", "")
     return isinstance(field, str) and field.endswith("['report_product_id']")
@@ -144,9 +145,10 @@ class ReportReviewChangesService:
             if not _is_false_positive_product_change(change)
         )
 
-        # edge case if only item is report_product_id after filtering false positives
-        if len(changes) == 1 and _last_item_report_product_id(changes[0]):
-            changes = []
+        # drop report_product_id-only changes (e.g. allocation totals of every cloned facility)
+        changes = [
+            change for change in changes if not _last_item_report_product_id(change)
+        ]
 
         for change in changes:
             change["field_display_title"] = _get_field_display_title(

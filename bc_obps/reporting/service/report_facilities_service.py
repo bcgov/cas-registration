@@ -15,33 +15,6 @@ from reporting.service.sync_validation_service import SyncValidationService
 class ReportFacilitiesService:
     @staticmethod
     @transaction.atomic
-    def get_facility_list_by_version_id(version_id: int) -> dict[str, list[str]]:
-        """
-        Get facilities associated with a report version's operation.
-
-        Args:
-            version_id: The report version ID
-
-        Returns:
-            Dictionary containing list of facilities with their details
-        """
-        report_version = ReportVersion.objects.select_related("report__operation").get(
-            id=version_id
-        )
-
-        # Retrieve distinct facilities associated with this report version's operation
-        facilities_list = list(
-            Facility.objects.filter(
-                designated_operations__operation=report_version.report.operation
-            )
-            .values_list("name", flat=True)
-            .distinct()
-        )
-
-        return {"facilities": facilities_list}
-
-    @staticmethod
-    @transaction.atomic
     def get_facility_reports_by_version_id(version_id: int) -> QuerySet:
         return FacilityReport.objects.filter(report_version_id=version_id)
 

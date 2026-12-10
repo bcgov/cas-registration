@@ -9,7 +9,7 @@ import { getIsSupplementaryReport } from "@reporting/src/app/utils/getIsSuppleme
 import { getReportVerificationStatus } from "@reporting/src/app/utils/getReportVerificationStatus";
 import { getNavigationInformation } from "@reporting/src/app/components/taskList/navigationInformation";
 import { getRegistrationPurpose } from "@reporting/src/app/utils/getRegistrationPurpose";
-import { getReportFacilityList } from "@reporting/src/app/utils/getReportFacilityList";
+import { getChangeReviewData } from "@reporting/src/app/utils/getReviewChangesData";
 import type { MockedFunction } from "vitest";
 
 // Mock all the async utility functions
@@ -33,15 +33,20 @@ vi.mock("@reporting/src/app/utils/getRegistrationPurpose", () => ({
   getRegistrationPurpose: vi.fn(),
 }));
 
-vi.mock("@reporting/src/app/utils/getReportFacilityList", () => ({
-  getReportFacilityList: vi.fn(),
+vi.mock("@reporting/src/app/utils/getReviewChangesData", () => ({
+  getChangeReviewData: vi.fn(),
 }));
 
 vi.mock("@reporting/src/app/components/changeReview/ChangeReviewForm", () => ({
   default: (props: any) => (
     <div data-testid="change-review-form">
       <div data-testid="version-id">{props.versionId}</div>
-      <div data-testid="changes-count">{props.changes?.length || 0}</div>
+      <div data-testid="changes-count">
+        {props.changesData?.changed?.length || 0}
+      </div>
+      <div data-testid="facility-changes-exceed-limit">
+        {String(props.changesData?.facility_changes_exceed_limit)}
+      </div>
       <div data-testid="initial-form-data">
         {JSON.stringify(props.initialFormData)}
       </div>
@@ -73,9 +78,15 @@ describe("The ChangeReviewPage component", () => {
     typeof getRegistrationPurpose
   >;
 
-  const mockGetReportFacilityList = getReportFacilityList as MockedFunction<
-    typeof getReportFacilityList
+  const mockGetChangeReviewData = getChangeReviewData as MockedFunction<
+    typeof getChangeReviewData
   >;
+
+  const mockChangesData = {
+    changed: [],
+    changed_facility_count: 0,
+    facility_changes_exceed_limit: false,
+  };
 
   const mockFormData = { reportId: 123, status: "draft", operatorId: 1 };
 
@@ -111,9 +122,7 @@ describe("The ChangeReviewPage component", () => {
     mockGetRegistrationPurpose.mockResolvedValue({
       registration_purpose: "New Registration",
     });
-    mockGetReportFacilityList.mockResolvedValue({
-      facilities: ["test facility"],
-    });
+    mockGetChangeReviewData.mockResolvedValue(mockChangesData);
   });
 
   it("renders ChangeReviewForm with correct props for supplementary report with verification", async () => {
@@ -140,6 +149,7 @@ describe("The ChangeReviewPage component", () => {
 
     await waitFor(() => {
       expect(mockGetReportVersionDetails).toHaveBeenCalledWith(123);
+      expect(mockGetChangeReviewData).toHaveBeenCalledWith(123);
       expect(mockGetIsSupplementaryReport).toHaveBeenCalledWith(123);
       expect(mockGetReportVerificationStatus).toHaveBeenCalledWith(123);
       expect(mockGetNavigationInformation).toHaveBeenCalledWith(
@@ -197,6 +207,32 @@ describe("The ChangeReviewPage component", () => {
     render(ChangeReviewPageComponent);
 
     expect(screen.getByTestId("changes-count")).toHaveTextContent("0");
+  });
+
+  it("passes the diff data to ChangeReviewForm when the facility limit is exceeded", async () => {
+    mockGetChangeReviewData.mockResolvedValue({
+      changed: [
+        {
+          field: "root['operation_name']",
+          old_value: "Old name",
+          new_value: "New name",
+          change_type: "modified",
+        },
+      ],
+      changed_facility_count: 20,
+      facility_changes_exceed_limit: true,
+    });
+
+    const ChangeReviewPageComponent = await ChangeReviewPage({
+      version_id: 321,
+    });
+    render(ChangeReviewPageComponent);
+
+    expect(mockGetChangeReviewData).toHaveBeenCalledWith(321);
+    expect(screen.getByTestId("changes-count")).toHaveTextContent("1");
+    expect(
+      screen.getByTestId("facility-changes-exceed-limit"),
+    ).toHaveTextContent("true");
   });
 
   it("handles error in data fetching gracefully", async () => {
@@ -264,6 +300,7 @@ describe("The ChangeReviewPage component", () => {
     render(ChangeReviewPageComponent);
 
     expect(mockGetReportVersionDetails).toHaveBeenCalledTimes(1);
+    expect(mockGetChangeReviewData).toHaveBeenCalledTimes(1);
     expect(mockGetIsSupplementaryReport).toHaveBeenCalledTimes(1);
     expect(mockGetReportVerificationStatus).toHaveBeenCalledTimes(1);
     expect(mockGetNavigationInformation).toHaveBeenCalledTimes(1);

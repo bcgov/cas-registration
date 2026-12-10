@@ -163,6 +163,38 @@ describe("ReviewChanges", () => {
     expect(screen.getByTestId("simple-activity-diff")).toBeInTheDocument();
   });
 
+  it("renders facility sections sorted by facility name", () => {
+    const facilityChanges: ChangeItem[] = [
+      "Facility 18",
+      "beta Facility",
+      "Facility 4",
+      "Alpha Facility",
+    ].map((name) => ({
+      field: `root['facility_reports']['${name}']['activity_data']['Some Activity']`,
+      oldValue: "old",
+      newValue: "new",
+      change_type: "modified",
+    }));
+
+    render(
+      <ReviewChanges
+        changes={facilityChanges}
+        registrationPurpose={REGULATED_OPERATION_REGISTRATION_PURPOSE}
+      />,
+    );
+
+    const facilitySectionTitles = screen
+      .getAllByTestId(/^section-Report Information - /)
+      .map((section) => section.dataset.testid);
+
+    expect(facilitySectionTitles).toEqual([
+      "section-Report Information - Alpha Facility",
+      "section-Report Information - beta Facility",
+      "section-Report Information - Facility 4",
+      "section-Report Information - Facility 18",
+    ]);
+  });
+
   it("renders empty state when no changes are provided", () => {
     render(
       <ReviewChanges
