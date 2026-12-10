@@ -63,6 +63,7 @@ class TestInitialData(TestCase):
                 "SMR PSA Tail Gas",
                 "Sodium Bicarbonate",
                 "Solid Byproducts",
+                "Solution Gas",
                 "Sour Gas",
                 "Spent Pulping Liquor",
                 "Still gas",
@@ -96,7 +97,7 @@ class TestInitialData(TestCase):
         self.assertEqual(woody_biomass_count, 9)
         self.assertEqual(exempted_biomass_count, 9)
         self.assertEqual(exempted_non_biomass_count, 13)
-        self.assertEqual(non_biomass_count, 33)
+        self.assertEqual(non_biomass_count, 34)
         self.assertEqual(non_exempted_biomass_count, 1)
         self.assertEqual(
             woody_biomass_count
