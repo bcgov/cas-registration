@@ -107,7 +107,7 @@ def _is_false_positive_product_change(change: dict[str, Any]) -> bool:
     return old_normalized == new_normalized
 
 
-def _last_item_report_product_id(change: dict[str, Any]) -> bool:
+def _is_report_product_id_change(change: dict[str, Any]) -> bool:
     """
     Check if the change is only to a report_product_id, which a supplementary report
     regenerates without any change to the product data
@@ -147,7 +147,7 @@ class ReportReviewChangesService:
 
         # drop report_product_id-only changes (e.g. allocation totals of every cloned facility)
         changes = [
-            change for change in changes if not _last_item_report_product_id(change)
+            change for change in changes if not _is_report_product_id_change(change)
         ]
 
         for change in changes:

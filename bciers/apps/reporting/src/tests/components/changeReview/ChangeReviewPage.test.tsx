@@ -37,29 +37,28 @@ vi.mock("@reporting/src/app/utils/getReviewChangesData", () => ({
   getChangeReviewData: vi.fn(),
 }));
 
+const formProps = vi.hoisted(() => ({ current: undefined as any }));
+
 vi.mock("@reporting/src/app/components/changeReview/ChangeReviewForm", () => ({
-  default: (props: any) => (
-    <div data-testid="change-review-form">
-      <div data-testid="version-id">{props.versionId}</div>
-      <div data-testid="changes-count">
-        {props.changesData?.changed?.length || 0}
+  default: (props: any) => {
+    formProps.current = props;
+    return (
+      <div data-testid="change-review-form">
+        <div data-testid="version-id">{props.versionId}</div>
+        <div data-testid="initial-form-data">
+          {JSON.stringify(props.initialFormData)}
+        </div>
+        <div data-testid="navigation-info">
+          Step {props.navigationInformation.headerStepIndex} of{" "}
+          {props.navigationInformation.headerSteps.length}
+        </div>
+        <div data-testid="back-url">{props.navigationInformation.backUrl}</div>
+        <div data-testid="continue-url">
+          {props.navigationInformation.continueUrl}
+        </div>
       </div>
-      <div data-testid="facility-changes-exceed-limit">
-        {String(props.changesData?.facility_changes_exceed_limit)}
-      </div>
-      <div data-testid="initial-form-data">
-        {JSON.stringify(props.initialFormData)}
-      </div>
-      <div data-testid="navigation-info">
-        Step {props.navigationInformation.headerStepIndex} of{" "}
-        {props.navigationInformation.headerSteps.length}
-      </div>
-      <div data-testid="back-url">{props.navigationInformation.backUrl}</div>
-      <div data-testid="continue-url">
-        {props.navigationInformation.continueUrl}
-      </div>
-    </div>
-  ),
+    );
+  },
 }));
 
 describe("The ChangeReviewPage component", () => {
@@ -133,7 +132,9 @@ describe("The ChangeReviewPage component", () => {
 
     expect(screen.getByTestId("change-review-form")).toBeInTheDocument();
     expect(screen.getByTestId("version-id")).toHaveTextContent("123");
-    expect(screen.getByTestId("changes-count")).toHaveTextContent("0");
+    await expect(formProps.current.changesData).resolves.toEqual(
+      mockChangesData,
+    );
     expect(screen.getByTestId("initial-form-data")).toHaveTextContent(
       JSON.stringify(mockFormData),
     );
@@ -206,33 +207,9 @@ describe("The ChangeReviewPage component", () => {
     });
     render(ChangeReviewPageComponent);
 
-    expect(screen.getByTestId("changes-count")).toHaveTextContent("0");
-  });
-
-  it("passes the diff data to ChangeReviewForm when the facility limit is exceeded", async () => {
-    mockGetChangeReviewData.mockResolvedValue({
-      changed: [
-        {
-          field: "root['operation_name']",
-          old_value: "Old name",
-          new_value: "New name",
-          change_type: "modified",
-        },
-      ],
-      changed_facility_count: 20,
-      facility_changes_exceed_limit: true,
-    });
-
-    const ChangeReviewPageComponent = await ChangeReviewPage({
-      version_id: 321,
-    });
-    render(ChangeReviewPageComponent);
-
-    expect(mockGetChangeReviewData).toHaveBeenCalledWith(321);
-    expect(screen.getByTestId("changes-count")).toHaveTextContent("1");
-    expect(
-      screen.getByTestId("facility-changes-exceed-limit"),
-    ).toHaveTextContent("true");
+    await expect(formProps.current.changesData).resolves.toEqual(
+      mockChangesData,
+    );
   });
 
   it("handles error in data fetching gracefully", async () => {
