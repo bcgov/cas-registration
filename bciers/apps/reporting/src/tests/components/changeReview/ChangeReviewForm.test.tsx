@@ -1,3 +1,4 @@
+import { act } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ChangeReviewForm from "@reporting/src/app/components/changeReview/ChangeReviewForm";
 import { actionHandler } from "@bciers/testConfig/mocks";
@@ -99,11 +100,11 @@ describe("ChangeReviewForm", () => {
       continueUrl: "/continue",
     },
     registrationPurpose: "",
-    changesData: {
+    changesData: Promise.resolve({
       changed: [],
       changed_facility_count: 0,
       facility_changes_exceed_limit: false,
-    },
+    }),
   };
 
   const nonFacilityChange: ChangeItem = {
@@ -127,19 +128,21 @@ describe("ChangeReviewForm", () => {
     vi.clearAllMocks();
   });
 
-  it("displays the changes when under the facility limit", () => {
-    render(
-      <ChangeReviewForm
-        {...defaultProps}
-        changesData={{
-          changed: [nonFacilityChange, facilityChange],
-          changed_facility_count: 1,
-          facility_changes_exceed_limit: false,
-        }}
-      />,
-    );
+  it("displays the changes when under the facility limit", async () => {
+    await act(async () => {
+      render(
+        <ChangeReviewForm
+          {...defaultProps}
+          changesData={Promise.resolve({
+            changed: [nonFacilityChange, facilityChange],
+            changed_facility_count: 1,
+            facility_changes_exceed_limit: false,
+          })}
+        />,
+      );
+    });
 
-    expect(screen.getByText("Mocked ReviewChanges")).toBeVisible();
+    expect(await screen.findByText("Mocked ReviewChanges")).toBeVisible();
     expect(vi.mocked(ReviewChanges).mock.lastCall?.[0]).toEqual(
       expect.objectContaining({
         changes: [nonFacilityChange, facilityChange],
@@ -148,23 +151,37 @@ describe("ChangeReviewForm", () => {
     expect(screen.queryByText(exceededLimitBanner)).not.toBeInTheDocument();
   });
 
-  it("shows the banner and the non-facility changes when the facility limit is exceeded", () => {
-    render(
-      <ChangeReviewForm
-        {...defaultProps}
-        changesData={{
-          changed: [nonFacilityChange],
-          changed_facility_count: 20,
-          facility_changes_exceed_limit: true,
-        }}
-      />,
-    );
+  it("shows the banner and the non-facility changes when the facility limit is exceeded", async () => {
+    await act(async () => {
+      render(
+        <ChangeReviewForm
+          {...defaultProps}
+          changesData={Promise.resolve({
+            changed: [nonFacilityChange],
+            changed_facility_count: 20,
+            facility_changes_exceed_limit: true,
+          })}
+        />,
+      );
+    });
 
-    expect(screen.getByText(exceededLimitBanner)).toBeVisible();
+    expect(await screen.findByText(exceededLimitBanner)).toBeVisible();
     expect(screen.getByText("Mocked ReviewChanges")).toBeVisible();
     expect(vi.mocked(ReviewChanges).mock.lastCall?.[0]).toEqual(
       expect.objectContaining({ changes: [nonFacilityChange] }),
     );
+  });
+
+  it("renders the reason for change form while the changes are still loading", () => {
+    render(
+      <ChangeReviewForm
+        {...defaultProps}
+        changesData={new Promise(() => {})}
+      />,
+    );
+
+    expect(screen.getByTestId("reason-input")).toBeVisible();
+    expect(screen.queryByText("Mocked ReviewChanges")).not.toBeInTheDocument();
   });
 
   it("updates reason for change when input changes", () => {

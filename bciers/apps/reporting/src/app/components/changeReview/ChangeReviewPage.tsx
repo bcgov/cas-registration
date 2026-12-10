@@ -16,16 +16,19 @@ import { ReviewChangesDiffData } from "@reporting/src/app/components/changeRevie
 export default async function ChangeReviewPage({
   version_id,
 }: HasReportVersion) {
+  // 🔍 Start the slow diff fetch without awaiting it; the form streams it in under its own skeleton
+  const changesData = getChangeReviewData(
+    version_id,
+  ) as Promise<ReviewChangesDiffData>;
+
   // 🚀 Fetch independent page data in parallel
   const [
     initialFormData,
-    changesData,
     isSupplementaryReport,
     { show_verification_page: showVerificationPage },
     { registration_purpose: registrationPurpose },
   ] = await Promise.all([
     getReportVersionDetails(version_id),
-    getChangeReviewData(version_id) as Promise<ReviewChangesDiffData>,
     getIsSupplementaryReport(version_id),
     getReportVerificationStatus(version_id),
     getRegistrationPurpose(version_id),
