@@ -5,6 +5,7 @@ from uuid import UUID
 
 from common.models.base_model import BaseModel
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import models
 from django.db.models import F, OuterRef
 from django.db.models.deletion import Collector
 from mypyc.primitives.str_ops import str_eq
@@ -22,14 +23,21 @@ from reporting.models.report_product import ReportProduct
 from reporting.models.report_product_emission_allocation import (
     ReportProductEmissionAllocation,
 )
+from reporting.models.report_raw_activity_data import ReportRawActivityData
 from reporting.models.report_source_type import ReportSourceType
 from reporting.models.report_unit import ReportUnit
 
+timestamp_fields = [m.name for m in TimeStampedModel._meta.fields]
+ignored_fields = ["id", "is_completed", *timestamp_fields]
+
 
 def collect_fields(model: BaseModel) -> str:
-    timestamp_fields = [m.name for m in TimeStampedModel._meta.fields]
 
-    fields = [f for f in model._meta.fields if f.name not in timestamp_fields]
+    fields = [
+        f
+        for f in model._meta.fields
+        if f.name not in ignored_fields and not isinstance(f, models.ForeignKey)
+    ]
     m2m_fields = model._meta.many_to_many
 
     # Django serializer handles UUID and Decimal fields natively
@@ -48,24 +56,13 @@ def changes_hash(facility_report_id: int) -> str:
 
     facility_report = FacilityReport.objects.get(id=facility_report_id)
 
-    all_report_activities = ReportActivity.objects.filter(
+    # Raw data has everything:
+    # report activity, source type, unit, fuel, emissions, methodologies
+
+    all_report_raw_activity_records = ReportRawActivityData.objects.filter(
         facility_report_id=facility_report_id
     ).order_by("id")
-    all_report_source_types = ReportSourceType.objects.filter(
-        report_activity__facility_report_id=facility_report_id
-    ).order_by("id")
-    all_report_units = ReportUnit.objects.filter(
-        report_source_type__report_activity__facility_report_id=facility_report_id
-    ).order_by("id")
-    all_report_fuels = ReportFuel.objects.filter(
-        report_source_type__report_activity__facility_report_id=facility_report_id
-    ).order_by("id")
-    all_report_emissions = ReportEmission.objects.filter(
-        report_source_type__report_activity__facility_report_id=facility_report_id
-    ).order_by("id")
-    all_report_methodologies = ReportMethodology.objects.filter(
-        report_emission__report_source_type__report_activity__facility_report_id=facility_report_id
-    ).order_by("id")
+
     all_report_non_attributable_emissions = (
         ReportNonAttributableEmissions.objects.filter(
             facility_report_id=facility_report_id
@@ -83,15 +80,10 @@ def changes_hash(facility_report_id: int) -> str:
         ).order_by("id")
     )
 
-    hashes = " ".join(
+    serialized = " ".join(
         [
             collect_fields(facility_report),
-            *[collect_fields(ra) for ra in all_report_activities],
-            *[collect_fields(rst) for rst in all_report_source_types],
-            *[collect_fields(ru) for ru in all_report_units],
-            *[collect_fields(rf) for rf in all_report_fuels],
-            *[collect_fields(re) for re in all_report_emissions],
-            *[collect_fields(rm) for rm in all_report_methodologies],
+            *[collect_fields(rrad) for rrad in all_report_raw_activity_records],
             *[collect_fields(rnae) for rnae in all_report_non_attributable_emissions],
             *[collect_fields(rp) for rp in all_report_products],
             *[collect_fields(rea) for rea in all_report_emission_allocations],
@@ -99,4 +91,9 @@ def changes_hash(facility_report_id: int) -> str:
         ]
     )
 
-    return hashlib.sha256(hashes.encode()).hexdigest()
+    return hashlib.sha256(serialized.encode()).hexdigest()
+
+
+def compare_report_versions(a: int, b: int) -> str:
+
+    return "true"
