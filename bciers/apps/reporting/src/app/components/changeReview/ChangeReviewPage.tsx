@@ -10,25 +10,26 @@ import {
 } from "@reporting/src/app/components/taskList/types";
 import ChangeReviewForm from "./ChangeReviewForm";
 import { getRegistrationPurpose } from "@reporting/src/app/utils/getRegistrationPurpose";
-import { getReportFacilityList } from "@reporting/src/app/utils/getReportFacilityList";
+import { getChangeReviewData } from "@reporting/src/app/utils/getReviewChangesData";
+import { ReviewChangesDiffData } from "@reporting/src/app/components/changeReview/constants/types";
 
 export default async function ChangeReviewPage({
   version_id,
 }: HasReportVersion) {
-  // 🚀 Get form data
-  const initialFormData = await getReportVersionDetails(version_id);
-
-  const facilityList = await getReportFacilityList(version_id);
-  const facilityCount = facilityList.facilities.length;
-
-  // 🔍 Check if is a supplementary report
-  const isSupplementaryReport = await getIsSupplementaryReport(version_id);
-  //🔍 Check if needs verification
-  const { show_verification_page: showVerificationPage } =
-    await getReportVerificationStatus(version_id);
-
-  const registrationPurpose = (await getRegistrationPurpose(version_id))
-    .registration_purpose;
+  // 🚀 Fetch independent page data in parallel
+  const [
+    initialFormData,
+    changesData,
+    isSupplementaryReport,
+    { show_verification_page: showVerificationPage },
+    { registration_purpose: registrationPurpose },
+  ] = await Promise.all([
+    getReportVersionDetails(version_id),
+    getChangeReviewData(version_id) as Promise<ReviewChangesDiffData>,
+    getIsSupplementaryReport(version_id),
+    getReportVerificationStatus(version_id),
+    getRegistrationPurpose(version_id),
+  ]);
 
   // Build task list
   const navInfo = await getNavigationInformation(
@@ -49,7 +50,7 @@ export default async function ChangeReviewPage({
         initialFormData={initialFormData}
         navigationInformation={navInfo}
         registrationPurpose={registrationPurpose}
-        displayChanges={facilityCount < 20}
+        changesData={changesData}
       />
     </>
   );

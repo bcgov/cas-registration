@@ -18,6 +18,12 @@ export interface ChangeItem {
   subPath?: string[];
 }
 
+export interface ReviewChangesDiffData {
+  changed: ChangeItem[];
+  changed_facility_count: number;
+  facility_changes_exceed_limit: boolean;
+}
+
 export interface ReviewChangesProps {
   changes: ChangeItem[];
   registrationPurpose: string;

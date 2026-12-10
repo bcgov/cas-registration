@@ -127,7 +127,15 @@ export const ReviewChanges: React.FC<ReviewChangesProps> = ({
   };
 
   // ─── per-facility rendering ───────────────────────────────────
-  const facilityGroups = groupByFacility(facilityReportChanges);
+  // Natural sort by facility name, so "Facility 4" comes before "Facility 18"
+  const facilityGroups = Object.entries(
+    groupByFacility(facilityReportChanges),
+  ).sort(([nameA], [nameB]) =>
+    nameA.localeCompare(nameB, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    }),
+  );
 
   const reportOperationItems = sectioned["Report Operation"] || [];
 
@@ -144,7 +152,7 @@ export const ReviewChanges: React.FC<ReviewChangesProps> = ({
       {renderSection("Person Responsible", personResponsibleItems, true)}
 
       {/* ── Facility Reports ── */}
-      {Object.entries(facilityGroups).map(([facilityName, facilityChanges]) => {
+      {facilityGroups.map(([facilityName, facilityChanges]) => {
         // Whole-facility add / remove
         const wholeFacility = facilityChanges.find(
           (c) => c.field === `root['facility_reports']['${facilityName}']`,

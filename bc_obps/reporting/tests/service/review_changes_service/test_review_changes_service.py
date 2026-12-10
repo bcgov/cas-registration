@@ -288,6 +288,35 @@ class TestReportReviewChangesDiffSummary:
         assert result["facility_changes_exceed_limit"] is True
         assert [c["field"] for c in result["changed"]] == ["root['total_emissions']"]
 
+    def test_cloned_report_product_ids_do_not_count_as_facility_changes(
+        self, mock_get_reporting_field_titles
+    ):
+        def with_allocation_totals(facility_reports: dict, report_product_id: int):
+            for facility_report in facility_reports.values():
+                facility_report["report_emission_allocation"] = {
+                    "report_product_emission_allocation_totals": [
+                        {
+                            "report_product_id": report_product_id,
+                            "product_name": "Product A",
+                            "allocated_quantity": 100,
+                        }
+                    ]
+                }
+            return facility_reports
+
+        # a supplementary report clones every facility with new report_product_ids
+        prev = {"facility_reports": with_allocation_totals(_facility_reports(25), 1)}
+        curr = {"facility_reports": with_allocation_totals(_facility_reports(25), 2)}
+        curr["facility_reports"]["Facility 3"]["total_emissions"] = 200
+
+        result = ReportReviewChangesService.get_report_version_diff_summary(prev, curr)
+
+        assert result["changed_facility_count"] == 1
+        assert result["facility_changes_exceed_limit"] is False
+        assert [c["field"] for c in result["changed"]] == [
+            "root['facility_reports']['Facility 3']['total_emissions']"
+        ]
+
     def test_added_removed_and_renamed_facilities_each_count_once(
         self, mock_get_reporting_field_titles
     ):
