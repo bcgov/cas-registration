@@ -83,7 +83,7 @@ def changes_hash(facility_report_id: int) -> str:
         ).order_by("id")
     )
 
-    hashes = "".join(
+    hashes = " ".join(
         [
             collect_fields(facility_report),
             *[collect_fields(ra) for ra in all_report_activities],
