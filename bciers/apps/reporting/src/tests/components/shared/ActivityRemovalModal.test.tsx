@@ -31,6 +31,13 @@ describe("The ActivityRemovalModal component", () => {
     ).toBeVisible();
   });
 
+  it("renders facility-specific wording when scope is facility", () => {
+    render(<ActivityRemovalModal {...defaultProps} scope="facility" />);
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Are you sure you want to remove General stationary combustion? If you proceed, any data entered for this activity will be removed from this facility's report.",
+    );
+  });
+
   it("does not render the modal if open is false", () => {
     render(<ActivityRemovalModal {...defaultProps} open={false} />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

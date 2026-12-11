@@ -162,6 +162,7 @@ export const FacilityReview: React.FC<Props> = ({
       <ActivityRemovalModal
         open={formDataBeforeActivityRemoval !== undefined}
         activityName={removedActivityName}
+        scope="facility"
         onCancel={cancelActivityRemoval}
         onConfirm={confirmActivityRemoval}
       />
