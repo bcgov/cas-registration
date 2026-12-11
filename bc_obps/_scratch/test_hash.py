@@ -1,10 +1,8 @@
-import random
-import string
 from datetime import datetime
 from decimal import Decimal
-from time import perf_counter
 
 from django.db import transaction
+from django.db.models import QuerySet
 from registration.models.activity import Activity
 from registration.models.facility import Facility
 from registration.models.facility_designated_operation_timeline import (
@@ -17,7 +15,6 @@ from registration.models.operation_designated_operator_timeline import (
 )
 from registration.models.operator import Operator
 from registration.models.regulated_product import RegulatedProduct
-from registration.models.time_stamped_model import TimeStampedModel
 from reporting.models.activity_json_schema import ActivityJsonSchema
 from reporting.models.activity_source_type_json_schema import (
     ActivitySourceTypeJsonSchema,
@@ -48,18 +45,17 @@ from reporting.service.report_service import ReportService
 from reporting.service.report_supplementary_version_service.report_supplementary_version_service import (
     ReportSupplementaryVersionService,
 )
-from reporting.service.review_changes_service import changes_detection
-
-f = FacilityReport.objects.first()
-
-timestamp_fields = [m.name for m in TimeStampedModel._meta.fields]
-
-fields = [m.name for m in f._meta.fields]
-m2m_fields = [m.name for m in f._meta.many_to_many]
 
 
 @transaction.atomic
-def create_lfo(facilities_count: int = 80):
+def create_lfo(facilities_count: int = 80) -> ReportVersion:
+    """
+    Creates a new LFO operation, with a report and a supplementary report
+    params:
+      - facilities_count : int, the number of facilities in that LFO
+    returns:
+      - ReportVersion: the second report version (the supplementary report)
+    """
     now = datetime.now()
 
     operator = Operator.objects.get(
@@ -125,10 +121,10 @@ def create_lfo(facilities_count: int = 80):
     return new_version
 
 
-def fill_out_facilities(version_id: int):
+def fill_out_facilities(version_id: int) -> None:
 
-    report_version = ReportVersion.objects.get(id=version_id)
-    facilities: list[Facility] = report_version.report.operation.facilities.all()
+    report_version: ReportVersion = ReportVersion.objects.get(id=version_id)
+    facilities: QuerySet[Facility] = report_version.report.operation.facilities.all()
 
     activity = Activity.objects.get(slug="gsc_excluding_line_tracing")
     activity_base_schema = ActivityJsonSchema.objects.get(activity=activity)
@@ -262,15 +258,3 @@ def fill_out_facilities(version_id: int):
 
         facility_report.is_completed = True
         facility_report.save()
-
-
-def compute_hashes(version_id: int):
-    start = perf_counter()
-
-    r = ReportVersion.objects.get(id=version_id)
-    for facility_report in r.facility_reports.all():
-        h = changes_detection.changes_hash(facility_report.id)
-        print(f"{facility_report.facility_name}: {h}")
-
-    end = perf_counter()
-    print(f"Time taken: {end - start:.4f} seconds")

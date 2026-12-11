@@ -26,6 +26,7 @@ from reporting.models.report_product_emission_allocation import (
 from reporting.models.report_raw_activity_data import ReportRawActivityData
 from reporting.models.report_source_type import ReportSourceType
 from reporting.models.report_unit import ReportUnit
+from reporting.models.report_version import ReportVersion
 
 timestamp_fields = [m.name for m in TimeStampedModel._meta.fields]
 ignored_fields = ["id", "is_completed", *timestamp_fields]
@@ -58,10 +59,11 @@ def changes_hash(facility_report_id: int) -> str:
 
     # Raw data has everything:
     # report activity, source type, unit, fuel, emissions, methodologies
+    # we order by foreign keys to static records as much as possible so we can compare even if records got jumbled
 
     all_report_raw_activity_records = ReportRawActivityData.objects.filter(
         facility_report_id=facility_report_id
-    ).order_by("id")
+    ).order_by("activity_id")
 
     all_report_non_attributable_emissions = (
         ReportNonAttributableEmissions.objects.filter(
@@ -70,14 +72,14 @@ def changes_hash(facility_report_id: int) -> str:
     )
     all_report_products = ReportProduct.objects.filter(
         facility_report_id=facility_report_id
-    ).order_by("id")
+    ).order_by("product_id")
     all_report_emission_allocations = ReportEmissionAllocation.objects.filter(
         facility_report_id=facility_report_id
     ).order_by("id")
     all_report_product_emission_allocations = (
         ReportProductEmissionAllocation.objects.filter(
             report_emission_allocation__facility_report_id=facility_report_id
-        ).order_by("id")
+        ).order_by("report_product__product_id", "emission_category_id")
     )
 
     serialized = " ".join(
@@ -94,6 +96,31 @@ def changes_hash(facility_report_id: int) -> str:
     return hashlib.sha256(serialized.encode()).hexdigest()
 
 
-def compare_report_versions(a: int, b: int) -> str:
+def compare_report_versions(a: int, b: int) -> dict[str, str]:
 
-    return "true"
+    report_versions = {rv.id: rv for rv in ReportVersion.objects.filter(id__in=[a, b])}
+
+    facility_reports_a = {
+        fr.facility_id: fr for fr in report_versions[a].facility_reports.all()
+    }
+    facility_reports_b = {
+        fr.facility_id: fr for fr in report_versions[b].facility_reports.all()
+    }
+
+    facilities_a = set(facility_reports_a.keys())
+    facilities_b = set(facility_reports_b.keys())
+
+    added_or_removed = facilities_a.symmetric_difference(facilities_b)
+    common = facilities_a.intersection(facilities_b)
+
+    diffs_found = {str(fid): "Added or removed" for fid in added_or_removed}
+
+    for facility_id in common:
+        hash_a = changes_hash(facility_reports_a[facility_id].id)
+        hash_b = changes_hash(facility_reports_b[facility_id].id)
+        if hash_a != hash_b:
+            diffs_found[str(facility_id)] = (
+                f"{hash_a} {hash_b}     - {facility_reports_a[facility_id].facility_name}"
+            )
+
+    return diffs_found
