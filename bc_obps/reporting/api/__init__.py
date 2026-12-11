@@ -26,7 +26,6 @@ from .report_emission_summary import (
     get_emission_category,
     get_operation_emission_summary_totals,
 )
-from .report_facilities import get_facility_list_by_version_id
 from .report_final_review import get_report_final_review_data
 from .report_new_entrant_data import get_new_entrant_data, save_new_entrant_data
 from .report_non_attributable_emissions import save_report

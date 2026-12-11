@@ -9,7 +9,7 @@ import { getIsSupplementaryReport } from "@reporting/src/app/utils/getIsSuppleme
 import { getReportVerificationStatus } from "@reporting/src/app/utils/getReportVerificationStatus";
 import { getNavigationInformation } from "@reporting/src/app/components/taskList/navigationInformation";
 import { getRegistrationPurpose } from "@reporting/src/app/utils/getRegistrationPurpose";
-import { getReportFacilityList } from "@reporting/src/app/utils/getReportFacilityList";
+import { getChangeReviewData } from "@reporting/src/app/utils/getReviewChangesData";
 import type { MockedFunction } from "vitest";
 
 // Mock all the async utility functions
@@ -33,28 +33,32 @@ vi.mock("@reporting/src/app/utils/getRegistrationPurpose", () => ({
   getRegistrationPurpose: vi.fn(),
 }));
 
-vi.mock("@reporting/src/app/utils/getReportFacilityList", () => ({
-  getReportFacilityList: vi.fn(),
+vi.mock("@reporting/src/app/utils/getReviewChangesData", () => ({
+  getChangeReviewData: vi.fn(),
 }));
 
+const formProps = vi.hoisted(() => ({ current: undefined as any }));
+
 vi.mock("@reporting/src/app/components/changeReview/ChangeReviewForm", () => ({
-  default: (props: any) => (
-    <div data-testid="change-review-form">
-      <div data-testid="version-id">{props.versionId}</div>
-      <div data-testid="changes-count">{props.changes?.length || 0}</div>
-      <div data-testid="initial-form-data">
-        {JSON.stringify(props.initialFormData)}
+  default: (props: any) => {
+    formProps.current = props;
+    return (
+      <div data-testid="change-review-form">
+        <div data-testid="version-id">{props.versionId}</div>
+        <div data-testid="initial-form-data">
+          {JSON.stringify(props.initialFormData)}
+        </div>
+        <div data-testid="navigation-info">
+          Step {props.navigationInformation.headerStepIndex} of{" "}
+          {props.navigationInformation.headerSteps.length}
+        </div>
+        <div data-testid="back-url">{props.navigationInformation.backUrl}</div>
+        <div data-testid="continue-url">
+          {props.navigationInformation.continueUrl}
+        </div>
       </div>
-      <div data-testid="navigation-info">
-        Step {props.navigationInformation.headerStepIndex} of{" "}
-        {props.navigationInformation.headerSteps.length}
-      </div>
-      <div data-testid="back-url">{props.navigationInformation.backUrl}</div>
-      <div data-testid="continue-url">
-        {props.navigationInformation.continueUrl}
-      </div>
-    </div>
-  ),
+    );
+  },
 }));
 
 describe("The ChangeReviewPage component", () => {
@@ -73,9 +77,15 @@ describe("The ChangeReviewPage component", () => {
     typeof getRegistrationPurpose
   >;
 
-  const mockGetReportFacilityList = getReportFacilityList as MockedFunction<
-    typeof getReportFacilityList
+  const mockGetChangeReviewData = getChangeReviewData as MockedFunction<
+    typeof getChangeReviewData
   >;
+
+  const mockChangesData = {
+    changed: [],
+    changed_facility_count: 0,
+    facility_changes_exceed_limit: false,
+  };
 
   const mockFormData = { reportId: 123, status: "draft", operatorId: 1 };
 
@@ -111,9 +121,7 @@ describe("The ChangeReviewPage component", () => {
     mockGetRegistrationPurpose.mockResolvedValue({
       registration_purpose: "New Registration",
     });
-    mockGetReportFacilityList.mockResolvedValue({
-      facilities: ["test facility"],
-    });
+    mockGetChangeReviewData.mockResolvedValue(mockChangesData);
   });
 
   it("renders ChangeReviewForm with correct props for supplementary report with verification", async () => {
@@ -124,7 +132,9 @@ describe("The ChangeReviewPage component", () => {
 
     expect(screen.getByTestId("change-review-form")).toBeInTheDocument();
     expect(screen.getByTestId("version-id")).toHaveTextContent("123");
-    expect(screen.getByTestId("changes-count")).toHaveTextContent("0");
+    await expect(formProps.current.changesData).resolves.toEqual(
+      mockChangesData,
+    );
     expect(screen.getByTestId("initial-form-data")).toHaveTextContent(
       JSON.stringify(mockFormData),
     );
@@ -140,6 +150,7 @@ describe("The ChangeReviewPage component", () => {
 
     await waitFor(() => {
       expect(mockGetReportVersionDetails).toHaveBeenCalledWith(123);
+      expect(mockGetChangeReviewData).toHaveBeenCalledWith(123);
       expect(mockGetIsSupplementaryReport).toHaveBeenCalledWith(123);
       expect(mockGetReportVerificationStatus).toHaveBeenCalledWith(123);
       expect(mockGetNavigationInformation).toHaveBeenCalledWith(
@@ -196,7 +207,36 @@ describe("The ChangeReviewPage component", () => {
     });
     render(ChangeReviewPageComponent);
 
-    expect(screen.getByTestId("changes-count")).toHaveTextContent("0");
+    await expect(formProps.current.changesData).resolves.toEqual(
+      mockChangesData,
+    );
+  });
+
+  it("passes the diff data to ChangeReviewForm as a promise to stream", async () => {
+    const exceededChangesData = {
+      changed: [
+        {
+          field: "root['operation_name']",
+          old_value: "Old name",
+          new_value: "New name",
+          change_type: "modified",
+        },
+      ],
+      changed_facility_count: 20,
+      facility_changes_exceed_limit: true,
+    };
+    mockGetChangeReviewData.mockResolvedValue(exceededChangesData);
+
+    const ChangeReviewPageComponent = await ChangeReviewPage({
+      version_id: 321,
+    });
+    render(ChangeReviewPageComponent);
+
+    expect(mockGetChangeReviewData).toHaveBeenCalledWith(321);
+    expect(formProps.current.changesData).toBeInstanceOf(Promise);
+    await expect(formProps.current.changesData).resolves.toEqual(
+      exceededChangesData,
+    );
   });
 
   it("handles error in data fetching gracefully", async () => {
@@ -264,6 +304,7 @@ describe("The ChangeReviewPage component", () => {
     render(ChangeReviewPageComponent);
 
     expect(mockGetReportVersionDetails).toHaveBeenCalledTimes(1);
+    expect(mockGetChangeReviewData).toHaveBeenCalledTimes(1);
     expect(mockGetIsSupplementaryReport).toHaveBeenCalledTimes(1);
     expect(mockGetReportVerificationStatus).toHaveBeenCalledTimes(1);
     expect(mockGetNavigationInformation).toHaveBeenCalledTimes(1);

@@ -12,6 +12,9 @@ from .diff_helpers import (
     fix_facility_uuid_in_path,
 )
 
+FACILITY_REPORTS_PATH_ROOT = "root['facility_reports']"
+MAX_DISPLAYED_CHANGED_FACILITY_REPORTS = 20
+
 NOISY_DIFF_KEYS = {
     "report_version",
     "is_supplementary_report",
@@ -104,9 +107,10 @@ def _is_false_positive_product_change(change: dict[str, Any]) -> bool:
     return old_normalized == new_normalized
 
 
-def _last_item_report_product_id(change: dict[str, Any]) -> bool:
+def _is_report_product_id_change(change: dict[str, Any]) -> bool:
     """
-    Edge case to check if last item is report_product_id, which would show empty diff category
+    Check if the change is only to a report_product_id, which a supplementary report
+    regenerates without any change to the product data
     """
     field = change.get("field", "")
     return isinstance(field, str) and field.endswith("['report_product_id']")
@@ -141,9 +145,10 @@ class ReportReviewChangesService:
             if not _is_false_positive_product_change(change)
         )
 
-        # edge case if only item is report_product_id after filtering false positives
-        if len(changes) == 1 and _last_item_report_product_id(changes[0]):
-            changes = []
+        # drop report_product_id-only changes (e.g. allocation totals of every cloned facility)
+        changes = [
+            change for change in changes if not _is_report_product_id_change(change)
+        ]
 
         for change in changes:
             change["field_display_title"] = _get_field_display_title(
@@ -198,3 +203,44 @@ class ReportReviewChangesService:
             ]
 
         return changes
+
+    @classmethod
+    def get_report_version_diff_summary(
+        cls, previous: dict, current: dict
+    ) -> dict[str, Any]:
+        """
+        Diff two serialized report versions and count the facility reports that changed.
+        When the count reaches MAX_DISPLAYED_CHANGED_FACILITY_REPORTS, facility report changes
+        are left out of "changed" and facility_changes_exceed_limit is True.
+        """
+        previous, current = previous or {}, current or {}
+        changes = cls.get_report_version_diff_changes(previous, current)
+
+        facility_prefixes = [
+            f"{FACILITY_REPORTS_PATH_ROOT}['{name}']"
+            for name in {
+                *(previous.get("facility_reports") or {}),
+                *(current.get("facility_reports") or {}),
+            }
+        ]
+        changed_facility_prefixes = {
+            prefix
+            for change in changes
+            for prefix in facility_prefixes
+            if change["field"].startswith(prefix)
+        }
+        changed_facility_count = len(changed_facility_prefixes)
+        exceeds_limit = changed_facility_count >= MAX_DISPLAYED_CHANGED_FACILITY_REPORTS
+
+        if exceeds_limit:
+            changes = [
+                change
+                for change in changes
+                if not change["field"].startswith(FACILITY_REPORTS_PATH_ROOT)
+            ]
+
+        return {
+            "changed": changes,
+            "changed_facility_count": changed_facility_count,
+            "facility_changes_exceed_limit": exceeds_limit,
+        }

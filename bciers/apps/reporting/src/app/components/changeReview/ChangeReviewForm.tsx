@@ -1,15 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, use, useState } from "react";
 import { actionHandler } from "@bciers/actions";
 import { NavigationInformation } from "@reporting/src/app/components/taskList/types";
 import MultiStepWrapperWithTaskList from "@bciers/components/form/MultiStepWrapperWithTaskList";
 import { ReviewChanges } from "@reporting/src/app/components/changeReview/templates/ReviewChanges";
 import { useRouter } from "next/navigation";
-import { ChangeItem } from "@reporting/src/app/components/changeReview/constants/types";
+import { ReviewChangesDiffData } from "@reporting/src/app/components/changeReview/constants/types";
 import ReasonForChangeForm from "@reporting/src/app/components/changeReview/templates/ReasonForChange";
-import { getChangeReviewData } from "../../utils/getReviewChangesData";
-import Loading from "@bciers/components/loading/SkeletonForm";
 import AlertNote from "@bciers/components/form/components/AlertNote";
+import Loading from "@bciers/components/loading/SkeletonForm";
 import {
   useValidationErrors,
   handleApiResponse,
@@ -21,7 +20,32 @@ interface ChangeReviewProps {
   initialFormData: any;
   navigationInformation: NavigationInformation;
   registrationPurpose: string;
-  displayChanges: boolean;
+  changesData: Promise<ReviewChangesDiffData>;
+}
+
+function ReviewChangesSection({
+  changesData,
+  registrationPurpose,
+}: {
+  changesData: Promise<ReviewChangesDiffData>;
+  registrationPurpose: string;
+}) {
+  const { changed, facility_changes_exceed_limit } = use(changesData);
+
+  return (
+    <>
+      {facility_changes_exceed_limit && (
+        <AlertNote alertType="ALERT">
+          The number of facility reports changed exceeds the maximum amount that
+          can be displayed. Please refer to the final review page.
+        </AlertNote>
+      )}
+      <ReviewChanges
+        changes={changed}
+        registrationPurpose={registrationPurpose}
+      />
+    </>
+  );
 }
 
 export default function ChangeReviewForm({
@@ -29,7 +53,7 @@ export default function ChangeReviewForm({
   initialFormData,
   navigationInformation,
   registrationPurpose,
-  displayChanges,
+  changesData,
 }: ChangeReviewProps) {
   const router = useRouter();
   const [formData, setFormData] = useState(initialFormData);
@@ -39,23 +63,6 @@ export default function ChangeReviewForm({
     initialFormData.reason_for_change || "",
   );
   const [isSaving, setIsSaving] = useState<boolean>(false);
-
-  const [changesData, setChangesData] = useState<
-    { changed: ChangeItem[] } | undefined
-  >();
-
-  useEffect(() => {
-    if (!displayChanges) return;
-
-    const fetchChanges = async () => {
-      const fetchedDiffData: { changed: ChangeItem[] } =
-        await getChangeReviewData(versionId);
-
-      setChangesData(fetchedDiffData);
-    };
-
-    fetchChanges();
-  }, [versionId, displayChanges]);
 
   const handleSubmit = async (canContinue: boolean) => {
     setErrors(undefined);
@@ -106,20 +113,12 @@ export default function ChangeReviewForm({
       submitButtonDisabled={reasonForChange.trim() === ""}
     >
       <div className="pb-5">
-        {displayChanges && changesData && (
-          <ReviewChanges
-            changes={changesData.changed}
+        <Suspense fallback={<Loading />}>
+          <ReviewChangesSection
+            changesData={changesData}
             registrationPurpose={registrationPurpose}
           />
-        )}
-        {displayChanges && !changesData && <Loading />}
-        {!displayChanges && (
-          <AlertNote alertType="ALERT">
-            The system cannot currently display changes for operations with more
-            than 20 facilities, please refer to the final review page to confirm
-            the submitted data.
-          </AlertNote>
-        )}
+        </Suspense>
       </div>
       <ReasonForChangeForm
         reasonForChange={reasonForChange}
