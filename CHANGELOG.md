@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.26.1](https://github.com/bcgov/cas-registration/compare/v5.26.0...v5.26.1) (2026-12-14)
+
+### Bug Fixes
+
+- grant app user permission to set database roles ([#5604](https://github.com/bcgov/cas-registration/issues/5604)) ([49f6ae8](https://github.com/bcgov/cas-registration/commit/49f6ae8ca59c3d0463c41945ab76ce23dfd8ce6c))
+
 # [5.26.0](https://github.com/bcgov/cas-registration/compare/v5.24.0...v5.26.0) (2026-12-03)
 
 ### Bug Fixes
