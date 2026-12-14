@@ -85,8 +85,12 @@ def _is_false_positive_product_change(change: dict[str, Any]) -> bool:
     if not isinstance(old_value, dict) or not isinstance(new_value, dict):
         return False
 
-    old_products = old_value.get("products", [])
-    new_products = new_value.get("products", [])
+    # If there's no product list, return and keep the change
+    if "products" not in old_value or "products" not in new_value:
+        return False
+
+    old_products = old_value["products"]
+    new_products = new_value["products"]
 
     # Check for equal amount of products
     if len(old_products) != len(new_products):
