@@ -96,9 +96,18 @@ With the way we set it up, the primary upgrades on top and replaces the standby 
 
 ### A helm upgrade into the promoted standby's namespace
 
-1. We have a variable in values.yaml called `isStandby` and it's set to true. If we want to create the standby from the start In order to upgrade back to the primary rather than a standby, all the charts that were omitted when isStandby was set to true need to be brought back in, so set it to `false`
+1. We have a variable object in values.yaml called `standby` and it has `isStandby` set to true by default for when we want to create the standby from the start. It looks like this by default:
+   ```
+   standby:
+       deployed: false
+       isStandby: true
+       namespacePrefix: { standby namespace prefix }
+   ```
+   In order to upgrade back to the primary rather than a standby, all the charts that were omitted when isStandby was set to true need to be brought back in, so set it to `false`. We also make sure `standby.deployed` is set to true so it knows to override and create the right network policies.
 2. Environment variables need to be set in .env/your local terminal environment
    1. Specifically `ENVIRONMENT`, `GGIRCS_NAMESPACE_PREFIX`, `OBPS_NAMESPACE_PREFIX`, `GGIRCS_NAMESPACE_PREFIX`,`STANDBY_NAMESPACE_PREFIX`
 3. Makefile needs to be updated to build to the right namespace now
-   1. Ensure `SOURCE_NAMESPACE` and `STANDBY_NAMESPACE` are correct. When overriding these will be the same
-4. `make install` will helm upgrade, overriding the standby cluster
+   1. Ensure `standby.namespacePrefix`/`STANDBY_NAMESPACE_PREFIX` and `SOURCE_NAMESPACE` are correct. When overriding these should be the same.
+4. It is recommended to dry run at this point by simply uncommenting it in the makefile function.
+5. `make install` will helm upgrade, overriding the standby cluster.
+6. Then we would just have to double check and fix as we go
