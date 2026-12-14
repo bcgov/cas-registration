@@ -1,4 +1,3 @@
-import unittest
 from decimal import Decimal
 from unittest.mock import Mock, patch
 
@@ -326,9 +325,6 @@ class TestApplyComplianceUnitsService:
         ):
             ApplyComplianceUnitsService._calculate_apply_units_cap(1)
 
-    @unittest.skip(
-        "Temporarily skip this test until permanent fix for apply compliance unit bug replaces the hotfix"
-    )
     def test_can_apply_compliance_units_success(
         self,
         mock_compute_compliance_unit_caps,
@@ -348,9 +344,6 @@ class TestApplyComplianceUnitsService:
 
         assert ApplyComplianceUnitsService.can_apply_compliance_units(1) is True
 
-    @unittest.skip(
-        "Temporarily skip this test until permanent fix for apply compliance unit bug replaces the hotfix"
-    )
     def test_can_apply_compliance_units_cap_exhausted(
         self,
         mock_compute_compliance_unit_caps,
@@ -370,9 +363,6 @@ class TestApplyComplianceUnitsService:
 
         assert ApplyComplianceUnitsService.can_apply_compliance_units(1) is False
 
-    @unittest.skip(
-        "Temporarily skip this test until permanent fix for apply compliance unit bug replaces the hotfix"
-    )
     def test_can_apply_compliance_units_missing_obligation(
         self, mock_compute_compliance_unit_caps, mock_get_obligation_data
     ):
@@ -385,9 +375,6 @@ class TestApplyComplianceUnitsService:
 
         assert ApplyComplianceUnitsService.can_apply_compliance_units(1) is False
 
-    @unittest.skip(
-        "Temporarily skip this test until permanent fix for apply compliance unit bug replaces the hotfix"
-    )
     def test_can_apply_compliance_units_zero_outstanding(
         self,
         mock_compute_compliance_unit_caps,
@@ -504,38 +491,33 @@ class TestApplyComplianceUnitsService:
                 payload, compliance_report_version_id=1
             )
 
-    def test_get_total_adjustments_no_invoice(self, mock_refresh_data):
-        # Simulate refresh result with no invoice
-        mock_refresh_result = Mock()
-        mock_refresh_result.invoice = None
-        mock_refresh_data.return_value = mock_refresh_result
+    def test_get_total_adjustments_no_invoice(self):
+        test_data = ComplianceTestHelper.build_test_data(
+            crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
+        )
 
-        # Act
         result = ApplyComplianceUnitsService._get_total_adjustments_for_report_version_by_reason(
-            1, "Compliance Units Applied"
+            test_data.compliance_report_version.id, "Compliance Units Applied"
         )
 
         # Assert
         assert result == Decimal(0)
 
-    def test_get_total_adjustments_no_line_items_or_aggregate_none(
-        self, mock_refresh_data, mock_adjustments_manager
-    ):
-        # Arrange: invoice exists but line items are empty and aggregate returns None
-        mock_invoice = Mock()
-        mock_invoice.elicensing_line_items.all.return_value = []
+    @patch(
+        "compliance.service.elicensing.elicensing_data_refresh_service.ElicensingDataRefreshService.refresh_data_wrapper_by_compliance_report_version_id"
+    )
+    def test_get_total_adjustments_no_line_items_or_aggregate_none(self, mock_refresh):
+        test_data = ComplianceTestHelper.build_test_data(
+            crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
+            create_invoice_data=True,
+        )
+        test_data.invoice.elicensing_line_items.all().delete()
+        mock_refresh.return_value = RefreshWrapperReturn(
+            data_is_fresh=True, invoice=test_data.invoice
+        )
 
-        mock_refresh_result = Mock()
-        mock_refresh_result.invoice = mock_invoice
-        mock_refresh_data.return_value = mock_refresh_result
-
-        mock_adjustments_manager.filter.return_value.aggregate.return_value = {
-            "total": None
-        }
-
-        # Act
         result = ApplyComplianceUnitsService._get_total_adjustments_for_report_version_by_reason(
-            1, "Compliance Units Applied"
+            test_data.compliance_report_version.id, "Compliance Units Applied"
         )
 
         # Assert: fallback to zero when no line items or aggregate is None
@@ -778,19 +760,16 @@ class TestApplyComplianceUnitsService:
     @patch(
         "compliance.service.compliance_charge_rate_service.ComplianceChargeRateService.get_rate_for_year"
     )
-    def test_compute_units_cap_with_supplementary_and_unit_adjustments(
+    def test_compute_units_cap_uses_report_total_and_current_outstanding_balance(
         self, mock_get_charge_rate, mock_refresh
     ):
-        mock_get_charge_rate.return_value = Decimal("80.00")
+        mock_get_charge_rate.return_value = Decimal("1.00")
         test_data = ComplianceTestHelper.build_test_data(
             crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
             create_invoice_data=True,
         )
-        test_data.invoice.outstanding_balance = Decimal("100.01")
-        test_data.invoice.fee_balance = Decimal("100.01")
-        test_data.invoice.interest_balance = Decimal("0.00")
+        test_data.compliance_obligation.fee_amount_dollars = Decimal("54000.00")
         test_data.invoice.save()
-        test_data.compliance_obligation.fee_amount_dollars = Decimal(1000)
         test_data.compliance_obligation.save()
 
         test_supplementary_data = ComplianceTestHelper.build_test_data(
@@ -798,28 +777,41 @@ class TestApplyComplianceUnitsService:
             create_invoice_data=True,
             previous_data=test_data,
         )
-        baker.make_recipe(
-            "compliance.tests.utils.elicensing_adjustment",
-            reason=ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT,
-            supplementary_compliance_report_version=test_supplementary_data.compliance_report_version,
-            elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal(-500),
+        test_supplementary_data.compliance_obligation.fee_amount_dollars = Decimal(
+            "6000.00"
         )
-        baker.make_recipe(
+        test_supplementary_data.compliance_obligation.save()
+        test_supplementary_data.invoice.invoice_fee_balance = Decimal("6000.00")
+        test_supplementary_data.invoice.save()
+        applied_units = baker.make_recipe(
             "compliance.tests.utils.elicensing_adjustment",
-            reason="Compliance Units Applied",
+            reason=ElicensingAdjustment.Reason.COMPLIANCE_UNITS_APPLIED,
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal(-100),
+            amount=Decimal(-22000.00),
         )
 
-        mock_refresh.return_value = RefreshWrapperReturn(
-            data_is_fresh=True, invoice=test_data.invoice
+        invoices_by_version = {
+            test_data.compliance_report_version.id: test_data.invoice,
+            test_supplementary_data.compliance_report_version.id: test_supplementary_data.invoice,
+        }
+        mock_refresh.side_effect = lambda compliance_report_version_id, **kwargs: (
+            RefreshWrapperReturn(
+                data_is_fresh=True,
+                invoice=invoices_by_version[compliance_report_version_id],
+            )
         )
 
         result = ApplyComplianceUnitsService._compute_compliance_unit_caps(
-            compliance_report_version_id=test_data.compliance_report_version.id
+            compliance_report_version_id=test_supplementary_data.compliance_report_version.id
         )
-        assert result == (Decimal("200.00"), Decimal("100.00"))
+        assert result == (Decimal("24000.0000"), Decimal("2000.0000"))
+
+        applied_units.amount = Decimal("-10000.00")
+        applied_units.save()
+        result = ApplyComplianceUnitsService._compute_compliance_unit_caps(
+            compliance_report_version_id=test_supplementary_data.compliance_report_version.id
+        )
+        assert result == (Decimal("24000.0000"), Decimal("6000.0000"))
 
     @patch(
         "compliance.service.elicensing.elicensing_data_refresh_service.ElicensingDataRefreshService.refresh_data_wrapper_by_compliance_report_version_id"
@@ -852,12 +844,13 @@ class TestApplyComplianceUnitsService:
             data_is_fresh=True, invoice=test_data.invoice
         )
 
-        # $300 applied -> over the $200 cap.
+        # The report-wide obligation is $1,500 after the $500 supplementary decrease.
+        # $700 applied -> over the $600 cap.
         over = baker.make_recipe(
             "compliance.tests.utils.elicensing_adjustment",
             reason="Compliance Units Applied",
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal(-300),
+            amount=Decimal(-700),
         )
         assert (
             ApplyComplianceUnitsService.is_credit_usage_over_cap(
@@ -866,8 +859,8 @@ class TestApplyComplianceUnitsService:
             is True
         )
 
-        # Reduce applied units to $150 total -> within the $200 cap -> not over.
-        over.amount = Decimal(-150)
+        # Reduce applied units to $600 total -> exactly at the report-wide cap.
+        over.amount = Decimal(-600)
         over.save()
         assert (
             ApplyComplianceUnitsService.is_credit_usage_over_cap(
@@ -1047,7 +1040,7 @@ class TestApplyComplianceUnitsService:
         # Act & Assert
         with pytest.raises(
             UserError,
-            match="Quantity to be applied exceeds the maximum credit usage percentage of the original obligation fee.",
+            match="Quantity to be applied exceeds the maximum credit usage percentage for the total obligation.",
         ):
             ApplyComplianceUnitsService.apply_compliance_units(
                 account_id, compliance_report_version.id, payload

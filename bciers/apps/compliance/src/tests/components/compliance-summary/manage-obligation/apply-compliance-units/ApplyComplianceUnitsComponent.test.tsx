@@ -461,7 +461,7 @@ describe("ApplyComplianceUnitsComponent", () => {
       // Check warning message
       expect(
         screen.getByText(
-          /at least 50% of the compliance obligation must be met with monetary payment/i,
+          /the units selected exceed the remaining compliance-unit limit for this reporting year/i,
         ),
       ).toBeVisible();
     });
@@ -481,7 +481,7 @@ describe("ApplyComplianceUnitsComponent", () => {
       // Check info message for exact 50%
       expect(
         screen.getByText(
-          /the compliance units.*have reached 50% of the compliance obligation/i,
+          /you have reached the 50% compliance-unit limit for the total obligation for this reporting year/i,
         ),
       ).toBeVisible();
     });

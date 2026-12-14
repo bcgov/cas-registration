@@ -1,7 +1,9 @@
 import re
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
+from compliance.dataclass import InvoiceAdjustment
 from compliance.models.elicensing_adjustment import ElicensingAdjustment
 from compliance.models.elicensing_invoice import ElicensingInvoice
 from compliance.models.elicensing_line_item import ElicensingLineItem
@@ -15,6 +17,35 @@ from model_bakery import baker
 
 
 class TestInternalHelpers(BaseSupplementaryVersionServiceTest):
+    @patch(
+        "compliance.service.bc_carbon_registry.apply_compliance_units_service.ApplyComplianceUnitsService.is_credit_usage_over_cap"
+    )
+    def test_credit_cap_check_includes_all_pending_invoice_adjustments(
+        self, mock_is_credit_usage_over_cap
+    ):
+        mock_is_credit_usage_over_cap.return_value = True
+        adjustments = [
+            InvoiceAdjustment(
+                version_id=10,
+                applied=Decimal("-100.00"),
+                net_outstanding_after=Decimal("0"),
+                mark_fully_met=True,
+                should_void_invoice=False,
+            ),
+            InvoiceAdjustment(
+                version_id=11,
+                applied=Decimal("-200.00"),
+                net_outstanding_after=Decimal("0"),
+                mark_fully_met=True,
+                should_void_invoice=True,
+            ),
+        ]
+
+        assert DecreasedObligationHandler._has_credit_usage_over_cap(adjustments)
+        mock_is_credit_usage_over_cap.assert_called_once_with(
+            10, pending_supplementary_adjustment=Decimal("-300.00")
+        )
+
     def test_helper__find_newest_non_void_prior_invoices(
         self,
     ):

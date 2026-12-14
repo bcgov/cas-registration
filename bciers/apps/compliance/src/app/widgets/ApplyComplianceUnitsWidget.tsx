@@ -13,17 +13,15 @@ const getComplianceLimitMessages = (
 ): Record<ComplianceLimitStatus, ReactNode | null> => ({
   EXCEEDS: (
     <AlertNote>
-      At least {100 - limitPercent}% of the compliance obligation must be met
-      with monetary payment(s). The compliance units (earned credits, offset
-      units) you selected below have exceeded the limit, please reduce the
-      quantity to be applied to proceed.
+      The units selected exceed the remaining compliance-unit limit for this
+      reporting year. Reduce the quantity to proceed.
     </AlertNote>
   ),
   EQUALS: (
     <AlertNote>
-      The compliance units (earned credits, offset units) you selected below
-      have reached {limitPercent}% of the compliance obligation. The remaining
-      balance must be met with monetary payment(s).
+      You have reached the {limitPercent}% compliance-unit limit for the total
+      obligation for this reporting year. Any remaining obligation must be met
+      with monetary payment(s).
     </AlertNote>
   ),
   BELOW: null,
@@ -77,8 +75,9 @@ const ApplyComplianceUnitsWidget = ({
   return (
     <div className="w-full">
       <p className="text-bc-text">
-        You may use compliance units to meet up to {limitPercent}% of the
-        compliance obligation.
+        Compliance units may cover up to {limitPercent}% of the total obligation
+        for this reporting year, subject to each obligation&apos;s outstanding
+        balance.
       </p>
       {!isApplied &&
         getComplianceLimitMessages(limitPercent)[
