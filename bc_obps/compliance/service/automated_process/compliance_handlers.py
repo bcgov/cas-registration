@@ -221,6 +221,12 @@ class ObligationPaidHandler(ComplianceUpdateHandler):
                 effective_deadline=effective_deadline,
             )
             logger.info(f"Created penalties for obligation {obligation.obligation_id}")
+        elif not obligation.compliance_penalties.exists():
+            # The obligation may have been set to ACCRUING while an on-time payment was still being processed.
+            # No penalty applies, so reset it, as the handlers won't revisit an obligation that has been met
+            ComplianceObligationService.update_penalty_status(
+                obligation.pk, ComplianceObligation.PenaltyStatus.NONE
+            )
 
 
 class MaxPenaltyHandler(ComplianceUpdateHandler):

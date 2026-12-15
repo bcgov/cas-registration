@@ -537,6 +537,25 @@ class TestObligationPaidHandler:
 
     @patch("compliance.tasks.retryable_create_penalty")
     @patch("compliance.tasks.retryable_notice_of_obligation_met_email")
+    def test_handle_resets_accruing_penalty_status_when_paid_on_deadline_date(
+        self,
+        mock_retryable_notice_of_obligation_met_email,
+        mock_create_penalty,
+    ):
+        # The obligation was set to ACCRUING because the payment was not processed until after the deadline
+        self.obligation.penalty_status = ComplianceObligation.PenaltyStatus.ACCRUING
+        self.obligation.save()
+        self.payment.received_date = self.invoice.due_date
+        self.payment.save()
+
+        self.handler.handle(self.invoice)
+
+        self.obligation.refresh_from_db()
+        assert self.obligation.penalty_status == ComplianceObligation.PenaltyStatus.NONE
+        mock_create_penalty.execute.assert_not_called()
+
+    @patch("compliance.tasks.retryable_create_penalty")
+    @patch("compliance.tasks.retryable_notice_of_obligation_met_email")
     def test_handle_does_not_create_a_second_penalty_when_one_already_maxed_out(
         self,
         mock_retryable_notice_of_obligation_met_email,
