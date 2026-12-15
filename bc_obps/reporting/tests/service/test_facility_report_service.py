@@ -269,9 +269,11 @@ class TestFacilityReportService(TestCase):
         baker.make_recipe(
             "reporting.tests.utils.report_methodology", report_emission_id=emission_2.id
         )
-        kept_category, removed_category = EmissionCategory.objects.order_by("id")[:2]
-        emission_1.emission_categories.set([kept_category])
-        emission_2.emission_categories.set([removed_category])
+        kept_category, shared_category, removed_category = (
+            EmissionCategory.objects.order_by("id")[:3]
+        )
+        emission_1.emission_categories.set([kept_category, shared_category])
+        emission_2.emission_categories.set([shared_category, removed_category])
         report_emission_allocation = baker.make_recipe(
             "reporting.tests.utils.report_emission_allocation",
             facility_report_id=facility_report.id,
@@ -280,6 +282,11 @@ class TestFacilityReportService(TestCase):
             "reporting.tests.utils.report_product_emission_allocation",
             report_emission_allocation=report_emission_allocation,
             emission_category=kept_category,
+        )
+        shared_allocation = baker.make_recipe(
+            "reporting.tests.utils.report_product_emission_allocation",
+            report_emission_allocation=report_emission_allocation,
+            emission_category=shared_category,
         )
         baker.make_recipe(
             "reporting.tests.utils.report_product_emission_allocation",
@@ -318,16 +325,16 @@ class TestFacilityReportService(TestCase):
             ReportMethodology.objects.filter(report_emission_id=emission_2.id).count()
             == 0
         )
-        # ReportProductEmissionAllocation objects are not cascaded by the ReportActivity delete, but allocations in the removed emissions' categories
-        # must be cleared & re-entered; allocations in other categories are kept
+        # ReportProductEmissionAllocation objects are not cascaded by the ReportActivity delete, but allocations in categories with no remaining
+        # emissions must be cleared; allocations in categories still reported by another activity are kept
         report_emission_allocation_obj = ReportEmissionAllocation.objects.filter(
             facility_report_id=facility_report.id
         ).first()
-        assert list(
+        assert set(
             ReportProductEmissionAllocation.objects.filter(
                 report_emission_allocation=report_emission_allocation_obj
             )
-        ) == [kept_allocation]
+        ) == {kept_allocation, shared_allocation}
 
     @staticmethod
     def test_save_facility_report_marks_incomplete_only_when_reported_activity_data_removed():
