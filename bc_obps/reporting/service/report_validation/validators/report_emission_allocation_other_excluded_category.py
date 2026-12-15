@@ -38,7 +38,7 @@ def validate_facility_report(
     # Rewrite this with a single django query, joining the ReportEmission and ReportProductEmissionAllocation tables,
     # grouping by basic category, and comparing the sums in Python.
 
-    facility_report_errors = {}
+    mismatched_categories: list[str] = []
 
     for cat in basic_categories:
         other_excluded_emission_total = (
@@ -77,21 +77,25 @@ def validate_facility_report(
         )
 
         if other_excluded_emission_total < allocated_to_non_reg_products:
-            facility_report_errors[
-                f"og_np_nc_allocation_mismatch_{facility_report.facility_id}_{cat.category_name}"
-            ] = ReportValidationError(
-                key=ReportValidationErrorKey.OG_NP_NC_ALLOCATION_MISMATCH,
-                message=f"For the emission category '{cat.category_name}', emissions allocated to "
-                "unregulated products exceed the emissions reported under the 'other_excluded' category.",
-                severity=Severity.WARNING,
-                context=ErrorContext(
-                    report_version_id=facility_report.report_version_id,
-                    facility_id=facility_report.facility_id,
-                    facility_name=facility_report.facility_name,
-                ),
-            )
+            mismatched_categories.append(cat.category_name)
 
-    return facility_report_errors
+    if not mismatched_categories:
+        return {}
+
+    # One warning per facility: the UI message and link are the same for every category
+    return {
+        f"og_np_nc_allocation_mismatch_{facility_report.facility_id}": ReportValidationError(
+            key=ReportValidationErrorKey.OG_NP_NC_ALLOCATION_MISMATCH,
+            message=f"For the emission categories: {', '.join(mismatched_categories)}, emissions allocated to "
+            "unregulated products exceed the emissions reported under the 'other_excluded' category.",
+            severity=Severity.WARNING,
+            context=ErrorContext(
+                report_version_id=facility_report.report_version_id,
+                facility_id=facility_report.facility_id,
+                facility_name=facility_report.facility_name,
+            ),
+        )
+    }
 
 
 def validate(report_version: ReportVersion) -> dict[str, ReportValidationError]:
