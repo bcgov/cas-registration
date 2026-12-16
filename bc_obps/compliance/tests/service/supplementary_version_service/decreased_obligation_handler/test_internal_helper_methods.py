@@ -28,14 +28,14 @@ class TestInternalHelpers(BaseSupplementaryVersionServiceTest):
             InvoiceAdjustment(
                 version_id=10,
                 applied=Decimal("-100.00"),
-                net_outstanding_after=Decimal("0"),
+                net_outstanding_after=Decimal(0),
                 mark_fully_met=True,
                 should_void_invoice=False,
             ),
             InvoiceAdjustment(
                 version_id=11,
                 applied=Decimal("-200.00"),
-                net_outstanding_after=Decimal("0"),
+                net_outstanding_after=Decimal(0),
                 mark_fully_met=True,
                 should_void_invoice=True,
             ),

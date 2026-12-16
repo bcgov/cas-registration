@@ -199,7 +199,12 @@ describe("ApplyComplianceUnitsComponent", () => {
       screen.getByText(/total equivalent emission reduced/i),
     ).toBeVisible();
     expect(screen.getByText(/total equivalent value/i)).toBeVisible();
-    expect(screen.getByText(/outstanding balance/i)).toBeVisible();
+    expect(
+      screen.getByText(/each obligation's outstanding balance/i),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/outstanding balance after applying/i),
+    ).toBeVisible();
   });
 
   it("shows confirmation checkbox when trading name is loaded", async () => {
