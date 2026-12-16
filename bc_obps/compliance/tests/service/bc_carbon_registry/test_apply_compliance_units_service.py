@@ -496,8 +496,10 @@ class TestApplyComplianceUnitsService:
             crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
         )
 
-        result = ApplyComplianceUnitsService._get_total_adjustments_for_report_version_by_reason(
-            test_data.compliance_report_version.id, "Compliance Units Applied"
+        result = (
+            ApplyComplianceUnitsService._get_total_adjustments_for_report_by_reason(
+                test_data.compliance_report_version.id, "Compliance Units Applied"
+            )
         )
 
         # Assert
@@ -516,8 +518,10 @@ class TestApplyComplianceUnitsService:
             data_is_fresh=True, invoice=test_data.invoice
         )
 
-        result = ApplyComplianceUnitsService._get_total_adjustments_for_report_version_by_reason(
-            test_data.compliance_report_version.id, "Compliance Units Applied"
+        result = (
+            ApplyComplianceUnitsService._get_total_adjustments_for_report_by_reason(
+                test_data.compliance_report_version.id, "Compliance Units Applied"
+            )
         )
 
         # Assert: fallback to zero when no line items or aggregate is None
@@ -787,7 +791,7 @@ class TestApplyComplianceUnitsService:
             "compliance.tests.utils.elicensing_adjustment",
             reason=ElicensingAdjustment.Reason.COMPLIANCE_UNITS_APPLIED,
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal(-22000.00),
+            amount=Decimal("-22000.00"),
         )
 
         invoices_by_version = {
@@ -838,13 +842,13 @@ class TestApplyComplianceUnitsService:
             reason=ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT,
             supplementary_compliance_report_version=test_supplementary_data.compliance_report_version,
             elicensing_line_item=test_data.invoice.elicensing_line_items.first(),
-            amount=Decimal(-500),
+            amount=Decimal(500),
         )
         mock_refresh.return_value = RefreshWrapperReturn(
             data_is_fresh=True, invoice=test_data.invoice
         )
 
-        # The report-wide obligation is $1,500 after the $500 supplementary decrease.
+        # The report-wide obligation is $1,500 after the $500 supplementary increase.
         # $700 applied -> over the $600 cap.
         over = baker.make_recipe(
             "compliance.tests.utils.elicensing_adjustment",
@@ -865,6 +869,74 @@ class TestApplyComplianceUnitsService:
         assert (
             ApplyComplianceUnitsService.is_credit_usage_over_cap(
                 test_data.compliance_report_version.id
+            )
+            is False
+        )
+
+    @patch(
+        "compliance.service.elicensing.elicensing_data_refresh_service.ElicensingDataRefreshService.refresh_data_wrapper_by_compliance_report_version_id"
+    )
+    @patch(
+        "compliance.service.compliance_charge_rate_service.ComplianceChargeRateService.get_rate_for_year"
+    )
+    def test_is_credit_usage_over_cap_with_supplementary_report(
+        self, mock_get_charge_rate, mock_refresh
+    ):
+        # The original $50,000 obligation is fully paid in cash.
+        mock_get_charge_rate.return_value = Decimal("80.00")
+        test_data = ComplianceTestHelper.build_test_data(
+            crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
+            create_invoice_data=True,
+        )
+        compliance_period = (
+            test_data.compliance_report_version.compliance_report.compliance_period
+        )
+        compliance_period.max_credit_usage_percentage = Decimal("0.40")
+        compliance_period.save(update_fields=["max_credit_usage_percentage"])
+        test_data.compliance_obligation.fee_amount_dollars = Decimal("50000.00")
+        test_data.compliance_obligation.save()
+        test_data.fee.base_amount = Decimal("50000.00")
+        test_data.fee.save()
+        test_data.invoice.outstanding_balance = Decimal("0.00")
+        test_data.invoice.invoice_fee_balance = Decimal("0.00")
+        test_data.invoice.save()
+
+        # The supplementary report adds a $10,000 obligation, then the operator
+        # applies units for its full amount. The units are over 40% of this new
+        # obligation alone, but remain under 40% of the combined $60,000 obligation.
+        supplementary_data = ComplianceTestHelper.build_test_data(
+            crv_status=ComplianceReportVersion.ComplianceStatus.OBLIGATION_NOT_MET,
+            create_invoice_data=True,
+            previous_data=test_data,
+        )
+        supplementary_data.compliance_obligation.fee_amount_dollars = Decimal(
+            "10000.00"
+        )
+        supplementary_data.compliance_obligation.save()
+        supplementary_data.fee.base_amount = Decimal("10000.00")
+        supplementary_data.fee.save()
+
+        baker.make_recipe(
+            "compliance.tests.utils.elicensing_adjustment",
+            reason=ElicensingAdjustment.Reason.COMPLIANCE_UNITS_APPLIED,
+            elicensing_line_item=supplementary_data.fee,
+            amount=Decimal("-10000.00"),
+        )
+
+        invoices_by_version = {
+            test_data.compliance_report_version.id: test_data.invoice,
+            supplementary_data.compliance_report_version.id: supplementary_data.invoice,
+        }
+        mock_refresh.side_effect = lambda compliance_report_version_id, **kwargs: (
+            RefreshWrapperReturn(
+                data_is_fresh=True,
+                invoice=invoices_by_version[compliance_report_version_id],
+            )
+        )
+
+        assert (
+            ApplyComplianceUnitsService.is_credit_usage_over_cap(
+                supplementary_data.compliance_report_version.id
             )
             is False
         )

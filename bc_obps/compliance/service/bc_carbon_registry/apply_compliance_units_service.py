@@ -34,20 +34,6 @@ bccr_account_service = BCCarbonRegistryAccountService()
 
 class ApplyComplianceUnitsService:
     @classmethod
-    def _get_total_adjustments_for_report_version_by_reason(
-        cls, compliance_report_version_id: int, reason: str | tuple[str, ...]
-    ) -> Decimal:
-        """
-        Retrieve adjustments across the report's obligation invoices.
-
-        Refresh each invoice first because eLicensing adjustments can be recorded against
-        an earlier obligation when a supplementary report changes the report-wide total.
-        """
-        return cls._get_total_adjustments_for_report_by_reason(
-            compliance_report_version_id, reason
-        )
-
-    @classmethod
     def _get_report_obligation_version_ids(
         cls, compliance_report_version_id: int
     ) -> list[int]:
@@ -99,7 +85,7 @@ class ApplyComplianceUnitsService:
                 invoice_ids.add(refresh_result.invoice.id)
 
         if not invoice_ids:
-            return Decimal("0")
+            return Decimal(0)
 
         line_item_ids = ElicensingLineItem.objects.filter(
             elicensing_invoice_id__in=invoice_ids
@@ -109,7 +95,7 @@ class ApplyComplianceUnitsService:
             reason__in=(reason,) if isinstance(reason, str) else reason,
         ).aggregate(total=Sum("amount"))["total"]
 
-        return total_adjustments or Decimal("0")
+        return total_adjustments or Decimal(0)
 
     @classmethod
     def _calculate_apply_units_cap(
@@ -143,13 +129,13 @@ class ApplyComplianceUnitsService:
         )
         total_fee_amount_dollars = ComplianceObligation.objects.filter(
             compliance_report_version_id__in=compliance_report_version_ids,
-        ).aggregate(total=Sum("fee_amount_dollars"))["total"] or Decimal("0")
+        ).aggregate(total=Sum("fee_amount_dollars"))["total"] or Decimal(0)
         supplementary_adjustment_reasons = (
             ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT,
             ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT_TO_VOID_INVOICE,
         )
         total_supplementary_report_adjustments = (
-            cls._get_total_adjustments_for_report_version_by_reason(
+            cls._get_total_adjustments_for_report_by_reason(
                 compliance_report_version_id, supplementary_adjustment_reasons
             )
             + pending_supplementary_adjustment
@@ -162,7 +148,7 @@ class ApplyComplianceUnitsService:
         )
         return (
             max(
-                Decimal("0"),
+                Decimal(0),
                 total_fee_amount_dollars + total_supplementary_report_adjustments,
             )
             * max_credit_usage_percentage
@@ -189,18 +175,17 @@ class ApplyComplianceUnitsService:
         )
 
         total_compliance_unit_adjustments = (
-            cls._get_total_adjustments_for_report_version_by_reason(
+            cls._get_total_adjustments_for_report_by_reason(
                 compliance_report_version_id=compliance_report_version_id,
                 reason=ElicensingAdjustment.Reason.COMPLIANCE_UNITS_APPLIED,
             )
         )
 
-
         outstanding_balance = max(
-            Decimal("0"), obligation_data.equivalent_value or Decimal("0")
+            Decimal(0), obligation_data.equivalent_value or Decimal(0)
         )
         compliance_unit_cap_remaining = max(
-            Decimal("0"),
+            Decimal(0),
             min(
                 outstanding_balance,
                 compliance_unit_cap_limit + total_compliance_unit_adjustments,
@@ -240,7 +225,7 @@ class ApplyComplianceUnitsService:
         )
         # Negative value (applications reduce the balance)
         total_compliance_unit_adjustments = (
-            cls._get_total_adjustments_for_report_version_by_reason(
+            cls._get_total_adjustments_for_report_by_reason(
                 compliance_report_version_id=compliance_report_version_id,
                 reason=ElicensingAdjustment.Reason.COMPLIANCE_UNITS_APPLIED,
             )
