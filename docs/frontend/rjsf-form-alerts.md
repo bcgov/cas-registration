@@ -1,4 +1,4 @@
-## Custom Alert component
+# Custom Alert component
 
 ### Principle
 
