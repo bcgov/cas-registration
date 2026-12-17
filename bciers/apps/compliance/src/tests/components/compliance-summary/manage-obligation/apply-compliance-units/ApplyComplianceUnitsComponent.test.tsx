@@ -199,7 +199,12 @@ describe("ApplyComplianceUnitsComponent", () => {
       screen.getByText(/total equivalent emission reduced/i),
     ).toBeVisible();
     expect(screen.getByText(/total equivalent value/i)).toBeVisible();
-    expect(screen.getByText(/outstanding balance/i)).toBeVisible();
+    expect(
+      screen.getByText(/each obligation's outstanding balance/i),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/outstanding balance after applying/i),
+    ).toBeVisible();
   });
 
   it("shows confirmation checkbox when trading name is loaded", async () => {
@@ -461,7 +466,7 @@ describe("ApplyComplianceUnitsComponent", () => {
       // Check warning message
       expect(
         screen.getByText(
-          /at least 50% of the compliance obligation must be met with monetary payment/i,
+          /the units selected exceed the remaining compliance-unit limit for this reporting year/i,
         ),
       ).toBeVisible();
     });
@@ -481,7 +486,7 @@ describe("ApplyComplianceUnitsComponent", () => {
       // Check info message for exact 50%
       expect(
         screen.getByText(
-          /the compliance units.*have reached 50% of the compliance obligation/i,
+          /you have reached the 50% compliance-unit limit for the total obligation for this reporting year/i,
         ),
       ).toBeVisible();
     });
