@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { Autocomplete, TextField } from "@mui/material";
+import type { AutocompleteInputChangeReason } from "@mui/material";
 import debounce from "lodash.debounce";
 import { actionHandler } from "@bciers/actions";
 import type { WidgetProps } from "@rjsf/utils";
@@ -32,7 +33,8 @@ const OperatorSearchWidget: React.FC<WidgetProps> = ({
   const { errors, setErrors } = useValidationErrors();
 
   const handleSelect = (_e: SyntheticEvent, option: string | null) => {
-    onChange(option);
+    // Clearing the field gives null, which fails the string type validation
+    onChange(option ?? undefined);
     setOptions([]);
     setIsSearchAttempted(false);
   };
@@ -74,13 +76,24 @@ const OperatorSearchWidget: React.FC<WidgetProps> = ({
     [formContext, setErrors],
   );
 
-  const debouncedOnInputChange = useMemo(
+  const debouncedFetchOperators = useMemo(
     () =>
-      debounce((_event: SyntheticEvent, val: string) => {
+      debounce((val: string) => {
         fetchOperators(val);
       }, 200),
     [fetchOperators],
   );
+
+  const handleInputChange = (
+    _e: SyntheticEvent,
+    val: string,
+    reason: AutocompleteInputChangeReason,
+  ) => {
+    // Only typing triggers a search; selecting an option also changes the input
+    if (reason !== "input") return;
+    onChange(val || undefined);
+    debouncedFetchOperators(val);
+  };
 
   const handleBlur = () => {
     setOptions([]);
@@ -106,19 +119,21 @@ const OperatorSearchWidget: React.FC<WidgetProps> = ({
       forcePopupIcon={false}
       disabled={disabled || readonly}
       autoHighlight
+      clearOnBlur={false}
       options={options}
+      value={value ?? null}
       sx={styles}
       noOptionsText={
         errorMessage || "No results found. Retry or create an operator."
       }
       open={
         Boolean(errorMessage) ||
-        (options.length > 0 && !options.includes(value as string)) ||
+        options.length > 0 ||
         (options.length === 0 && isSearchAttempted)
       }
       onChange={handleSelect}
       onBlur={handleBlur}
-      onInputChange={debouncedOnInputChange}
+      onInputChange={handleInputChange}
       renderInput={(params) => (
         <TextField
           {...params}

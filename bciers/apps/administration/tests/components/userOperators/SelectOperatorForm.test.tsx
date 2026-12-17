@@ -130,6 +130,54 @@ describe("Select Operator Form", () => {
       expect(mockPush).toHaveBeenCalledWith(urlPush);
     });
   });
+  it("keeps the entered legal name and shows the no results message when it does not exist", async () => {
+    const noResultsMessage = "No results found. Retry or create an operator.";
+    const searchField = screen.getByPlaceholderText(placeHolderLegalName);
+    actionHandler.mockResolvedValue([]);
+    await userEvent.type(searchField, "zzz");
+    expect(await screen.findByText(noResultsMessage)).toBeVisible();
+
+    await clickSubmitButton(buttonLegalName);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      noResultsMessage,
+    );
+    expect(searchField).toHaveValue("zzz");
+    expect(screen.queryByText(requiredLegalName)).not.toBeInTheDocument();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+  it("only shows the required field error when a legal name with no results is cleared", async () => {
+    const noResultsMessage = "No results found. Retry or create an operator.";
+    const searchField = screen.getByPlaceholderText(placeHolderLegalName);
+    actionHandler.mockResolvedValue([]);
+    await userEvent.type(searchField, "zzz");
+    await clickSubmitButton(buttonLegalName);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      noResultsMessage,
+    );
+
+    await userEvent.click(screen.getByLabelText("Clear"));
+    await clickSubmitButton(buttonLegalName);
+
+    await verifyRequiredOperator(requiredLegalName);
+    expect(screen.queryByText("Enter letters only")).not.toBeInTheDocument();
+    expect(screen.queryByText(noResultsMessage)).not.toBeInTheDocument();
+
+    // The form still accepts a new name after the errors
+    await userEvent.type(searchField, "yyy");
+    // Wait for the debounced search so it doesn't run during a later test
+    await waitFor(() => {
+      expect(actionHandler).toHaveBeenLastCalledWith(
+        "registration/operators/search?legal_name=yyy",
+        "GET",
+      );
+    });
+    await clickSubmitButton(buttonLegalName);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      noResultsMessage,
+    );
+    expect(searchField).toHaveValue("yyy");
+  });
   it("shows required field error when legal_name is not provided", async () => {
     // Initially, the form should render without any error messages
     await verifyNoRequiredField();
