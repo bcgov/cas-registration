@@ -147,7 +147,7 @@ describe("ApplyComplianceUnitsWidget", () => {
 
     expect(
       screen.getByText(
-        /you have reached the 50% compliance-unit limit for the total obligation for this reporting year\. any remaining obligation must be met with monetary payment\(s\)\./i,
+        /you have reached the maximum compliance units that can be applied to this obligation \(up to 50% of the total obligation for this reporting year\)\. any remaining balance must be met with monetary payment\(s\)\./i,
       ),
     ).toBeVisible();
   });
@@ -166,7 +166,7 @@ describe("ApplyComplianceUnitsWidget", () => {
 
     expect(
       screen.queryByText(
-        /you have reached the 50% compliance-unit limit for the total obligation for this reporting year\. any remaining obligation must be met with monetary payment\(s\)\./i,
+        /you have reached the maximum compliance units that can be applied to this obligation \(up to 50% of the total obligation for this reporting year\)\. any remaining balance must be met with monetary payment\(s\)\./i,
       ),
     ).not.toBeInTheDocument();
   });
