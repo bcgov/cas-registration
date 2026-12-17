@@ -19,10 +19,9 @@ const getComplianceLimitMessages = (
   ),
   EQUALS: (
     <AlertNote>
-      You have reached the maximum compliance units that can be applied to this
-      obligation (up to {limitPercent}% of the total obligation for this
-      reporting year). Any remaining balance must be met with monetary
-      payment(s).
+      You have reached the {limitPercent}% compliance-unit limit for the total
+      obligation for this reporting year. Any remaining obligation must be met
+      with monetary payment(s).
     </AlertNote>
   ),
   BELOW: null,

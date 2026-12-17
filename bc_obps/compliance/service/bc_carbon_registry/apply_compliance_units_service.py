@@ -10,7 +10,6 @@ from compliance.dataclass import (
     TransferComplianceUnitsPayload,
 )
 from compliance.models.compliance_obligation import ComplianceObligation
-from compliance.models.compliance_report import ComplianceReport
 from compliance.models.compliance_report_version import ComplianceReportVersion
 from compliance.models.elicensing_adjustment import ElicensingAdjustment
 from compliance.models.elicensing_line_item import ElicensingLineItem
@@ -28,7 +27,6 @@ from compliance.service.compliance_report_version_service import (
 from compliance.service.elicensing.elicensing_data_refresh_service import (
     ElicensingDataRefreshService,
 )
-from django.db import transaction
 from django.db.models import Sum
 
 bccr_account_service = BCCarbonRegistryAccountService()
@@ -441,25 +439,9 @@ class ApplyComplianceUnitsService:
             payload (Dict[str, Any]): Data including selected unit details, target compliance account ID,
                                       and the total equivalent value being applied.
 
-        The report row is locked for the duration of the transaction so concurrent applications
-        against different obligations of the same report cannot both consume the shared allowance.
-
         Raises:
             UserError: If any validation or transfer step fails.
         """
-        compliance_report_id = ComplianceReportVersion.objects.values_list(
-            "compliance_report_id", flat=True
-        ).get(id=compliance_report_version_id)
-        with transaction.atomic():
-            ComplianceReport.objects.select_for_update().get(id=compliance_report_id)
-            cls._apply_compliance_units_locked(
-                account_id, compliance_report_version_id, payload
-            )
-
-    @classmethod
-    def _apply_compliance_units_locked(
-        cls, account_id: str, compliance_report_version_id: int, payload: dict[str, Any]
-    ) -> None:
         # Validate holding account ownership first
         if (
             bccr_account_service.validate_holding_account_ownership(

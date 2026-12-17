@@ -486,7 +486,7 @@ describe("ApplyComplianceUnitsComponent", () => {
       // Check info message for exact 50%
       expect(
         screen.getByText(
-          /you have reached the maximum compliance units that can be applied to this obligation \(up to 50% of the total obligation for this reporting year\)/i,
+          /you have reached the 50% compliance-unit limit for the total obligation for this reporting year/i,
         ),
       ).toBeVisible();
     });
