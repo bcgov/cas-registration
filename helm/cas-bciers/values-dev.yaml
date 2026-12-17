@@ -119,17 +119,16 @@ dashboardFrontend:
     siteminderAuthUrl: https://logontest7.gov.bc.ca
 
 download-dags:
-  airflowEndpoint: https://cas-airflow-dev.apps.silver.devops.gov.bc.ca
+  enabled: false
 
 download-migration-test-dags:
-  airflowEndpoint: https://cas-airflow-dev.apps.silver.devops.gov.bc.ca
+  enabled: false
 
 download-migration-test-cleanup-dags:
-  airflowEndpoint: https://cas-airflow-dev.apps.silver.devops.gov.bc.ca
+  enabled: false
 
 download-database-reset-dag:
-  enabled: true
-  airflowEndpoint: https://cas-airflow-dev.apps.silver.devops.gov.bc.ca
+  enabled: false
 
 run-reset-data-dag-on-upgrade:
   enabled: true
