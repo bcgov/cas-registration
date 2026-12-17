@@ -52,11 +52,11 @@ function appendMissingFrontmatter(
     const templateMeta = template ?? "";
 
     if (h1Match) {
-      title = h1Match[1].trim().replace(/"/g, '\\"');
+      title = JSON.stringify(h1Match[1].trim());
       body = mdContent.slice(h1Match[0].length);
     }
 
-    return `---\ntitle: "${title}"\n${templateMeta}---\n\n${body}`;
+    return `---\ntitle: ${title}\n${templateMeta}---\n\n${body}`;
   }
 
   return mdContent;
