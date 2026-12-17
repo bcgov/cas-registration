@@ -34,7 +34,7 @@ jobs:
           path: docs-site
           node-version: 24.22.3
           package-manager: yarn@4.13.0
-          build-cmd: node sync-docs.js && yarn astro build && touch dist/.nojekyll
+          build-cmd: node copy-docs.ts && yarn astro build && touch dist/.nojekyll
 
       - name: Deploy to GitHub Pages
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445
