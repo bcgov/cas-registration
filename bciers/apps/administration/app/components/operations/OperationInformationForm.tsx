@@ -230,7 +230,9 @@ const OperationInformationForm = ({
             RegistrationPurposes.ELECTRICITY_IMPORT_OPERATION.valueOf(),
           ),
           status: confirmedFormData.status,
-          missing_representative_alert: isMissingRepresentative,
+          // Internal users can't edit the operation, so only external users see the alert
+          missing_representative_alert:
+            isMissingRepresentative && !role.includes("cas_"),
           ...fileWidgetContext,
         }}
       />
