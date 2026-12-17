@@ -134,12 +134,10 @@ export const operationFields = (isEIO: boolean, isReportingOnly: boolean) => [
   { label: "Registration purpose", key: FIELD_KEYS.registrationPurpose },
   { label: "NAICS code", key: FIELD_KEYS.naicsCode },
   { label: "BCGHG ID", key: "operation_bcghgid" },
-  ...(isEIO
+  ...(isEIO || isReportingOnly
     ? []
-    : [
-        { label: "BORO ID", key: FIELD_KEYS.boroId },
-        { label: "Reporting activities", key: "activities" },
-      ]),
+    : [{ label: "BORO ID", key: FIELD_KEYS.boroId }]),
+  ...(isEIO ? [] : [{ label: "Reporting activities", key: "activities" }]),
   ...(isEIO || isReportingOnly
     ? []
     : [{ label: "Regulated products", key: "regulated_products" }]),
