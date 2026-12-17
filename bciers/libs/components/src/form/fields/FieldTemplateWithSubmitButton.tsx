@@ -3,7 +3,6 @@
 import { FieldTemplateProps } from "@rjsf/utils";
 import SubmitButton from "@bciers/components/form/components/SubmitButton";
 import AlertIcon from "@bciers/components/icons/AlertIcon";
-import { CRA_BUSINESS_NUMBER_VALIDATION_ERROR } from "@bciers/utils/src/customTransformErrors";
 
 function FieldTemplateWithSubmitButton(props: Readonly<FieldTemplateProps>) {
   const {
@@ -19,7 +18,6 @@ function FieldTemplateWithSubmitButton(props: Readonly<FieldTemplateProps>) {
 
   const isErrors = rawErrors && rawErrors.length > 0;
   const error = rawErrors && rawErrors[0];
-  const isCraNumberError = error === CRA_BUSINESS_NUMBER_VALIDATION_ERROR;
 
   // UI Schema options
   const isLabel = uiSchema?.["ui:options"]?.label !== false;
@@ -33,9 +31,7 @@ function FieldTemplateWithSubmitButton(props: Readonly<FieldTemplateProps>) {
       >
         {isErrors && (
           <div
-            className={`hidden md:flex items-left text-red-500 text-sm w-fit absolute top-3.5 ${
-              isCraNumberError ? "left-[-320px]" : "left-[-200px]"
-            }`}
+            className="hidden md:flex items-left text-red-500 text-sm absolute top-3.5 right-full mr-3 whitespace-nowrap"
             role="alert"
           >
             <span>{error}</span>
