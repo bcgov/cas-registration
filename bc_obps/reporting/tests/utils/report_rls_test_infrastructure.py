@@ -43,7 +43,7 @@ class ReportRlsTestSetup:
             operator=self.approved_user_operator.operator,
             operation=operation,
             start_date="2009-01-01",
-            end_date="2012-12-31",
+            end_date="2013-01-01",
         )
         reporting_year_2010 = make_recipe(
             "reporting.tests.utils.reporting_year", reporting_year=2010
