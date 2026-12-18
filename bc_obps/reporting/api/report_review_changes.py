@@ -1,14 +1,15 @@
-from uuid import UUID
-
+from common.exceptions import UserError
 from common.service.error_service.custom_codes_4xx import custom_codes_4xx
 from django.http import HttpRequest
 from reporting.constants import EMISSIONS_REPORT_TAGS
 from reporting.schema.generic import Message
+from reporting.schema.report_review_changes import DiffDataSchema
 from reporting.service.report_version_service import ReportVersionService
 from reporting.service.review_changes_service.changes_detection import (
     compare_report_version_facility_hashes,
 )
 from reporting.service.review_changes_service.report_review_changes_service import (
+    MAX_DISPLAYED_CHANGED_FACILITY_REPORTS,
     ReportReviewChangesService,
 )
 
@@ -19,40 +20,8 @@ from .router import router
 
 
 @router.get(
-    "/report-version/{version_id}/show-diff",
-    response={200: list[UUID], custom_codes_4xx: Message},
-    tags=EMISSIONS_REPORT_TAGS,
-    description="Determines if the report should show a diff for the given report version.",
-)
-def get_report_should_show_diff(
-    request: HttpRequest, version_id: int
-) -> tuple[int, list[UUID]]:
-    """
-    Determines if the report should show a diff for the given report version.
-    """
-    current_version = ReportVersion.objects.get(id=version_id)
-    previous_version_id = (
-        ReportVersion.objects.filter(
-            report_id=current_version.report_id, id__lt=current_version.id
-        )
-        .order_by("-id")
-        .values_list("id", flat=True)
-        .first()
-    )
-
-    if not previous_version_id:
-        return 200, []
-
-    changed_facility_reports = compare_report_version_facility_hashes(
-        current_version.id, previous_version_id
-    )
-
-    return 200, list(changed_facility_reports)
-
-
-@router.get(
     "/report-version/{version_id}/diff-data",
-    response={200: dict, custom_codes_4xx: Message},
+    response={200: DiffDataSchema, custom_codes_4xx: Message},
     tags=EMISSIONS_REPORT_TAGS,
     description="Fetch serialized data for the given report version and its latest previous version for the same report_id.",
     auth=approved_industry_user_report_version_composite_auth,
@@ -78,8 +47,16 @@ def get_report_version_diff_data(
     )
 
     if not previous_version_id:
+        raise UserError("No previous report version found for the given report_id.")
+
+    changed_facility_count = len(
+        compare_report_version_facility_hashes(current_version.id, previous_version_id)
+    )
+
+    if changed_facility_count > MAX_DISPLAYED_CHANGED_FACILITY_REPORTS:
         return 200, {
-            "message": "No previous report version found for the given report_id."
+            "changed_facility_count": changed_facility_count,
+            "facility_changes_exceed_limit": True,
         }
 
     previous_version = ReportVersionService.fetch_full_report_version(
