@@ -13,6 +13,7 @@ from model_bakery.baker import make_recipe, seq
 from registration.models.activity import Activity
 from registration.models.operation import Operation
 from reporting.models.facility_report import FacilityReport
+from reporting.models.report_product import ReportProduct
 from reporting.models.report_version import ReportVersion
 from reporting.service.report_supplementary_version_service.report_supplementary_version_service import (
     ReportSupplementaryVersionService,
@@ -173,6 +174,13 @@ class TestChangesDetection:
         changed.facility_name = "changed!"
         changed.save()
 
+        changed_2: FacilityReport = FacilityReport.objects.filter(
+            report_version_id=v2_id
+        )[2]
+        rp = ReportProduct.objects.filter(facility_report=changed_2).first()
+        rp.annual_production = 12345678.9
+        rp.save()
+
         assert changes_detection.compare_report_version_facility_hashes(
             v1_id, v2_id
-        ) == {changed.facility.id}
+        ) == {changed.facility.id, changed_2.facility.id}
