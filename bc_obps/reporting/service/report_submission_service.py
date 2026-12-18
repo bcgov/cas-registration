@@ -2,6 +2,7 @@ from uuid import UUID
 
 from common.lib import pgtrigger
 from django.db import transaction
+from registration.models import Operation
 from reporting.models.report_version import ReportVersion
 from reporting.service.compliance_service import ComplianceService
 from reporting.service.exceptions import ReportValidationException
@@ -32,8 +33,6 @@ class ReportSubmissionService:
             version_id=version_id, tag=ValidationTags.ON_SUBMIT
         )
 
-        is_regulated_operation = report_version.report.operation.is_regulated_operation
-
         if validation_result:
             raise ReportValidationException(validation_result)
 
@@ -47,7 +46,11 @@ class ReportSubmissionService:
             ).update(is_latest_submitted=False)
 
         # Save the compliance data for regulated operations (unregulated operations do not have compliance data)
-        if is_regulated_operation:
+        if report_version.report_operation.registration_purpose in [
+            Operation.Purposes.OBPS_REGULATED_OPERATION,
+            Operation.Purposes.OPTED_IN_OPERATION,
+            Operation.Purposes.NEW_ENTRANT_OPERATION,
+        ]:
             ComplianceService.save_compliance_data(version_id)
 
         # Set the new version as lastest submitted

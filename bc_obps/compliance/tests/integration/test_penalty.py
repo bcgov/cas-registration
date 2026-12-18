@@ -132,6 +132,10 @@ class TestPenalty(ComplianceIntegrationTestBase):
             report=self.report,
         )
         make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=self.supplementary_report_version,
+        )
+        make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             report_version=self.supplementary_report_version,
             excess_emissions=new_excess_emissions,
