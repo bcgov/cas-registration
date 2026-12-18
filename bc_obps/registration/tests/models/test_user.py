@@ -652,6 +652,7 @@ class UserRlsTest(BaseTestCase):
                 "cas_director",
                 "cas_view_only",
                 "cas_admin",
+                "cas_pending",
             ]:
                 set_role_statement = f"set role {role}"
                 cursor.execute(set_role_statement)

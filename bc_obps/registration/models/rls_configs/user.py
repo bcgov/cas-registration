@@ -76,6 +76,11 @@ class Rls:
             {RlsOperations.INSERT.value: using_statement},
             {RlsOperations.UPDATE.value: using_statement},
         ],
+        RlsRoles.CAS_PENDING: [
+            {RlsOperations.SELECT.value: "true"},
+            {RlsOperations.INSERT.value: using_statement},
+            {RlsOperations.UPDATE.value: using_statement},
+        ],
     }
 
     role_policy_mapping = generate_policy_mapping(
