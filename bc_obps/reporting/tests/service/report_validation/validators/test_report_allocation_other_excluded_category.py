@@ -44,16 +44,16 @@ class TestReportAllocationOtherExcludedCategoryValidator:
         )
 
     def assert_error(
-        self, errors: dict[str, ReportValidationError], category: EmissionCategory
+        self, errors: dict[str, ReportValidationError], *categories: EmissionCategory
     ) -> None:
         error = errors[
-            f"og_np_nc_allocation_mismatch_{self.facility_report.facility_id}_{category.category_name}"
+            f"og_np_nc_allocation_mismatch_{self.facility_report.facility_id}"
         ]
         assert error.key == ReportValidationErrorKey.OG_NP_NC_ALLOCATION_MISMATCH
         assert error.severity == Severity.WARNING
         assert (
             error.message
-            == f"For the emission category '{category.category_name}', emissions allocated to "
+            == f"For the emission categories: {', '.join(c.category_name for c in categories)}, emissions allocated to "
             "unregulated products exceed the emissions reported under the 'other_excluded' category."
         )
         assert error.context.facility_id == self.facility_report.facility_id
@@ -220,9 +220,8 @@ class TestReportAllocationOtherExcludedCategoryValidator:
         )
 
         errors = self.validator_under_test.validate(self.report_version)
-        assert len(errors.keys()) == 2
-        self.assert_error(errors, self.included_cats[0])
-        self.assert_error(errors, self.included_cats[1])
+        assert len(errors.keys()) == 1
+        self.assert_error(errors, self.included_cats[0], self.included_cats[1])
 
     def test_ignores_allocations_to_fat_oil_grease_product(self):
         make_recipe(
