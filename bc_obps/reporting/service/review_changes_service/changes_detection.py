@@ -74,7 +74,8 @@ def compare_report_version_facility_hashes(
     report_version_a: int, report_version_b: int
 ) -> set[UUID]:
     """
-    Compares the facility reports between the two provided report versions.
+    Quickly compares facility report differences between the two provided report versions,
+    by computing hash values of their fields.
 
     returns:
       a set of facility IDs (UUID) where the report data is different. If no
