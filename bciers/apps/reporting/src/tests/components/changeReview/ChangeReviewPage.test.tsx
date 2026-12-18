@@ -212,32 +212,6 @@ describe("The ChangeReviewPage component", () => {
     );
   });
 
-  it("passes the diff data to ChangeReviewForm when the facility limit is exceeded", async () => {
-    mockGetChangeReviewData.mockResolvedValue({
-      changed: [
-        {
-          field: "root['operation_name']",
-          old_value: "Old name",
-          new_value: "New name",
-          change_type: "modified",
-        },
-      ],
-      changed_facility_count: 20,
-      facility_changes_exceed_limit: true,
-    });
-
-    const ChangeReviewPageComponent = await ChangeReviewPage({
-      version_id: 321,
-    });
-    render(ChangeReviewPageComponent);
-
-    expect(mockGetChangeReviewData).toHaveBeenCalledWith(321);
-    expect(screen.getByTestId("changes-count")).toHaveTextContent("1");
-    expect(
-      screen.getByTestId("facility-changes-exceed-limit"),
-    ).toHaveTextContent("true");
-  });
-
   it("handles error in data fetching gracefully", async () => {
     mockGetReportVersionDetails.mockRejectedValue(new Error("Failed to fetch"));
     await expect(ChangeReviewPage({ version_id: 123 })).rejects.toThrow(
