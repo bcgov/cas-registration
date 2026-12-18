@@ -124,7 +124,7 @@ function InlineFieldTemplate({
           {children}
         </div>
         {resolvedUnit && (
-          <div className="relative flex items-center ml-2 text-bc-bg-blue w-auto whitespace-nowrap">
+          <div className="relative flex items-center ml-2 text-bc-bg-blue w-auto whitespace-nowrap lg:max-w-4/12 lg:whitespace-normal">
             <p>{resolvedUnit}</p>
           </div>
         )}
