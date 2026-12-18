@@ -32,19 +32,19 @@ function ReviewChangesSection({
 }>) {
   const { changed, facility_changes_exceed_limit } = use(changesData);
 
+  if (facility_changes_exceed_limit)
+    return (
+      <AlertNote alertType="ALERT">
+        The number of facility reports changed exceeds the maximum amount that
+        can be displayed. Please refer to the final review page.
+      </AlertNote>
+    );
+
   return (
-    <>
-      {facility_changes_exceed_limit && (
-        <AlertNote alertType="ALERT">
-          The number of facility reports changed exceeds the maximum amount that
-          can be displayed. Please refer to the final review page.
-        </AlertNote>
-      )}
-      <ReviewChanges
-        changes={changed}
-        registrationPurpose={registrationPurpose}
-      />
-    </>
+    <ReviewChanges
+      changes={changed}
+      registrationPurpose={registrationPurpose}
+    />
   );
 }
 
