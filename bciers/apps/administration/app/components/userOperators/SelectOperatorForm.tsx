@@ -22,11 +22,13 @@ export default function SelectOperatorForm() {
     // Reset previous errors on new submission
     setErrors(undefined);
 
-    const queryParam = `?${data.formData?.search_type}=${
+    const searchValue =
       data.formData?.[
         data.formData?.search_type as keyof SelectOperatorFormData
-      ]
-    }`;
+      ] ?? "";
+    const queryParam = `?${data.formData?.search_type}=${encodeURIComponent(
+      searchValue,
+    )}`;
 
     try {
       const response = await actionHandler(
@@ -46,6 +48,12 @@ export default function SelectOperatorForm() {
       } else if (response && response.id) {
         operatorId = response.id;
         operatorLegalName = response.legal_name;
+      } else if (data.formData?.search_type === "legal_name") {
+        setClientError(
+          "No results found. Retry or create an operator.",
+          setErrors,
+        );
+        return;
       } else {
         const message = "Unexpected response format from server.";
         setClientError(message, setErrors);
@@ -66,6 +74,7 @@ export default function SelectOperatorForm() {
         <Form
           formContext={{ endpoint: "registration/operators/search" }}
           schema={selectOperatorSchema}
+          onChange={() => setErrors(undefined)}
           onSubmit={handleSubmit}
           uiSchema={selectOperatorUiSchema}
           className="mx-auto"
