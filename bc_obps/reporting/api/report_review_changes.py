@@ -51,8 +51,6 @@ def get_report_version_diff_data(
     current_data = ReviewChangesVersionSchema.from_orm(current_version).dict()
     previous_data = ReviewChangesVersionSchema.from_orm(previous_version).dict()
 
-    changed = ReportReviewChangesService.get_report_version_diff_changes(
+    return 200, ReportReviewChangesService.get_report_version_diff_summary(
         previous_data, current_data
     )
-
-    return 200, {"changed": changed}
