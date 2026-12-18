@@ -1195,7 +1195,34 @@ describe("the OperationInformationForm component", () => {
     ).toBeVisible();
   });
 
+  it("should not show the missing operation representative alert to internal users", async () => {
+    useSessionRole.mockReturnValue(FrontEndRoles.CAS_DIRECTOR);
+    const createdFormSchema =
+      await createAdministrationOperationInformationSchema(
+        formData.registration_purpose,
+        OperationStatus.REGISTERED,
+      );
+    const uiSchema = await createAdministrationOperationInformationUiSchema();
+    render(
+      <OperationInformationForm
+        uiSchema={uiSchema}
+        eioSchema={testSchema}
+        generalSchema={createdFormSchema}
+        formData={{
+          ...formData,
+          status: OperationStatus.REGISTERED,
+        }}
+        schema={createdFormSchema}
+        operationId={operationId}
+      />,
+    );
+    expect(
+      screen.queryByText(/Please select an operation representative/i),
+    ).not.toBeInTheDocument();
+  });
+
   it("displays the operation representative error with a link to Contacts", async () => {
+    useSessionRole.mockReturnValue(FrontEndRoles.INDUSTRY_USER_ADMIN);
     const errorMessage =
       "The contact Bart Banker - incomplete address is missing address information. Please return to Contacts and fill in their address information before assigning them as an Operation Representative here.";
     actionHandler.mockResolvedValueOnce({
