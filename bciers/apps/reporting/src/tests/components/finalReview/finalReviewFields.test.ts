@@ -181,31 +181,36 @@ describe("complianceSummaryFields", () => {
 });
 
 describe("operationFields", () => {
-  it("includes regulated_products when not EIO and not reporting only", () => {
+  it("includes regulated_products and BORO ID when not EIO and not reporting only", () => {
     const fields = operationFields(false, false);
     const fieldKeys = fields
       .filter((f: any) => f.key !== undefined)
       .map((f: any) => f.key);
 
     expect(fieldKeys).toContain("regulated_products");
+    expect(fieldKeys).toContain("bc_obps_regulated_operation_id");
   });
 
-  it("excludes regulated_products when EIO", () => {
+  it("excludes regulated_products, BORO ID and activities when EIO", () => {
     const fields = operationFields(true, false);
     const fieldKeys = fields
       .filter((f: any) => f.key !== undefined)
       .map((f: any) => f.key);
 
     expect(fieldKeys).not.toContain("regulated_products");
+    expect(fieldKeys).not.toContain("bc_obps_regulated_operation_id");
+    expect(fieldKeys).not.toContain("activities");
   });
 
-  it("excludes regulated_products when reporting only", () => {
+  it("excludes regulated_products and BORO ID when reporting only", () => {
     const fields = operationFields(false, true);
     const fieldKeys = fields
       .filter((f: any) => f.key !== undefined)
       .map((f: any) => f.key);
 
     expect(fieldKeys).not.toContain("regulated_products");
+    expect(fieldKeys).not.toContain("bc_obps_regulated_operation_id");
+    expect(fieldKeys).toContain("activities");
   });
 
   it("excludes regulated_products when both EIO and reporting only", () => {
