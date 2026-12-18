@@ -169,6 +169,14 @@ class TestIsFalsePositiveProductChange:
 
         assert _is_false_positive_product_change(change) is False
 
+    def test_returns_false_when_values_have_no_products(self):
+        change = {
+            "old_value": {"fuelType": {"fuelName": "Acetylene"}},
+            "new_value": {"fuelType": {"fuelName": "E-waste"}},
+        }
+
+        assert _is_false_positive_product_change(change) is False
+
 
 class TestReportReviewChangesService:
     def test_get_report_version_diff_changes_success(

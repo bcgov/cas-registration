@@ -212,18 +212,25 @@ export const getChangeValue = (change: ChangeItem) => {
 /**
  * Renders a leaf node whose value is an object (e.g. an entire emission category).
  * Shows the label with an added/removed badge, then the object's fields indented below.
+ * For a modified object, the old object is shown struck through above the new one.
  */
 export const ObjectLeafNode: React.FC<{
   label: string;
   changeType: string;
   value: object;
-}> = ({ label, changeType, value }) => (
+  oldValue?: object;
+}> = ({ label, changeType, value, oldValue }) => (
   <Box className="mb-2">
     <Typography className="font-semibold text-bc-bg-blue text-[0.9rem] flex items-center gap-2">
       {label}
       {changeType === "added" && <StatusLabel type="added" />}
       {changeType === "removed" && <StatusLabel type="removed" />}
     </Typography>
+    {oldValue && (
+      <Box className={`ml-4 ${dataCardClasses}`}>
+        {renderActivityObject(oldValue, "", true)}
+      </Box>
+    )}
     <Box className={`ml-4 ${dataCardClasses}`}>
       {renderActivityObject(value, "", changeType === "removed")}
     </Box>
@@ -337,15 +344,25 @@ export const renderDiffTree = (items: SegmentedChange[]): React.ReactNode => {
           const value = getChangeValue(change);
 
           // Object value → show all its sub-fields in a card
-          if (value && typeof value === "object")
+          if (value && typeof value === "object") {
+            const oldValue =
+              (change as any).oldValue ?? (change as any).old_value;
             return (
               <ObjectLeafNode
                 key={key}
                 label={label}
                 changeType={change.change_type}
                 value={value}
+                oldValue={
+                  change.change_type === "modified" &&
+                  oldValue &&
+                  typeof oldValue === "object"
+                    ? oldValue
+                    : undefined
+                }
               />
             );
+          }
 
           // Scalar value → standard change row
           return (
