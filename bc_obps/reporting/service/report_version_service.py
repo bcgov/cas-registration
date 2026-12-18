@@ -23,7 +23,9 @@ from reporting.models.report import Report
 from reporting.models.report_operation import ReportOperation
 from reporting.models.report_product import ReportProduct
 from reporting.service.report_product_service import ReportProductService
+from reporting.service.reporting_year_service import ReportingYearService
 from reporting.utils import CONTACT_HAS_COMPLETE_ADDRESS
+from rls.utils.manager import RlsManager
 
 
 @dataclass
@@ -159,9 +161,24 @@ class ReportVersionService:
     def delete_report_version(report_version_id: int) -> bool:
         """
         Deletes report version with the given report_version_id
+        If this was the only version of a past-year report (a draft that was never submitted), the report is also deleted,
+        so the operation can be reported on again from the Previous Reporting Years grid.
         Returns True if deletion is successful, False otherwise.
         """
+        report_id = (
+            ReportVersion.objects.filter(id=report_version_id)
+            .values_list("report_id", flat=True)
+            .first()
+        )
         deleted, _ = ReportVersion.objects.filter(id=report_version_id).delete()
+        if (
+            report_id is not None
+            and not ReportVersion.objects.filter(report_id=report_id).exists()
+        ):
+            with RlsManager.bypass_rls():
+                Report.objects.filter(id=report_id).exclude(
+                    reporting_year_id=ReportingYearService.get_current_reporting_year().reporting_year
+                ).delete()
         return deleted > 0
 
     @staticmethod
@@ -173,7 +190,7 @@ class ReportVersionService:
         if report_version.report_type == new_report_type:
             return report_version
 
-        ReportVersionService.delete_report_version(report_version.id)
+        report_version.delete()
         new_report_version = ReportVersionService.create_report_version(
             report_version.report, new_report_type
         )
