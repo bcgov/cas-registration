@@ -68,16 +68,6 @@ spec:
           requests:
             storage: 3000Mi
         storageClassName: netapp-block-standard
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 1
-              podAffinityTerm:
-                topologyKey: kubernetes.io/hostname
-                labelSelector:
-                  matchLabels:
-                    postgres-operator.crunchydata.com/cluster: {{ template "cas-obps-postgres-migration-test.fullname" . }}
-                    postgres-operator.crunchydata.com/instance-set: pgha1
 
   backups:
     pgbackrest:
