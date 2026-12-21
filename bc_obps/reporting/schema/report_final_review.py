@@ -415,12 +415,15 @@ class FacilityReportSchema(ModelSchema):
 
     @staticmethod
     def resolve_report_products(obj: FacilityReport) -> dict[str, ReportProduct]:
-        products = obj.report_products.filter(product__is_regulated=True)
-        return {product.product.name: product for product in products}
+        return {
+            report_product.product.name: report_product
+            for report_product in obj.report_products.all()
+            if report_product.product.is_regulated
+        }
 
     @staticmethod
     def resolve_emission_summary(obj: FacilityReport) -> Any | None:
-        return EmissionCategoryService.get_facility_emission_summary_form_data(obj.id)
+        return EmissionCategoryService.get_facility_emission_summary_form_data(obj)
 
     @staticmethod
     def resolve_report_emission_allocation(

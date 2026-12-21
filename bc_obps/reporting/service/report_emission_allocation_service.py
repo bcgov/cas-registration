@@ -69,14 +69,15 @@ class ReportEmissionAllocationService:
         report_version_id: int, facility_id: UUID
     ) -> ReportEmissionAllocationData:
         # Step 1: Get the facility report ID
-        facility_report_id = FacilityReport.objects.get(
+        facility_report = FacilityReport.objects.get(
             report_version_id=report_version_id, facility_id=facility_id
-        ).pk
+        )
+        facility_report_id = facility_report.id
 
         # Step 2: Fetch all emission category totals
         all_emission_categories_totals = (
             ReportEmissionAllocationService.get_emission_category_totals_with_ids(
-                facility_report_id
+                facility_report
             )
         )
 
@@ -271,7 +272,7 @@ class ReportEmissionAllocationService:
         )
 
     @staticmethod
-    def get_emission_category_totals_with_ids(facility_report_id: int) -> dict:
+    def get_emission_category_totals_with_ids(facility_report: FacilityReport) -> dict:
         """
         Gets the total emissions for each emission category for the given facility report and includes the category type and id.
 
@@ -286,7 +287,7 @@ class ReportEmissionAllocationService:
         for category in emission_categories:
             emission_total = (
                 EmissionCategoryService.get_total_emissions_by_emission_category(
-                    facility_report_id, category.pk
+                    facility_report, category.pk
                 )
             )
             emission_categories_totals[category.pk] = {

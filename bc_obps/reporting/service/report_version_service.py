@@ -22,6 +22,7 @@ from reporting.models import (
 from reporting.models.report import Report
 from reporting.models.report_operation import ReportOperation
 from reporting.models.report_product import ReportProduct
+from reporting.models.report_raw_activity_data import ReportRawActivityData
 from reporting.service.report_product_service import ReportProductService
 from reporting.service.reporting_year_service import ReportingYearService
 from reporting.utils import CONTACT_HAS_COMPLETE_ADDRESS
@@ -238,13 +239,6 @@ class ReportVersionService:
         Returns:
             ReportVersion: The ReportVersion with selected related objects prefetched.
         """
-        # Get operation_type in a single lightweight query
-
-        operation_type = (
-            ReportVersion.objects.select_related("report_operation")
-            .values_list("report_operation__operation_type", flat=True)
-            .get(id=version_id)
-        )
         # Build prefetches
         prefetches: list[str | Prefetch[Any, Any, Any]] = [
             "report_electricity_import_data",
@@ -252,13 +246,14 @@ class ReportVersionService:
             "report_compliance_summary",
             "report_operation_representatives",
             Prefetch(
-                "report_non_attributable_emissions",
+                "facility_reports__reportnonattributableemissions_records",
                 queryset=ReportNonAttributableEmissions.objects.select_related(
                     "emission_category"
-                ).prefetch_related("gas_type"),
+                ),
             ),
+            "facility_reports__reportnonattributableemissions_records__gas_type",
             Prefetch(
-                "report_products",
+                "facility_reports__report_products",
                 queryset=ReportProduct.objects.select_related("product"),
             ),
             Prefetch(
@@ -269,30 +264,22 @@ class ReportVersionService:
                 "report_operation__regulated_products",
                 queryset=RegulatedProduct.objects.order_by("name"),
             ),
+            "facility_reports",
+            Prefetch(
+                "facility_reports__reportactivity_records",
+                queryset=ReportActivity.objects.select_related(
+                    "activity", "activity_base_schema"
+                ),
+            ),
+            "facility_reports__reportactivity_records__reportsourcetype_records",
+            "facility_reports__reportactivity_records__reportsourcetype_records__reportemission_records",
+            "facility_reports__reportactivity_records__reportsourcetype_records__reportemission_records__emission_categories",
+            "facility_reports__reportemissionallocation_records",
+            Prefetch(
+                "facility_reports__reportrawactivitydata_records",
+                queryset=ReportRawActivityData.objects.select_related("activity"),
+            ),
         ]
-        if operation_type == Operation.Types.LFO and not prefetch_full_facility_report:
-            prefetches.append(
-                Prefetch(
-                    "facility_reports",
-                    queryset=FacilityReport.objects.only(
-                        "facility_id", "facility_name"
-                    ),
-                )
-            )
-        elif operation_type != Operation.Types.EIO:
-            prefetches.append(
-                Prefetch(
-                    "facility_reports",
-                    queryset=FacilityReport.objects.prefetch_related(
-                        Prefetch(
-                            "reportactivity_records",
-                            queryset=ReportActivity.objects.select_related(
-                                "activity", "activity_base_schema"
-                            ),
-                        ),
-                    ),
-                )
-            )
         report_version: ReportVersion = (
             ReportVersion.objects.select_related(
                 "report_operation",
