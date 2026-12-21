@@ -33,6 +33,11 @@ spec:
             items:
               - key: credentials.json
                 path: gcs-key.json
+      resources:
+        requests:
+          cpu: 300m
+          memory: 256Mi
+      options: ["--process-max=2"]
       repo:
         name: repo1
         gcs:
@@ -49,9 +54,6 @@ spec:
         requests:
           cpu: 50m
           memory: 128Mi
-        limits:
-          cpu: 200m
-          memory: 256Mi
       sidecars:
         # this stuff is for the "replication-cert-copy" container in the "obps-postgres-pgha1" set of pods
         replicaCertCopy:
