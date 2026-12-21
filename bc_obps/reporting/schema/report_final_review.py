@@ -429,9 +429,7 @@ class FacilityReportSchema(ModelSchema):
     def resolve_report_emission_allocation(
         obj: FacilityReport,
     ) -> ReportEmissionAllocationData:
-        return ReportEmissionAllocationService.get_emission_allocation_data(
-            obj.report_version.pk, obj.facility.pk
-        )
+        return ReportEmissionAllocationService.get_emission_allocation_data(obj)
 
     class Meta:
         model = FacilityReport

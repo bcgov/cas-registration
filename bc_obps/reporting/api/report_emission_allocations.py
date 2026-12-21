@@ -8,6 +8,7 @@ from reporting.api.permissions import (
     approved_industry_user_report_version_composite_auth,
 )
 from reporting.constants import EMISSIONS_REPORT_TAGS
+from reporting.models.facility_report import FacilityReport
 from reporting.schema.generic import Message
 from reporting.schema.report_emission_allocation import (
     ReportEmissionAllocationSchemaOut,
@@ -32,9 +33,11 @@ from .router import router
 def get_emission_allocations(
     request: HttpRequest, version_id: int, facility_id: UUID
 ) -> tuple[Literal[200], ReportEmissionAllocationData]:
-    # Delegate the responsibility to the service
+    facility_report = FacilityReport.objects.get(
+        report_version_id=version_id, facility_id=facility_id
+    )
     response_data = ReportEmissionAllocationService.get_emission_allocation_data(
-        version_id, facility_id
+        facility_report
     )
     return 200, response_data
 
