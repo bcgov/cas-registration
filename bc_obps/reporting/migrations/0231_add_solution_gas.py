@@ -16,7 +16,7 @@ def reverse_add_solution_gas(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('reporting', '0228_thread_fk_from_facility_to_facility_report'),
+        ('reporting', '0230_V5_26_2'),
     ]
 
     operations = [migrations.RunPython(add_solution_gas, reverse_add_solution_gas)]
