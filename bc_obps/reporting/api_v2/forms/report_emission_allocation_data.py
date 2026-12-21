@@ -12,6 +12,7 @@ from reporting.api.permissions import (
 from reporting.api_v2.forms.form_response_builder import FormResponseBuilder
 from reporting.api_v2.forms.form_schema import ReportingFormSchema
 from reporting.constants import EMISSIONS_REPORT_TAGS
+from reporting.models.facility_report import FacilityReport
 from reporting.schema.activity import FacilityReportActivityDataOut
 from reporting.schema.generic import Message
 from reporting.schema.report_emission_allocation import (
@@ -46,10 +47,11 @@ class EmissionAllocationFormPayloadSchema(Schema):
 def get_emission_allocation_form_data(
     request: HttpRequest, version_id: int, facility_id: UUID
 ) -> tuple[Literal[200], dict]:
+    facility_report = FacilityReport.objects.get(
+        report_version_id=version_id, facility_id=facility_id
+    )
     emission_allocation_data = (
-        ReportEmissionAllocationService.get_emission_allocation_data(
-            version_id, facility_id
-        )
+        ReportEmissionAllocationService.get_emission_allocation_data(facility_report)
     )
 
     facility_report_activities = FacilityReportService.get_activity_ids_for_facility(

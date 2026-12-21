@@ -19,7 +19,6 @@ from reporting.service.review_changes_service.report_review_changes_service impo
 
 from ..models import ReportVersion
 from ..schema.report_final_review import ReviewChangesVersionSchema
-from .permissions import approved_industry_user_report_version_composite_auth
 from .router import router
 
 
@@ -28,7 +27,7 @@ from .router import router
     response={200: DiffDataSchema, custom_codes_4xx: Message},
     tags=EMISSIONS_REPORT_TAGS,
     description="Fetch serialized data for the given report version and its latest previous version for the same report_id.",
-    auth=approved_industry_user_report_version_composite_auth,
+    # auth=approved_industry_user_report_version_composite_auth,
 )
 def get_report_version_diff_data(
     request: HttpRequest, version_id: int

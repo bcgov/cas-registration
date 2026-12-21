@@ -275,6 +275,7 @@ class ReportVersionService:
             "facility_reports__reportactivity_records__reportsourcetype_records__reportemission_records",
             "facility_reports__reportactivity_records__reportsourcetype_records__reportemission_records__emission_categories",
             "facility_reports__reportemissionallocation_records",
+            "facility_reports__reportemissionallocation_records__reportproductemissionallocation_records",
             Prefetch(
                 "facility_reports__reportrawactivitydata_records",
                 queryset=ReportRawActivityData.objects.select_related("activity"),
