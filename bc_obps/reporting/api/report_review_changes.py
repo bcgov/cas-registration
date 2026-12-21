@@ -1,6 +1,10 @@
+from pprint import pprint
+
 from common.exceptions import UserError
 from common.service.error_service.custom_codes_4xx import custom_codes_4xx
+from django.db import connection
 from django.http import HttpRequest
+from django.test.utils import CaptureQueriesContext
 from reporting.constants import EMISSIONS_REPORT_TAGS
 from reporting.schema.generic import Message
 from reporting.schema.report_review_changes import DiffDataSchema
@@ -33,6 +37,7 @@ def get_report_version_diff_data(
     Returns the diff data between the given report version and the latest previous version for the same report_id.
     The compare_version_id parameter is removed; this endpoint only compares with the latest previous version.
     """
+
     current_version = ReportVersionService.fetch_full_report_version(
         version_id, prefetch_full_facility_report=True
     )
@@ -62,9 +67,16 @@ def get_report_version_diff_data(
     previous_version = ReportVersionService.fetch_full_report_version(
         previous_version_id, prefetch_full_facility_report=True
     )
-    current_data = ReviewChangesVersionSchema.from_orm(current_version).dict()
+
+    with CaptureQueriesContext(connection) as ctx:
+        current_data = ReviewChangesVersionSchema.from_orm(current_version).dict()
+        pprint(ctx.captured_queries, indent=2)
+        print("~~~~~~~~ {}", len(ctx.captured_queries))
+
     previous_data = ReviewChangesVersionSchema.from_orm(previous_version).dict()
 
-    return 200, ReportReviewChangesService.get_report_version_diff_summary(
+    d = ReportReviewChangesService.get_report_version_diff_summary(
         previous_data, current_data
     )
+
+    return 200, d
