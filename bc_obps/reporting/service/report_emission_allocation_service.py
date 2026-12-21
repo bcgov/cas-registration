@@ -16,7 +16,6 @@ from reporting.schema.report_emission_allocation import (
     ReportEmissionAllocationsSchemaIn,
 )
 from reporting.service.emission_category_service import EmissionCategoryService
-from reporting.service.report_product_service import ReportProductService
 
 
 @dataclass
@@ -82,6 +81,7 @@ class ReportEmissionAllocationService:
         report_emission_allocations = (
             facility_report.reportemissionallocation_records.all()
         )
+
         report_emission_allocation = (
             report_emission_allocations[0] if report_emission_allocations else None
         )
@@ -99,6 +99,7 @@ class ReportEmissionAllocationService:
             )
 
             allocation_methodology = report_emission_allocation.allocation_methodology
+
             if (
                 report_emission_allocation.allocation_other_methodology_description
                 is not None
@@ -121,10 +122,15 @@ class ReportEmissionAllocationService:
             # Build product data
             products = []
             for rp in report_products:
-                product_emission = report_product_emission_allocations.filter(
-                    report_product_id=rp.id,
-                    emission_category__category_name=data["category_name"],
-                ).first()
+                product_emissions = [
+                    prod_em_alloc
+                    for prod_em_alloc in report_product_emission_allocations
+                    if prod_em_alloc.report_product_id == rp.id
+                    and prod_em_alloc.emission_category.category_name
+                    == data["category_name"]
+                ]
+                product_emission = product_emissions[0] if product_emissions else None
+
                 product = ReportProductEmissionAllocationData(
                     report_product_id=rp.pk,
                     product_name=rp.product.name,
@@ -145,12 +151,15 @@ class ReportEmissionAllocationService:
             report_product_emission_allocations_data.append(emissions_total)
 
         # Step 6: Assess whether we're missing some products
-        allowed_product_ids = set(
-            ReportProductService.get_allowed_products(
-                facility_report.report_version_id
-            ).values_list("id", flat=True)
-        )
-        reported_product_ids = set(report_products.values_list("product_id", flat=True))
+        allowed_product_ids = {
+            p
+            for p in facility_report.report_version.report_operation.regulated_products.all()
+            if p.is_regulated
+        }
+
+        reported_product_ids = {
+            report_product.product_id for report_product in report_products
+        }
         has_missing_products = allowed_product_ids != reported_product_ids
 
         return ReportEmissionAllocationData(

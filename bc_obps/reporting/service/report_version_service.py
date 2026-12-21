@@ -22,6 +22,9 @@ from reporting.models import (
 from reporting.models.report import Report
 from reporting.models.report_operation import ReportOperation
 from reporting.models.report_product import ReportProduct
+from reporting.models.report_product_emission_allocation import (
+    ReportProductEmissionAllocation,
+)
 from reporting.models.report_raw_activity_data import ReportRawActivityData
 from reporting.service.report_product_service import ReportProductService
 from reporting.service.reporting_year_service import ReportingYearService
@@ -275,7 +278,12 @@ class ReportVersionService:
             "facility_reports__reportactivity_records__reportsourcetype_records__reportemission_records",
             "facility_reports__reportactivity_records__reportsourcetype_records__reportemission_records__emission_categories",
             "facility_reports__reportemissionallocation_records",
-            "facility_reports__reportemissionallocation_records__reportproductemissionallocation_records",
+            Prefetch(
+                "facility_reports__reportemissionallocation_records__reportproductemissionallocation_records",
+                queryset=ReportProductEmissionAllocation.objects.select_related(
+                    "emission_category"
+                ),
+            ),
             Prefetch(
                 "facility_reports__reportrawactivitydata_records",
                 queryset=ReportRawActivityData.objects.select_related("activity"),
