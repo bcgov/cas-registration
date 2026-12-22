@@ -244,10 +244,10 @@ class ReportVersionService:
         """
         # Build prefetches
         prefetches: list[str | Prefetch[Any, Any, Any]] = [
+            "report__report_versions",
             "report_electricity_import_data",
             "report_new_entrant",
             "report_compliance_summary",
-            "report_operation_representatives",
             Prefetch(
                 "facility_reports__reportnonattributableemissions_records",
                 queryset=ReportNonAttributableEmissions.objects.select_related(
@@ -265,6 +265,7 @@ class ReportVersionService:
                     "emission_category"
                 ),
             ),
+            "report_operation__report_version__report_operation_representatives",
             Prefetch(
                 "report_operation__activities",
                 queryset=Activity.objects.order_by("weight", "name"),
@@ -297,7 +298,10 @@ class ReportVersionService:
         ]
         report_version: ReportVersion = (
             ReportVersion.objects.select_related(
+                "report",
                 "report_operation",
+                "report_operation__report_version",
+                "report_operation__naics_code",
                 "report_verification",
                 "report_additional_data",
                 "report_person_responsible",

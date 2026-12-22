@@ -1,9 +1,8 @@
-from typing import Any
-
 from django.core.cache import cache
 from django.db.models import Model, QuerySet
 from reporting.models.emission_category import EmissionCategory
 from reporting.models.reporting_field import ReportingField
+from reporting.models.source_type import SourceType
 
 
 class CachedDataAccessService[T: Model]:
@@ -32,10 +31,7 @@ class CachedDataAccessService[T: Model]:
             cache.set(self.get_cache_key(), objects, 60 * 60 * 24 * 1)  # 1 day
             return objects
 
-    def get_object(self, **kwargs: dict[str, Any]) -> T:
-        object: T = self.model_cls._default_manager.get(**kwargs)
-        return object
-
 
 EmissionCategoryDataAccessService = CachedDataAccessService(EmissionCategory)
 ReportingFieldDataAccessService = CachedDataAccessService(ReportingField)
+SourceTypeDataAccessService = CachedDataAccessService(SourceType)

@@ -1,7 +1,6 @@
 from typing import Any
 
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
+from django.db.models import QuerySet
 from ninja import ModelSchema
 from pydantic import ConfigDict
 from registration.models import Operation
@@ -24,7 +23,6 @@ from reporting.models import (
     ReportProductEmissionAllocation,
     ReportRawActivityData,
     ReportVersion,
-    SourceType,
 )
 from reporting.schema.compliance_data import (
     ComplianceDataSchemaOut,
@@ -38,6 +36,7 @@ from reporting.service.compliance_service import ComplianceService
 from reporting.service.compliance_service.compliance_service import ComplianceData
 from reporting.service.data_access_service.cached_data_access_service import (
     ReportingFieldDataAccessService,
+    SourceTypeDataAccessService,
 )
 from reporting.service.data_access_service.fuel_service import FuelTypeDataAccessService
 from reporting.service.emission_category_service import EmissionCategoryService
@@ -45,7 +44,6 @@ from reporting.service.report_emission_allocation_service import (
     ReportEmissionAllocationData,
     ReportEmissionAllocationService,
 )
-from reporting.service.report_version_service import ReportVersionService
 
 
 def _is_electricity_import(obj: ReportVersion) -> bool:
@@ -269,14 +267,21 @@ class ReportRawActivityDataSchema(ModelSchema):
 
         resolved_source_types = {}
         for key, value in source_type_section.items():
-            source_type = SourceType.objects.filter(json_key=key).first()
+            source_type = next(
+                (
+                    st
+                    for st in SourceTypeDataAccessService.get_all()
+                    if st.json_key == key
+                ),
+                None,
+            )
             resolved_source_types[source_type.name if source_type else key] = value
 
-        source_type_json_keys = set(
-            SourceType.objects.filter(json_key__in=json_data.keys()).values_list(
-                "json_key", flat=True
-            )
-        )
+        source_type_json_keys = {
+            st.json_key
+            for st in SourceTypeDataAccessService.get_all()
+            if st.json_key in json_data
+        }
         _excluded = (
             {"sourceTypes", "id", "activity", "activityId"}
             | source_type_json_keys
@@ -301,9 +306,8 @@ class ReportOperationSchema(ModelSchema):
     def resolve_representatives(obj: ReportOperation) -> str:
         return "; ".join(
             rep.representative_name
-            for rep in obj.report_version.report_operation_representatives.filter(
-                selected_for_report=True
-            )
+            for rep in obj.report_version.report_operation_representatives.all()
+            if rep.selected_for_report
         )
 
     @staticmethod
@@ -405,54 +409,34 @@ class FacilityReportSchema(ModelSchema):
 
     @staticmethod
     def resolve_activity_data(obj: FacilityReport) -> dict[str, ReportRawActivityData]:
-        with CaptureQueriesContext(connection) as ctx:
-            activities = list(obj.reportrawactivitydata_records.all())
-            fuel_units = get_fuel_units([activity.json_data for activity in activities])
-            for activity in activities:
-                setattr(activity, FUEL_UNITS_ATTR, fuel_units)
+        activities = list(obj.reportrawactivitydata_records.all())
+        fuel_units = get_fuel_units([activity.json_data for activity in activities])
+        for activity in activities:
+            setattr(activity, FUEL_UNITS_ATTR, fuel_units)
 
-            data = {activity.activity.name: activity for activity in activities}
-
-            print("----- act data -------   {}", len(ctx.captured_queries))
-
-        return data
+        return {activity.activity.name: activity for activity in activities}
 
     @staticmethod
     def resolve_field_display_titles(obj: FacilityReport) -> dict[str, str]:
-        with CaptureQueriesContext(connection) as ctx:
-            data = get_reporting_field_display_titles()
-            print("----- display titles -------   {}", len(ctx.captured_queries))
-
-        return data
+        return get_reporting_field_display_titles()
 
     @staticmethod
     def resolve_report_products(obj: FacilityReport) -> dict[str, ReportProduct]:
-        with CaptureQueriesContext(connection) as ctx:
-            data = {
-                report_product.product.name: report_product
-                for report_product in obj.report_products.all()
-                if report_product.product.is_regulated
-            }
-            print("----- report products -------   {}", len(ctx.captured_queries))
-
-        return data
+        return {
+            report_product.product.name: report_product
+            for report_product in obj.report_products.all()
+            if report_product.product.is_regulated
+        }
 
     @staticmethod
     def resolve_emission_summary(obj: FacilityReport) -> Any | None:
-        with CaptureQueriesContext(connection) as ctx:
-            data = EmissionCategoryService.get_facility_emission_summary_form_data(obj)
-
-            print("----- emiss summary -------   {}", len(ctx.captured_queries))
-        return data
+        return EmissionCategoryService.get_facility_emission_summary_form_data(obj)
 
     @staticmethod
     def resolve_report_emission_allocation(
         obj: FacilityReport,
     ) -> ReportEmissionAllocationData:
-        with CaptureQueriesContext(connection) as ctx:
-            data = ReportEmissionAllocationService.get_emission_allocation_data(obj)
-            print("----- alloc -------   {}", len(ctx.captured_queries))
-        return data
+        return ReportEmissionAllocationService.get_emission_allocation_data(obj)
 
     class Meta:
         model = FacilityReport
@@ -610,12 +594,23 @@ class BaseReportVersionSchema(ModelSchema):
         return obj.report.reporting_year_id
 
     @staticmethod
+    def resolve_report_electricity_import_data(
+        obj: ReportVersion,
+    ) -> QuerySet[ReportElectricityImportData]:
+        return obj.report_electricity_import_data.all()
+
+    @staticmethod
+    def resolve_report_new_entrant(obj: ReportVersion) -> QuerySet[ReportNewEntrant]:
+        return obj.report_new_entrant.all()
+
+    @staticmethod
     def resolve_report_compliance_summary(
         obj: ReportVersion,
     ) -> ComplianceData | None:
         if _is_electricity_import(obj) or _is_reporting_only(obj):
             return None
         data = ComplianceService.get_calculated_compliance_data(obj.id)
+
         return data if data else None
 
     @staticmethod
@@ -628,7 +623,7 @@ class BaseReportVersionSchema(ModelSchema):
 
     @staticmethod
     def resolve_is_supplementary_report(obj: ReportVersion) -> bool:
-        return not ReportVersionService.is_initial_report_version(obj.id)
+        return obj.id != min([v.id for v in obj.report.report_versions.all()])
 
     class Meta:
         model = ReportVersion
@@ -672,6 +667,5 @@ class ReviewChangesVersionSchema(BaseReportVersionSchema):
     @staticmethod
     def resolve_facility_reports(obj: ReportVersion) -> dict[str, FacilityReport]:
         return {
-            facility.facility_name: facility
-            for facility in obj.facility_reports.all()[:1]
+            facility.facility_name: facility for facility in obj.facility_reports.all()
         }
