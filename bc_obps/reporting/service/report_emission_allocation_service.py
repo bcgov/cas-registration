@@ -63,7 +63,6 @@ class ReportEmissionAllocationData:
 
 class ReportEmissionAllocationService:
     @staticmethod
-    @transaction.atomic()
     def get_emission_allocation_data(
         facility_report: FacilityReport,
     ) -> ReportEmissionAllocationData:
