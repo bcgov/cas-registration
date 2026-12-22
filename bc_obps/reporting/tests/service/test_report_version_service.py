@@ -1,10 +1,14 @@
+from unittest.mock import patch
+
 import pytest
 from common.tests.utils.model_inspection import get_cascading_models
 from django.test import TestCase
 from model_bakery import baker
 from registration.models import Operation
+from reporting.models.report import Report
 from reporting.models.report_product import ReportProduct
 from reporting.models.report_version import ReportVersion
+from reporting.models.reporting_year import ReportingYear
 from reporting.service.report_version_service import ReportVersionService
 
 pytestmark = pytest.mark.django_db
@@ -65,6 +69,58 @@ class TestReportVersionService(TestCase):
         assert ReportVersion.objects.filter(id=report_version.id).count() == 1
         ReportVersionService.delete_report_version(report_version.id)
         assert ReportVersion.objects.filter(id=report_version.id).count() == 0
+
+    @patch(
+        "reporting.service.reporting_year_service.ReportingYearService.get_current_reporting_year"
+    )
+    def test_delete_report_version_deletes_past_report_when_no_versions_remain(
+        self, mock_get_current_reporting_year
+    ):
+        mock_get_current_reporting_year.return_value = ReportingYear(
+            reporting_year=2025
+        )
+        report = baker.make_recipe(
+            "reporting.tests.utils.report", reporting_year_id=2024
+        )
+        report_version = ReportVersionService.create_report_version(report)
+
+        ReportVersionService.delete_report_version(report_version.id)
+
+        assert not Report.objects.filter(id=report.id).exists()
+
+    @patch(
+        "reporting.service.reporting_year_service.ReportingYearService.get_current_reporting_year"
+    )
+    def test_delete_report_version_keeps_current_year_report_when_no_versions_remain(
+        self, mock_get_current_reporting_year
+    ):
+        mock_get_current_reporting_year.return_value = ReportingYear(
+            reporting_year=2024
+        )
+        report = baker.make_recipe(
+            "reporting.tests.utils.report", reporting_year_id=2024
+        )
+        report_version = ReportVersionService.create_report_version(report)
+
+        ReportVersionService.delete_report_version(report_version.id)
+
+        assert Report.objects.filter(id=report.id).exists()
+
+    @patch(
+        "reporting.service.reporting_year_service.ReportingYearService.get_current_reporting_year"
+    )
+    def test_delete_report_version_keeps_past_report_when_supplementary_draft_is_deleted(
+        self, mock_get_current_reporting_year
+    ):
+        report = self.report_version_1.report
+        mock_get_current_reporting_year.return_value = ReportingYear(
+            reporting_year=report.reporting_year_id + 1
+        )
+
+        ReportVersionService.delete_report_version(self.report_version_2.id)
+
+        assert Report.objects.filter(id=report.id).exists()
+        assert ReportVersion.objects.filter(id=self.report_version_1.id).exists()
 
     def test_change_report_version_type_deletes_the_old_version_and_creates_a_new_one(
         self,
