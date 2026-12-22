@@ -1,0 +1,144 @@
+{{- if .Values.attachmentBackup.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-attachments
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cas-bciers.labels" . | nindent 4 }}
+spec:
+  suspend: true
+  schedule: "0 1 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 10
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            {{- include "cas-bciers.labels" . | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          containers:
+            - name: backup-attachments
+              image: "{{ .Values.attachmentBackup.image.repository }}:{{ .Values.attachmentBackup.image.tag }}"
+              imagePullPolicy: {{ .Values.attachmentBackup.image.pullPolicy }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+              env:
+                - name: GCS_BUCKET
+                  value: {{ .Release.Namespace }}-bciers-attach-clean
+
+                - name: NRM_BUCKET
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.attachmentBackup.secretName }}
+                      key: bucket-name
+
+                - name: RCLONE_CONFIG_GCS_TYPE
+                  value: googlecloudstorage
+
+                - name: RCLONE_CONFIG_GCS_SERVICE_ACCOUNT_FILE
+                  value: /gcs/credentials.json
+
+                - name: RCLONE_CONFIG_NRM_TYPE
+                  value: s3
+
+                - name: RCLONE_CONFIG_NRM_PROVIDER
+                  value: Other
+
+                - name: RCLONE_CONFIG_NRM_ENV_AUTH
+                  value: "false"
+
+                - name: RCLONE_CONFIG_NRM_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.attachmentBackup.secretName }}
+                      key: access-key-id
+
+                - name: RCLONE_CONFIG_NRM_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.attachmentBackup.secretName }}
+                      key: secret-access-key
+
+                - name: RCLONE_CONFIG_NRM_REGION
+                  value: ca-west-1
+
+                - name: RCLONE_CONFIG_NRM_ENDPOINT
+                  value: {{ required "attachmentBackup.nrmEndpoint is required" .Values.attachmentBackup.nrmEndpoint | quote }}
+
+                - name: RCLONE_CONFIG_NRM_FORCE_PATH_STYLE
+                  value: "true"
+
+                - name: RCLONE_CONFIG_NRM_ACL
+                  value: private
+
+                - name: RCLONE_CONFIG_NRM_NO_CHECK_BUCKET
+                  value: "true"
+
+              command:
+                - /bin/sh
+                - -ceu
+                - |
+                  echo "Copying report attachments from GCS to NRM"
+                  rclone copy \
+                    "gcs:${GCS_BUCKET}/report_attachments/" \
+                    "nrm:${NRM_BUCKET}/report_attachments/" \
+                    --checksum \
+                    --transfers {{ .Values.attachmentBackup.transfers }} \
+                    --checkers {{ .Values.attachmentBackup.checkers }} \
+                    --retries {{ .Values.attachmentBackup.retries }} \
+                    --low-level-retries {{ .Values.attachmentBackup.lowLevelRetries }} \
+                    --stats 60s \
+                    --stats-one-line
+
+                  echo "Copying registration documents from GCS to NRM"
+                  rclone copy \
+                    "gcs:${GCS_BUCKET}/documents/" \
+                    "nrm:${NRM_BUCKET}/documents/" \
+                    --checksum \
+                    --transfers {{ .Values.attachmentBackup.transfers }} \
+                    --checkers {{ .Values.attachmentBackup.checkers }} \
+                    --retries {{ .Values.attachmentBackup.retries }} \
+                    --low-level-retries {{ .Values.attachmentBackup.lowLevelRetries }} \
+                    --stats 60s \
+                    --stats-one-line
+
+                  echo "Backup completed"
+
+              volumeMounts:
+                - name: gcs-credentials
+                  mountPath: /gcs
+                  readOnly: true
+
+                - name: temporary
+                  mountPath: /tmp
+
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                  ephemeral-storage: 100Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+                  ephemeral-storage: 1Gi
+
+          volumes:
+            - name: gcs-credentials
+              secret:
+                secretName: gcp-{{ .Release.Namespace }}-bciers-attach-service-account-key
+                items:
+                  - key: credentials.json
+                    path: credentials.json
+
+            - name: temporary
+              emptyDir:
+                sizeLimit: 1Gi
+{{- end }}
