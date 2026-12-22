@@ -1,19 +1,19 @@
 from typing import Any
 
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from ninja import ModelSchema
 from pydantic import ConfigDict
 from registration.models import Operation
 from reporting.models import (
     EmissionCategory,
     FacilityReport,
-    FuelType,
     ReportActivity,
     ReportAdditionalData,
     ReportComplianceSummary,
     ReportComplianceSummaryProduct,
     ReportElectricityImportData,
     ReportEmissionAllocation,
-    ReportingField,
     ReportNewEntrant,
     ReportNewEntrantEmission,
     ReportNewEntrantProduction,
@@ -36,6 +36,10 @@ from reporting.schema.report_emission_allocation import (
 )
 from reporting.service.compliance_service import ComplianceService
 from reporting.service.compliance_service.compliance_service import ComplianceData
+from reporting.service.data_access_service.cached_data_access_service import (
+    ReportingFieldDataAccessService,
+)
+from reporting.service.data_access_service.fuel_service import FuelTypeDataAccessService
 from reporting.service.emission_category_service import EmissionCategoryService
 from reporting.service.report_emission_allocation_service import (
     ReportEmissionAllocationData,
@@ -140,11 +144,7 @@ class ReportEmissionAllocationSchema(ModelSchema):
 def get_reporting_field_display_titles() -> dict[str, str]:
     field_titles: dict[str, str] = {}
 
-    for reporting_field in ReportingField.objects.only(
-        "slug",
-        "field_display_title",
-        "field_name",
-    ):
+    for reporting_field in ReportingFieldDataAccessService.get_all():
         display_title = (
             reporting_field.field_display_title or reporting_field.field_name
         )
@@ -225,9 +225,11 @@ def get_fuel_units(value: Any) -> dict[str, str]:
     if not fuel_names:
         return {}
 
-    return dict(
-        FuelType.objects.filter(name__in=fuel_names).values_list("name", "unit")
-    )
+    return {
+        fuel.name: fuel.unit
+        for fuel in FuelTypeDataAccessService.get_fuels()
+        if fuel.name in fuel_names
+    }
 
 
 def add_fuel_units(value: Any, fuel_units: dict[str, str] | None = None) -> Any:
@@ -403,33 +405,54 @@ class FacilityReportSchema(ModelSchema):
 
     @staticmethod
     def resolve_activity_data(obj: FacilityReport) -> dict[str, ReportRawActivityData]:
-        activities = list(obj.reportrawactivitydata_records.all())
-        fuel_units = get_fuel_units([activity.json_data for activity in activities])
-        for activity in activities:
-            setattr(activity, FUEL_UNITS_ATTR, fuel_units)
-        return {activity.activity.name: activity for activity in activities}
+        with CaptureQueriesContext(connection) as ctx:
+            activities = list(obj.reportrawactivitydata_records.all())
+            fuel_units = get_fuel_units([activity.json_data for activity in activities])
+            for activity in activities:
+                setattr(activity, FUEL_UNITS_ATTR, fuel_units)
+
+            data = {activity.activity.name: activity for activity in activities}
+
+            print("----- act data -------   {}", len(ctx.captured_queries))
+
+        return data
 
     @staticmethod
     def resolve_field_display_titles(obj: FacilityReport) -> dict[str, str]:
-        return get_reporting_field_display_titles()
+        with CaptureQueriesContext(connection) as ctx:
+            data = get_reporting_field_display_titles()
+            print("----- display titles -------   {}", len(ctx.captured_queries))
+
+        return data
 
     @staticmethod
     def resolve_report_products(obj: FacilityReport) -> dict[str, ReportProduct]:
-        return {
-            report_product.product.name: report_product
-            for report_product in obj.report_products.all()
-            if report_product.product.is_regulated
-        }
+        with CaptureQueriesContext(connection) as ctx:
+            data = {
+                report_product.product.name: report_product
+                for report_product in obj.report_products.all()
+                if report_product.product.is_regulated
+            }
+            print("----- report products -------   {}", len(ctx.captured_queries))
+
+        return data
 
     @staticmethod
     def resolve_emission_summary(obj: FacilityReport) -> Any | None:
-        return EmissionCategoryService.get_facility_emission_summary_form_data(obj)
+        with CaptureQueriesContext(connection) as ctx:
+            data = EmissionCategoryService.get_facility_emission_summary_form_data(obj)
+
+            print("----- emiss summary -------   {}", len(ctx.captured_queries))
+        return data
 
     @staticmethod
     def resolve_report_emission_allocation(
         obj: FacilityReport,
     ) -> ReportEmissionAllocationData:
-        return ReportEmissionAllocationService.get_emission_allocation_data(obj)
+        with CaptureQueriesContext(connection) as ctx:
+            data = ReportEmissionAllocationService.get_emission_allocation_data(obj)
+            print("----- alloc -------   {}", len(ctx.captured_queries))
+        return data
 
     class Meta:
         model = FacilityReport
@@ -649,5 +672,6 @@ class ReviewChangesVersionSchema(BaseReportVersionSchema):
     @staticmethod
     def resolve_facility_reports(obj: ReportVersion) -> dict[str, FacilityReport]:
         return {
-            facility.facility_name: facility for facility in obj.facility_reports.all()
+            facility.facility_name: facility
+            for facility in obj.facility_reports.all()[:1]
         }

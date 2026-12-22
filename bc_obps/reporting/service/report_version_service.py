@@ -260,6 +260,12 @@ class ReportVersionService:
                 queryset=ReportProduct.objects.select_related("product"),
             ),
             Prefetch(
+                "facility_reports__report_products__reportproductemissionallocation_records",
+                queryset=ReportProductEmissionAllocation.objects.select_related(
+                    "emission_category"
+                ),
+            ),
+            Prefetch(
                 "report_operation__activities",
                 queryset=Activity.objects.order_by("weight", "name"),
             ),
