@@ -1230,18 +1230,18 @@ django = ">=4.2"
 
 [[package]]
 name = "django-phonenumber-field"
-version = "8.5.0"
+version = "9.1.0"
 description = "An international phone number field for django models."
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "django_phonenumber_field-8.5.0-py3-none-any.whl", hash = "sha256:a6dd71250f7fd0724aad995df01bdb4ac457a65622f120d0d623792fe8283798"},
-    {file = "django_phonenumber_field-8.5.0.tar.gz", hash = "sha256:19c606fda7bb25630c4913f7ac83c1824186ea17e2e4c6dc9aa9373e8f5843c5"},
+    {file = "django_phonenumber_field-9.1.0-py3-none-any.whl", hash = "sha256:5da10b0cc0d27b522c3b57673c3e7c2c9e11533febc564cbea01d2dde49390de"},
+    {file = "django_phonenumber_field-9.1.0.tar.gz", hash = "sha256:a0e46b3893f1212f2eed50b6e026a2404643f262c7ce6ef96315e1ec549f5c47"},
 ]
 
 [package.dependencies]
-Django = ">=4.2"
+Django = ">=5.2"
 
 [package.extras]
 babel = ["Babel"]
@@ -3708,4 +3708,4 @@ test = ["pytest"]
 [metadata]
 lock-version = "2.1"
 python-versions = "~3.15"
-content-hash = "d91a1fd5fb2be14c88102c125995d5960c50ba9e8d5a85070579468b5aa59722"
+content-hash = "76c42c6ed377c7006efd239be51c013cd57803c150f1d507709d76e4ba23e82e"
