@@ -57,7 +57,7 @@ describe("ApplyComplianceUnitsWidget", () => {
 
     expect(
       screen.getByText(
-        /you may use compliance units to meet up to 50% of the compliance obligation\./i,
+        /compliance units may cover up to 50% of the total obligation for this reporting year, subject to each obligation's outstanding balance\./i,
       ),
     ).toBeVisible();
   });
@@ -126,7 +126,7 @@ describe("ApplyComplianceUnitsWidget", () => {
 
     expect(
       screen.getByText(
-        /at least 50% of the compliance obligation must be met with monetary payment\(s\)\. the compliance units \(earned credits, offset units\) you selected below have exceeded the limit, please reduce the quantity to be applied to proceed\./i,
+        /the units selected exceed the remaining compliance-unit limit for this reporting year\. reduce the quantity to proceed\./i,
       ),
     ).toBeVisible();
   });
@@ -147,7 +147,7 @@ describe("ApplyComplianceUnitsWidget", () => {
 
     expect(
       screen.getByText(
-        /the compliance units \(earned credits, offset units\) you selected below have reached 50% of the compliance obligation\. the remaining balance must be met with monetary payment\(s\)\./i,
+        /you have reached the 50% compliance-unit limit for the total obligation for this reporting year\. any remaining obligation must be met with monetary payment\(s\)\./i,
       ),
     ).toBeVisible();
   });
@@ -166,7 +166,7 @@ describe("ApplyComplianceUnitsWidget", () => {
 
     expect(
       screen.queryByText(
-        /the compliance units \(earned credits, offset units\) you selected below have reached 50% of the compliance obligation\. the remaining balance must be met with monetary payment\(s\)\./i,
+        /you have reached the 50% compliance-unit limit for the total obligation for this reporting year\. any remaining obligation must be met with monetary payment\(s\)\./i,
       ),
     ).not.toBeInTheDocument();
   });
