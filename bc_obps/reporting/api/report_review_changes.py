@@ -1,5 +1,3 @@
-from pprint import pprint
-
 from common.exceptions import UserError
 from common.service.error_service.custom_codes_4xx import custom_codes_4xx
 from django.db import connection
@@ -69,8 +67,8 @@ def get_report_version_diff_data(
 
     with CaptureQueriesContext(connection) as ctx:
         current_data = ReviewChangesVersionSchema.from_orm(current_version).dict()
-        pprint(ctx.captured_queries, indent=2)
-        print("~~~~~~~~ {}", len(ctx.captured_queries))
+        # pprint(ctx.captured_queries, indent=2)
+        print("top ~~~~~~~~ {}", len(ctx.captured_queries))
 
     previous_data = ReviewChangesVersionSchema.from_orm(previous_version).dict()
 
