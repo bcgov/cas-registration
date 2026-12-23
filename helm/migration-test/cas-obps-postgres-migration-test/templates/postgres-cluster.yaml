@@ -36,8 +36,11 @@ spec:
       resources:
         requests:
           cpu: 300m
-          memory: 256Mi
-      options: ["--process-max=2"]
+          memory: 512Mi
+      options:
+        - --process-max=8
+        - --type=immediate
+        - --delta
       repo:
         name: repo1
         gcs:
@@ -52,8 +55,8 @@ spec:
       # these resources are for the "database" container in the "obps-postgres-pgha1" set of pods
       resources:
         requests:
-          cpu: 50m
-          memory: 128Mi
+          cpu: 250m
+          memory: 256Mi
       sidecars:
         # this stuff is for the "replication-cert-copy" container in the "obps-postgres-pgha1" set of pods
         replicaCertCopy:
