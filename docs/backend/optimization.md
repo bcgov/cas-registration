@@ -111,6 +111,55 @@ related_books = publisher.books.all()  # Doesn't hit the database for authors an
 
 ```
 
+#### Notes about prefetching data: ORM and Django Ninja
+
+> [!NOTE]
+> Calling ORM methods like `.values(...)` and `.filter(...)` on prefetched data triggers new queries.
+> Use list/set comprehensions to filter and extract data instead
+
+```py
+reports = FacilityReport.objects.prefetch_related("activities").filter(report_version_id=id)
+
+for facility_report in reports:
+    activities = facility_report.activities.all()
+
+    # Will generate an extra db query (potential N+1)
+    activities.filter(...)
+    activities.values("id")
+
+    # Will use prefetched data, no new db queries
+    [activity for activity in activities if ...]
+    [activity.id for activity in activities]
+
+```
+
+To optimize which fields to fetch, select related models, etc., use a `Prefetch()` object with a custom queryset.
+
+```py
+FacilityReport.objects.prefetch_related(
+    Prefetch(
+        "reportactivity_records",
+        queryset=ReportActivity.objects.select_related("activity").only(...)
+    )
+).filter(...)
+```
+
+> [NOTE]
+> Django-ninja and pydantic don't know how to access prefetched data.
+> If required, use a resolver to tell django-ninja how to access it.
+
+```py
+class FacilityReportSchema(ModelSchema):
+
+    activities: list[ActivitySchema]
+
+    # Tell django-ninja how to retrieve the models from the prefetched data
+    @staticmethod
+    resolve_activites(obj: FacilityReport):
+        return obj.activities.all()
+
+```
+
 ### Using `.only()`
 
 [Django's `.only()`](https://docs.djangoproject.com/en/4.2/ref/models/querysets/#only) method is a powerful tool for optimizing queries by allowing you to fetch only specific fields from the database, reducing the amount of data retrieved. This can be particularly useful when you are interested in a subset of fields and want to minimize the overhead associated with fetching unnecessary data.
