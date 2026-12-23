@@ -66,6 +66,10 @@ class ReportEmissionAllocationService:
     def get_emission_allocation_data(
         facility_report: FacilityReport,
     ) -> ReportEmissionAllocationData:
+        """
+        Expected prefetches: ...
+        """
+
         # Step 2: Fetch all emission category totals
         all_emission_categories_totals = (
             ReportEmissionAllocationService.get_emission_category_totals_with_ids(
@@ -80,9 +84,14 @@ class ReportEmissionAllocationService:
         report_emission_allocations = (
             facility_report.reportemissionallocation_records.all()
         )
-
         report_emission_allocation = (
             report_emission_allocations[0] if report_emission_allocations else None
+        )
+
+        report_product_emission_allocations = (
+            report_emission_allocation.reportproductemissionallocation_records.all()
+            if report_emission_allocation
+            else []
         )
 
         # Step 5: Construct the response data
@@ -93,10 +102,6 @@ class ReportEmissionAllocationService:
 
         # Grab methodology
         if report_emission_allocation is not None:
-            report_product_emission_allocations = (
-                report_emission_allocation.reportproductemissionallocation_records.all()
-            )
-
             allocation_methodology = report_emission_allocation.allocation_methodology
 
             if (
@@ -151,7 +156,7 @@ class ReportEmissionAllocationService:
 
         # Step 6: Assess whether we're missing some products
         allowed_product_ids = {
-            p
+            p.id
             for p in facility_report.report_version.report_operation.regulated_products.all()
             if p.is_regulated
         }

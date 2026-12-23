@@ -519,9 +519,7 @@ class TestReportEmissionAllocationApi(CommonTestSetup):
         )
 
         # Assert: Verify the service was called with correct parameters
-        mock_get_method.assert_called_once_with(
-            self.report_version_id, self.facility_uuid
-        )
+        mock_get_method.assert_called_once_with(self.facility_report)
 
     @patch(
         "reporting.service.report_emission_allocation_service.ReportEmissionAllocationService.save_emission_allocation_data",
