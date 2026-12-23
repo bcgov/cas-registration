@@ -8,13 +8,17 @@ from reporting.schema.fuel import FuelTypeSchema
 
 class FuelTypeDataAccessService:
     @classmethod
+    def get_cache_key(cls) -> str:
+        return cls.__name__
+
+    @classmethod
     def get_fuels(cls) -> QuerySet[FuelType]:
-        cached_data: QuerySet[FuelType] | None = cache.get("fuels")
+        cached_data: QuerySet[FuelType] | None = cache.get(cls.get_cache_key())
         if cached_data:
             return cached_data
         else:
             fuels = FuelType.objects.only(*FuelTypeSchema.Meta.fields).order_by("name")
-            cache.set("fuels", fuels, 60 * 60 * 24 * 1)  # 1 day
+            cache.set(cls.get_cache_key(), fuels, 60 * 60 * 24 * 1)  # 1 day
             return fuels
 
     @classmethod

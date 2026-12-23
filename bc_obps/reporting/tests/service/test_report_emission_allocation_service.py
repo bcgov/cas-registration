@@ -1,6 +1,5 @@
 import dataclasses
 from decimal import Decimal
-from unittest.mock import patch
 
 from django.test import TestCase
 from model_bakery.baker import make_recipe
@@ -335,8 +334,7 @@ class TestReportEmissionAllocationService(TestCase):
         # Act: Get the report product emission allocation data from the service
         retrieved_emission_allocations_data = (
             ReportEmissionAllocationService.get_emission_allocation_data(
-                self.test_infrastructure.report_version,
-                self.test_infrastructure.facility_report.facility_id,
+                self.test_infrastructure.facility_report
             )
         )
 
@@ -511,8 +509,7 @@ class TestReportEmissionAllocationService(TestCase):
     def test_has_missing_products_no_missing_products(self):
         retrieved_emission_allocations_data = (
             ReportEmissionAllocationService.get_emission_allocation_data(
-                self.test_infrastructure.report_version,
-                self.test_infrastructure.facility_report.facility_id,
+                self.test_infrastructure.facility_report
             )
         )
 
@@ -530,17 +527,13 @@ class TestReportEmissionAllocationService(TestCase):
 
         retrieved_emission_allocations_data = (
             ReportEmissionAllocationService.get_emission_allocation_data(
-                self.test_infrastructure.report_version,
-                self.test_infrastructure.facility_report.facility_id,
+                self.test_infrastructure.facility_report
             )
         )
 
         assert retrieved_emission_allocations_data.has_missing_products
 
-    @patch(
-        "reporting.service.report_emission_allocation_service.ReportProductService.update_empty_records_for_unregulated_products"
-    )
-    def test_has_missing_products_missing_non_regulated_products(self, _):
+    def test_has_missing_products_missing_non_regulated_products(self):
         product = make_recipe(
             "registration.tests.utils.regulated_product", is_regulated=False
         )
@@ -550,8 +543,7 @@ class TestReportEmissionAllocationService(TestCase):
 
         retrieved_emission_allocations_data = (
             ReportEmissionAllocationService.get_emission_allocation_data(
-                self.test_infrastructure.report_version,
-                self.test_infrastructure.facility_report.facility_id,
+                self.test_infrastructure.facility_report
             )
         )
 
