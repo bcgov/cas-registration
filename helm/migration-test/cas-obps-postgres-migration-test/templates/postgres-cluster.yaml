@@ -40,6 +40,7 @@ spec:
   metadata:
     labels: {{ include "cas-obps-postgres-migration-test.labels" . | nindent 6 }}
   postgresVersion: 16
+  openshift: true
   instances:
     - name: pgha1
       replicas: 1
