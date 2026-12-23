@@ -33,6 +33,14 @@ spec:
             items:
               - key: credentials.json
                 path: gcs-key.json
+      resources:
+        requests:
+          cpu: 300m
+          memory: 512Mi
+      options:
+        - --process-max=8
+        - --type=immediate
+        - --delta
       repo:
         name: repo1
         gcs:
@@ -40,16 +48,14 @@ spec:
   metadata:
     labels: {{ include "cas-obps-postgres-migration-test.labels" . | nindent 6 }}
   postgresVersion: 16
+  openshift: true
   instances:
     - name: pgha1
       replicas: 1
       # these resources are for the "database" container in the "obps-postgres-pgha1" set of pods
       resources:
         requests:
-          cpu: 50m
-          memory: 128Mi
-        limits:
-          cpu: 200m
+          cpu: 250m
           memory: 256Mi
       sidecars:
         # this stuff is for the "replication-cert-copy" container in the "obps-postgres-pgha1" set of pods
@@ -68,21 +74,11 @@ spec:
           requests:
             storage: 3000Mi
         storageClassName: netapp-block-standard
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 1
-              podAffinityTerm:
-                topologyKey: kubernetes.io/hostname
-                labelSelector:
-                  matchLabels:
-                    postgres-operator.crunchydata.com/cluster: {{ template "cas-obps-postgres-migration-test.fullname" . }}
-                    postgres-operator.crunchydata.com/instance-set: pgha1
 
   backups:
     pgbackrest:
       repos:
-        - name: repo2
+        - name: repo1
           volume:
             volumeClaimSpec:
               accessModes:
@@ -109,11 +105,6 @@ spec:
             limits:
               cpu: 100m
               memory: 128Mi
-      # allows the triggering of manual backups
-      manual:
-        repoName: repo2
-        options:
-          - --type=full
   patroni:
     dynamicConfiguration:
       postgresql:
