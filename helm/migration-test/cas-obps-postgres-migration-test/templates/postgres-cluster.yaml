@@ -78,7 +78,7 @@ spec:
   backups:
     pgbackrest:
       repos:
-        - name: repo2
+        - name: repo1
           volume:
             volumeClaimSpec:
               accessModes:
