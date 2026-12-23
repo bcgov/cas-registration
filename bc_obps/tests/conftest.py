@@ -1,5 +1,6 @@
 import pytest
 from common.tests.utils.helpers import set_db_user_guid_for_tests
+from django.core.cache import cache
 from rls.utils.manager import RlsManager
 
 
@@ -21,3 +22,10 @@ def modify_settings(settings):
     settings.MIDDLEWARE = [
         mw for mw in settings.MIDDLEWARE if mw != "silk.middleware.SilkyMiddleware"
     ]
+
+
+@pytest.fixture(autouse=True)
+def clear_django_cache():
+    cache.clear()
+    yield
+    cache.clear()
