@@ -40,9 +40,7 @@ def validate(report_version: ReportVersion) -> dict[str, ReportValidationError]:
     facility_reports = FacilityReport.objects.filter(report_version=report_version)
 
     for fr in facility_reports:
-        emission_data = ReportEmissionAllocationService.get_emission_allocation_data(
-            report_version.id, fr.facility_id
-        )
+        emission_data = ReportEmissionAllocationService.get_emission_allocation_data(fr)
         if (
             emission_data.allocation_methodology
             != ReportEmissionAllocation.AllocationMethodologyChoices.NOT_APPLICABLE

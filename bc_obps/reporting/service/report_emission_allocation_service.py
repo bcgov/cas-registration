@@ -3,21 +3,20 @@ from decimal import Decimal
 from uuid import UUID
 
 from django.db import transaction
-from django.db.models import Sum
 from registration.models.regulated_product import RegulatedProduct
 from reporting.models import FacilityReport
-from reporting.models.emission_category import EmissionCategory
 from reporting.models.report_emission_allocation import ReportEmissionAllocation
 from reporting.models.report_operation import ReportOperation
-from reporting.models.report_product import ReportProduct
 from reporting.models.report_product_emission_allocation import (
     ReportProductEmissionAllocation,
 )
 from reporting.schema.report_emission_allocation import (
     ReportEmissionAllocationsSchemaIn,
 )
+from reporting.service.data_access_service.cached_data_access_service import (
+    EmissionCategoryDataAccessService,
+)
 from reporting.service.emission_category_service import EmissionCategoryService
-from reporting.service.report_product_service import ReportProductService
 
 
 @dataclass
@@ -64,37 +63,35 @@ class ReportEmissionAllocationData:
 
 class ReportEmissionAllocationService:
     @staticmethod
-    @transaction.atomic()
     def get_emission_allocation_data(
-        report_version_id: int, facility_id: UUID
+        facility_report: FacilityReport,
     ) -> ReportEmissionAllocationData:
-        # Step 1: Get the facility report ID
-        facility_report_id = FacilityReport.objects.get(
-            report_version_id=report_version_id, facility_id=facility_id
-        ).pk
+        """
+        Expected prefetches: ...
+        """
 
         # Step 2: Fetch all emission category totals
         all_emission_categories_totals = (
             ReportEmissionAllocationService.get_emission_category_totals_with_ids(
-                facility_report_id
+                facility_report
             )
         )
 
         # Step 3: Fetch report products for the given report version and facility. They necessarily have the unregulated entries created upon saving the ReportOperation model.
-        report_products = ReportProduct.objects.filter(
-            report_version_id=report_version_id,
-            facility_report__facility_id=facility_id,
-        )
+        report_products = facility_report.report_products.all()
 
         # Step 4: Fetch existing emission allocations for the given report version and facility
-        report_emission_allocation = ReportEmissionAllocation.objects.filter(
-            report_version_id=report_version_id, facility_report_id=facility_report_id
-        ).first()
+        report_emission_allocations = (
+            facility_report.reportemissionallocation_records.all()
+        )
+        report_emission_allocation = (
+            report_emission_allocations[0] if report_emission_allocations else None
+        )
+
         report_product_emission_allocations = (
-            ReportProductEmissionAllocation.objects.filter(
-                report_emission_allocation=report_emission_allocation,
-                report_version_id=report_version_id,
-            )
+            report_emission_allocation.reportproductemissionallocation_records.all()
+            if report_emission_allocation
+            else []
         )
 
         # Step 5: Construct the response data
@@ -106,6 +103,7 @@ class ReportEmissionAllocationService:
         # Grab methodology
         if report_emission_allocation is not None:
             allocation_methodology = report_emission_allocation.allocation_methodology
+
             if (
                 report_emission_allocation.allocation_other_methodology_description
                 is not None
@@ -128,10 +126,15 @@ class ReportEmissionAllocationService:
             # Build product data
             products = []
             for rp in report_products:
-                product_emission = report_product_emission_allocations.filter(
-                    report_product_id=rp.id,
-                    emission_category__category_name=data["category_name"],
-                ).first()
+                product_emissions = [
+                    prod_em_alloc
+                    for prod_em_alloc in report_product_emission_allocations
+                    if prod_em_alloc.report_product_id == rp.id
+                    and prod_em_alloc.emission_category.category_name
+                    == data["category_name"]
+                ]
+                product_emission = product_emissions[0] if product_emissions else None
+
                 product = ReportProductEmissionAllocationData(
                     report_product_id=rp.pk,
                     product_name=rp.product.name,
@@ -152,19 +155,22 @@ class ReportEmissionAllocationService:
             report_product_emission_allocations_data.append(emissions_total)
 
         # Step 6: Assess whether we're missing some products
-        allowed_product_ids = set(
-            ReportProductService.get_allowed_products(report_version_id).values_list(
-                "id", flat=True
-            )
-        )
-        reported_product_ids = set(report_products.values_list("product_id", flat=True))
+        allowed_product_ids = {
+            p.id
+            for p in facility_report.report_version.report_operation.regulated_products.all()
+            if p.is_regulated
+        }
+
+        reported_product_ids = {
+            report_product.product_id for report_product in report_products
+        }
         has_missing_products = allowed_product_ids != reported_product_ids
 
         return ReportEmissionAllocationData(
             report_product_emission_allocations=report_product_emission_allocations_data,
             facility_total_emissions=total_reportable_emissions,
             report_product_emission_allocation_totals=ReportEmissionAllocationService.get_emission_totals_by_report_product(
-                facility_report_id
+                facility_report
             ),
             allocation_methodology=allocation_methodology,
             allocation_other_methodology_description=allocation_other_methodology_description,
@@ -271,7 +277,7 @@ class ReportEmissionAllocationService:
         )
 
     @staticmethod
-    def get_emission_category_totals_with_ids(facility_report_id: int) -> dict:
+    def get_emission_category_totals_with_ids(facility_report: FacilityReport) -> dict:
         """
         Gets the total emissions for each emission category for the given facility report and includes the category type and id.
 
@@ -281,12 +287,12 @@ class ReportEmissionAllocationService:
         Returns:
             dict: emission_category_id -> {category_name, total_category_allocations, emission_category_type}
         """
-        emission_categories = EmissionCategory.objects.all()
+        emission_categories = EmissionCategoryDataAccessService.get_all()
         emission_categories_totals = {}
         for category in emission_categories:
             emission_total = (
                 EmissionCategoryService.get_total_emissions_by_emission_category(
-                    facility_report_id, category.pk
+                    facility_report, category.pk
                 )
             )
             emission_categories_totals[category.pk] = {
@@ -299,7 +305,7 @@ class ReportEmissionAllocationService:
 
     @staticmethod
     def get_emission_totals_by_report_product(
-        facility_report_id: int,
+        facility_report: FacilityReport,
     ) -> list[ReportProductEmissionAllocationData]:
         """
         Gets the total reportable emissions that have been allocated to each report product for a given facility.
@@ -311,16 +317,19 @@ class ReportEmissionAllocationService:
         Returns:
            List[ReportProductEmissionAllocationSchemaOut]
         """
-        report_products = ReportProduct.objects.filter(
-            facility_report_id=facility_report_id
-        )
+
+        report_products = facility_report.report_products.all()
         report_product_emission_allocation_totals = []
+
         for rp in report_products:
-            allocated_quantity = ReportProductEmissionAllocation.objects.filter(
-                report_product_id=rp.pk, emission_category__category_type="basic"
-            ).aggregate(allocated_quantity=Sum("allocated_quantity"))[
-                "allocated_quantity"
-            ]
+            allocated_quantity = sum(
+                [
+                    emission_allocation.allocated_quantity
+                    for emission_allocation in rp.reportproductemissionallocation_records.all()
+                    if emission_allocation.emission_category.category_type == "basic"
+                ]
+            )
+
             report_product_emission_allocation_totals.append(
                 ReportProductEmissionAllocationData(
                     report_product_id=rp.pk,

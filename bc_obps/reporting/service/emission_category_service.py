@@ -5,6 +5,7 @@ from reporting.constants import (
     FACILITY_REPORTING_ONLY_CATEGORY_IDS as REPORTING_ONLY_CATEGORY_IDS,
 )
 from reporting.models import EmissionCategory
+from reporting.models.facility_report import FacilityReport
 from reporting.models.report_emission import ReportEmission
 
 
@@ -19,94 +20,109 @@ class EmissionCategoryService:
 
     @staticmethod
     def get_total_emissions_by_emission_category(
-        facility_report_id: int, emission_category_id: int
+        facility_report: FacilityReport, emission_category_id: int
     ) -> Decimal | int:
-        records = ReportEmission.objects_with_decimal_emissions.filter(
-            report_source_type__report_activity__facility_report_id=facility_report_id,
-            emission_categories__id=emission_category_id,
+        category_sum = sum(
+            [
+                Decimal(report_emission.json_data["equivalentEmission"]).quantize(
+                    Decimal("0.0001")
+                )
+                for report_activity in facility_report.reportactivity_records.all()
+                for report_source_type in report_activity.reportsourcetype_records.all()
+                for report_emission in report_source_type.reportemission_records.all()
+                if emission_category_id
+                in [ec.id for ec in report_emission.emission_categories.all()]
+            ]
         )
-        category_sum = records.aggregate(emission_sum=Sum("emission"))
-
-        return category_sum["emission_sum"] or 0
+        return category_sum
 
     @staticmethod
-    def get_reporting_only_emissions(facility_report_id: int) -> Decimal | int:
-        records = ReportEmission.objects_with_decimal_emissions.filter(
-            report_source_type__report_activity__facility_report_id=facility_report_id,
-            emission_categories__id__in=REPORTING_ONLY_CATEGORY_IDS,
-        ).distinct()
+    def get_reporting_only_emissions(facility_report: FacilityReport) -> Decimal | int:
 
-        total_reporting_only = records.aggregate(emission_sum=Sum("emission"))
-        return total_reporting_only["emission_sum"] or 0
+        total_reporting_only = sum(
+            [
+                Decimal(report_emission.json_data["equivalentEmission"]).quantize(
+                    Decimal("0.0001")
+                )
+                for report_activity in facility_report.reportactivity_records.all()
+                for report_source_type in report_activity.reportsourcetype_records.all()
+                for report_emission in report_source_type.reportemission_records.all()
+                if not set(REPORTING_ONLY_CATEGORY_IDS).isdisjoint(
+                    {ec.id for ec in report_emission.emission_categories.all()}
+                )
+            ]
+        )
+        return total_reporting_only
 
     @classmethod
     def get_all_category_totals(
-        cls, facility_report_id: int
+        cls, facility_report: FacilityReport
     ) -> dict[str, Decimal | int]:
         # BASIC
+
         flaring_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 1
+                facility_report, 1
             )
         )
         fugitive_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 2
+                facility_report, 2
             )
         )
         industrial_process_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 3
+                facility_report, 3
             )
         )
         onsite_transportation_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 4
+                facility_report, 4
             )
         )
         stationary_combustion_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 5
+                facility_report, 5
             )
         )
         venting_useful_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 6
+                facility_report, 6
             )
         )
         venting_non_useful_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 7
+                facility_report, 7
             )
         )
         waste_total = EmissionCategoryService.get_total_emissions_by_emission_category(
-            facility_report_id, 8
+            facility_report, 8
         )
         wastewater_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 9
+                facility_report, 9
             )
         )
         # FUEL EXCLUDED
         woody_biomass_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 10
+                facility_report, 10
             )
         )
         excluded_biomass_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 11
+                facility_report, 11
             )
         )
         excluded_non_biomass_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 12
+                facility_report, 12
             )
         )
         # OTHER EXCLUDED
         lfo_excluded_total = (
             EmissionCategoryService.get_total_emissions_by_emission_category(
-                facility_report_id, 13
+                facility_report, 13
             )
         )
 
@@ -124,7 +140,7 @@ class EmissionCategoryService:
         )
         attributable_for_threshold = attributable_for_reporting - woody_biomass_total
         reporting_only = EmissionCategoryService.get_reporting_only_emissions(
-            facility_report_id
+            facility_report
         )
 
         return {
@@ -280,9 +296,11 @@ class EmissionCategoryService:
         )
 
     @classmethod
-    def get_facility_emission_summary_form_data(cls, facility_report_id: int) -> dict:
+    def get_facility_emission_summary_form_data(
+        cls, facility_report: FacilityReport
+    ) -> dict:
         emission_totals = EmissionCategoryService.get_all_category_totals(
-            facility_report_id
+            facility_report
         )
         return EmissionCategoryService.transform_category_totals_to_summary_form_data(
             emission_totals

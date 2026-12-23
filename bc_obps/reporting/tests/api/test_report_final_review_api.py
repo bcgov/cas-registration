@@ -30,22 +30,17 @@ class TestReportFinalReviewApi(CommonTestSetup):
         )
 
     @patch(
-        "reporting.service.report_version_service.ReportVersionService.fetch_full_report_version"
+        "reporting.api.report_final_review.ReportVersionService.fetch_full_report_version"
     )
     @patch(
         "reporting.schema.report_final_review.ComplianceService.get_calculated_compliance_data"
     )
-    @patch(
-        "reporting.schema.report_final_review.ReportVersionService.is_initial_report_version"
-    )
     def test_get_report_final_review_data_returns_required_data(
         self,
-        mock_is_initial: MagicMock,
         mock_compliance: MagicMock,
         mock_fetch: MagicMock,
     ):
         mock_fetch.return_value = self.report_version
-        mock_is_initial.return_value = True
         mock_compliance.return_value = None
 
         response = TestUtils.mock_get_with_auth_role(
