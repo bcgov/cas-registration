@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>report_person_responsible - default.erc</title>
+        <!-- Tell the browser to be responsive to screen width -->
+        <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+        <link rel="icon" type="image/png" sizes="16x16" href="../favicon.png">
+        <!-- Bootstrap 3.3.5 -->
+        <link rel="stylesheet" href="../bower/admin-lte/bootstrap/css/bootstrap.min.css">
+        <!-- Font Awesome -->
+        <link rel="stylesheet" href="../bower/font-awesome/css/font-awesome.min.css">
+        <!-- Ionicons -->
+        <link rel="stylesheet" href="../bower/ionicons/css/ionicons.min.css">
+        <!-- DataTables -->
+        <link rel="stylesheet" href="../bower/datatables.net-bs/css/dataTables.bootstrap.min.css">
+        <link rel="stylesheet" href="../bower/datatables.net-buttons-bs/css/buttons.bootstrap.min.css">
+        <!-- Code Mirror -->
+        <link rel="stylesheet" href="../bower/codemirror/codemirror.css">
+        <!-- Fonts -->
+        <link href='../fonts/indieflower/indie-flower.css' rel='stylesheet' type='text/css'>
+        <link href='../fonts/source-sans-pro/source-sans-pro.css' rel='stylesheet' type='text/css'>
+
+        <!-- Theme style -->
+        <link rel="stylesheet" href="../bower/admin-lte/dist/css/AdminLTE.min.css">
+        <!-- Salvattore -->
+        <link rel="stylesheet" href="../bower/salvattore/salvattore.css">
+        <!-- AdminLTE Skins. Choose a skin from the css/skins
+           folder instead of downloading all of them to reduce the load. -->
+        <link rel="stylesheet" href="../bower/admin-lte/dist/css/skins/_all-skins.min.css">
+        <!-- SchemaSpy -->
+        <link rel="stylesheet" href="../schemaSpy.css">
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+        <script src="../bower/html5shiv/html5shiv.min.js"></script>
+        <script src="../bower/respond/respond.min.js"></script>
+        <![endif]-->
+    </head>
+    <!-- ADD THE CLASS layout-top-nav TO REMOVE THE SIDEBAR. -->
+    <body class="hold-transition skin-blue layout-top-nav">
+        <div class="wrapper">
+            <header class="main-header">
+                <nav class="navbar navbar-static-top">
+                    <div class="container">
+                        <div class="navbar-header">
+                            <a href="../../index.html" class="navbar-brand"><b>default</b></a><span class="navbar-brand" style="padding-left: 0">.erc</span>
+                            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse"><i class="fa fa-bars"></i></button>
+                        </div>
+
+                        <!-- Collect the nav links, forms, and other content for toggling -->
+                        <div class="collapse navbar-collapse pull-left" id="navbar-collapse">
+                            <ul class="nav navbar-nav">
+                                <li><a href="../index.html">Tables <span class="sr-only">(current)</span></a></li>
+                                <li><a href="../columns.html" title="All of the columns in the schema">Columns</a></li>
+                                <li><a href="../constraints.html" title="Useful for diagnosing error messages that just give constraint name or number">Constraints</a></li>
+                                <li><a href="../relationships.html" title="Diagram of table relationships">Relationships</a></li>
+                                <li><a href="../orphans.html" title="View of tables with neither parents nor children">Orphan&nbsp;Tables</a></li>
+                                <li><a href="../anomalies.html" title="Things that might not be quite right">Anomalies</a></li>
+                                <li><a href="../routines.html" title="Procedures and functions">Routines</a></li>
+                            </ul>
+                        </div>
+                        <!-- /.navbar-collapse -->
+                        <!-- Navbar Right Menu -->
+                    </div>
+                    <!-- /.container-fluid -->
+                </nav>
+            </header>
+            <!-- Main content -->
+            <!-- Full Width Column -->
+            <div class="content-wrapper">
+                <!-- Content Header (Page header) -->
+                <section class="content-header">
+                    <h1>report_person_responsible</h1><p><span id="recordNumber">-1</span> rows</p><br />
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <i class="fa fa-file-text-o"></i>
+                            <h3 id="Description" class="box-title">Description</h3>
+                            <div class="box-tools pull-right">
+                                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+                            </div>
+                        </div><!-- /.box-header -->
+                        <div class="box-body clearfix">
+                            <p>A table to store the data about the person responsible for the report</p>
+                        </div><!-- /.box-body -->
+                    </div>
+                </section>
+                <!-- Main content -->
+                <section class="content">
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <span class="glyphicon glyphicon-list-alt" aria-hidden="true"></span>
+                            <h3 id="Columns" class="box-title">Columns</h3>
+                            <div class="box-tools pull-right">
+                                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+                            </div>
+                        </div>
+                        <div class="box-body">
+                            <table
+                                    id="standard_table"
+                                    class="table table-bordered table-striped dataTable"
+                                    role="grid"
+                                    data-paging="true"
+                                    data-page-length="10"
+                                    data-length-change="false">
+                                <thead align='left'>
+                                <tr>
+                                    <th>Column</th>
+                                    <th>Type</th>
+                                    <th>Size</th>
+                                    <th title='Are nulls allowed?'>Nulls</th>
+                                    <th title='Is column automatically updated?'>Auto</th>
+                                    <th title='Default value'>Default</th>
+                                    <th title='Columns in tables that reference this column'>Children</th>
+                                    <th title='Columns in tables that are referenced by this column'>Parents</th>
+                                    <th title='Comments' class="toggle"><span>Comments</span></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td class='primaryKey' title='Primary Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="id">id</span></td>
+                                    <td>int8</td>
+                                    <td>19</td>
+                                    <td title=''></td>
+                                    <td title='Automatically updated by the database'>√</td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="created_at">created_at</span></td>
+                                    <td>timestamptz</td>
+                                    <td>35,6</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>Timestamp with timezone of when the record was created</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="updated_at">updated_at</span></td>
+                                    <td>timestamptz</td>
+                                    <td>35,6</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>Timestamp with timezone of when the record was last updated</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="archived_at">archived_at</span></td>
+                                    <td>timestamptz</td>
+                                    <td>35,6</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>Timestamp with timezone of when the record was archived (soft-deleted). Null if the record is active</p></td>
+                                </tr>
+                                <tr>
+                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="first_name">first_name</span></td>
+                                    <td>varchar</td>
+                                    <td>1000</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="report_person_responsible.first_name&#39;s name implies that it&#39;s a child of business_structure.name, but it doesn&#39;t reference that column."><a href='business_structure.html'>business_structure</a><span class='relatedKey'>.name</span></td>
+                                                <td class="constraint detail">Implied Constraint</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td><p>A user or contact&rsquo;s first name</p></td>
+                                </tr>
+                                <tr>
+                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="last_name">last_name</span></td>
+                                    <td>varchar</td>
+                                    <td>1000</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="report_person_responsible.last_name&#39;s name implies that it&#39;s a child of business_structure.name, but it doesn&#39;t reference that column."><a href='business_structure.html'>business_structure</a><span class='relatedKey'>.name</span></td>
+                                                <td class="constraint detail">Implied Constraint</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td><p>A user or contact&rsquo;s last name</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="position_title">position_title</span></td>
+                                    <td>varchar</td>
+                                    <td>1000</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>A user or contact&rsquo;s position title</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="email">email</span></td>
+                                    <td>varchar</td>
+                                    <td>254</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>A user or contact&rsquo;s email, limited to valid emails</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="phone_number">phone_number</span></td>
+                                    <td>varchar</td>
+                                    <td>128</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>A user or contact&rsquo;s phone number, limited to valid phone numbers</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="street_address">street_address</span></td>
+                                    <td>varchar</td>
+                                    <td>255</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>The street address of the contact.</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="municipality">municipality</span></td>
+                                    <td>varchar</td>
+                                    <td>255</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>The municipality of the contact.</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="province">province</span></td>
+                                    <td>varchar</td>
+                                    <td>100</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>The province of the contact.</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="postal_code">postal_code</span></td>
+                                    <td>varchar</td>
+                                    <td>20</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>The postal code of the contact.</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="business_role">business_role</span></td>
+                                    <td>varchar</td>
+                                    <td>255</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>The business role of the contact.</p></td>
+                                </tr>
+                                <tr>
+                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="archived_by_id">archived_by_id</span></td>
+                                    <td>uuid</td>
+                                    <td>2147483647</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="report_person_responsible.archived_by_id references user.user_guid via report_person_respon_archived_by_id_5fe2929f_fk_user_user"><a href='user.html'>user</a><span class='relatedKey'>.user_guid</span></td>
+                                                <td class="constraint detail">report_person_respon_archived_by_id_5fe2929f_fk_user_user</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td><p>ID of the user who archived (soft-deleted) the record. Null if the record is active. Foreign key to erc.user</p></td>
+                                </tr>
+                                <tr>
+                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="contact_id">contact_id</span></td>
+                                    <td>int8</td>
+                                    <td>19</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="report_person_responsible.contact_id references contact.id via report_person_responsible_contact_id_16209b8b_fk_contact_id"><a href='contact.html'>contact</a><span class='relatedKey'>.id</span></td>
+                                                <td class="constraint detail">report_person_responsible_contact_id_16209b8b_fk_contact_id</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td><p>The source contact selected for this person responsible. Foreign key to the registration.contact table</p></td>
+                                </tr>
+                                <tr>
+                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="created_by_id">created_by_id</span></td>
+                                    <td>uuid</td>
+                                    <td>2147483647</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="report_person_responsible.created_by_id references user.user_guid via report_person_respon_created_by_id_058a54da_fk_user_user"><a href='user.html'>user</a><span class='relatedKey'>.user_guid</span></td>
+                                                <td class="constraint detail">report_person_respon_created_by_id_058a54da_fk_user_user</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td><p>ID of the user who created the record. Foreign key to erc.user</p></td>
+                                </tr>
+                                <tr>
+                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="updated_by_id">updated_by_id</span></td>
+                                    <td>uuid</td>
+                                    <td>2147483647</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="report_person_responsible.updated_by_id references user.user_guid via report_person_respon_updated_by_id_3a2b90a2_fk_user_user"><a href='user.html'>user</a><span class='relatedKey'>.user_guid</span></td>
+                                                <td class="constraint detail">report_person_respon_updated_by_id_3a2b90a2_fk_user_user</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td><p>ID of the user who last updated the record. Foreign key to erc.user</p></td>
+                                </tr>
+                                <tr>
+                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="report_version_id">report_version_id</span></td>
+                                    <td>int8</td>
+                                    <td>19</td>
+                                    <td title=''></td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="report_person_responsible.report_version_id references report_version.id via report_person_respon_report_version_id_0d6ee4de_fk_report_ve"><a href='report_version.html'>report_version</a><span class='relatedKey'>.id</span></td>
+                                                <td class="constraint detail">report_person_respon_report_version_id_0d6ee4de_fk_report_ve</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td><p>The report version this person responsible applies to. Foreign key to the erc.report_version table</p></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <i class="fa fa-sitemap"></i>
+                            <h3 id="Indexes" class="box-title">Indexes</h3>
+                            <div class="box-tools pull-right">
+                                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+                            </div>
+                        </div>
+                        <div class="box-body">
+                            <table
+                                    id="indexes_table"
+                                    class="table table-bordered table-striped dataTable"
+                                    role="grid"
+                                    data-paging="true"
+                                    data-page-length="10"
+                                    data-length-change="false">
+                                <thead>
+                                <tr>
+                                    <th>Constraint Name</th>
+                                    <th>Type</th>
+                                    <th>Sort</th>
+                                    <th>Column(s)</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td class='primaryKey' title='Primary Key'><i class='icon ion-key iconkey'></i> report_person_responsible_pkey</td>
+                                    <td>Primary key</td>
+                                    <td><span title='Ascending'>Asc</span></td>
+                                    <td>id</td>
+                                </tr>
+                                <tr>
+                                    <td title='Indexed'>report_person_responsible_archived_by_id_5fe2929f</td>
+                                    <td>Performance</td>
+                                    <td><span title='Ascending'>Asc</span></td>
+                                    <td>archived_by_id</td>
+                                </tr>
+                                <tr>
+                                    <td title='Indexed'>report_person_responsible_contact_id_16209b8b</td>
+                                    <td>Performance</td>
+                                    <td><span title='Ascending'>Asc</span></td>
+                                    <td>contact_id</td>
+                                </tr>
+                                <tr>
+                                    <td title='Indexed'>report_person_responsible_created_by_id_058a54da</td>
+                                    <td>Performance</td>
+                                    <td><span title='Ascending'>Asc</span></td>
+                                    <td>created_by_id</td>
+                                </tr>
+                                <tr>
+                                    <td class='uniqueKey' title='Unique Key'><i class='icon ion-key iconkey'></i> report_person_responsible_report_version_id_key</td>
+                                    <td>Must be unique</td>
+                                    <td><span title='Ascending'>Asc</span></td>
+                                    <td>report_version_id</td>
+                                </tr>
+                                <tr>
+                                    <td title='Indexed'>report_person_responsible_updated_by_id_3a2b90a2</td>
+                                    <td>Performance</td>
+                                    <td><span title='Ascending'>Asc</span></td>
+                                    <td>updated_by_id</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div><!-- /.box-body -->
+                    </div>
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <i class="fa fa-code-fork"></i>
+                            <h3 id="Relationships" class="box-title">Relationships</h3>
+                            <div class="box-tools pull-right">
+                                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+                            </div>
+                        </div>
+                        <div class="box-body">
+                            <div class="nav-tabs-custom"><!-- Tabs within a box -->
+                                <h5>Close relationships within degrees of separation</h5>
+                                <ul class="nav nav-tabs pull-left ui-sortable-handle">
+                                    <li class="active"><a href="#oneDegreeImg-chart" data-toggle="tab" aria-expanded="true">One</a></li>
+                                    <li class=""><a href="#twodegreesDegreeImg-chart" data-toggle="tab" aria-expanded="true">Two degrees</a></li>
+                                    <li class=""><a href="#oneimpliedDegreeImg-chart" data-toggle="tab" aria-expanded="true">One implied</a></li>
+                                    <li class=""><a href="#twoimpliedDegreeImg-chart" data-toggle="tab" aria-expanded="true">Two implied</a></li>
+                                </ul>
+                                <div class="tab-content no-padding">
+                                    <div class="chart tab-pane active" id="oneDegreeImg-chart" style="position: relative; overflow-x:auto;">
+                                        <map id="oneDegreeRelationshipsDiagram" name="oneDegreeRelationshipsDiagram">
+<area shape="rect" id="node1" href="contact.html" target="_top" title="contact" alt="" coords="281,119,458,500">
+<area shape="rect" id="node2" href="user.html" target="_top" title="user" alt="" coords="5,419,224,771">
+<area shape="rect" id="node3" href="report_person_responsible.html" target="_top" title="report_person_responsible" alt="" coords="515,5,913,632">
+<area shape="rect" id="node4" href="report_version.html" target="_top" title="report_version" alt="" coords="268,589,471,824">
+</map>
+                                        <a name='diagram'><img id="oneDegreeImg" src="../diagrams/tables/report_person_responsible.1degree.png" usemap="#oneDegreeRelationshipsDiagram" class="diagram" border="0" align="left"></a>
+                                    </div>
+                                    <div class="chart tab-pane " id="twodegreesDegreeImg-chart" style="position: relative; overflow-x:auto;">
+                                        <map id="twoDegreesRelationshipsDiagram" name="twoDegreesRelationshipsDiagram">
+<area shape="rect" id="node1" href="bc_greenhouse_gas_id.html" target="_top" title="bc_greenhouse_gas_id" alt="" coords="412,3051,665,3139">
+<area shape="rect" id="node2" href="user.html" target="_top" title="user" alt="" coords="211,2472,325,2560">
+<area shape="rect" id="node68" href="app_role.html" target="_top" title="app_role" alt="" coords="5,2469,153,2557">
+<area shape="rect" id="node3" href="bc_obps_regulated_operation.html" target="_top" title="bc_obps_regulated_operation" alt="" coords="383,2877,695,2965">
+<area shape="rect" id="node4" href="closure_event.html" target="_top" title="closure_event" alt="" coords="1177,52,1367,140">
+<area shape="rect" id="node5" href="operation.html" target="_top" title="operation" alt="" coords="804,2883,961,2971">
+<area shape="rect" id="node26" href="operator.html" target="_top" title="operator" alt="" coords="464,2427,613,2515">
+<area shape="rect" id="node36" href="opted_in_operation_detail.html" target="_top" title="opted_in_operation_detail" alt="" coords="396,2772,681,2860">
+<area shape="rect" id="node6" href="comment.html" target="_top" title="comment" alt="" coords="2957,225,3113,313">
+<area shape="rect" id="node7" href="comment_thread.html" target="_top" title="comment_thread" alt="" coords="2474,293,2690,381">
+<area shape="rect" id="node8" href="report_version.html" target="_top" title="report_version" alt="" coords="1613,3760,1809,3848">
+<area shape="rect" id="node9" href="facility_report.html" target="_top" title="facility_report" alt="" coords="2053,1751,2245,1839">
+<area shape="rect" id="node10" href="report.html" target="_top" title="report" alt="" coords="1207,1059,1337,1147">
+<area shape="rect" id="node32" href="facility.html" target="_top" title="facility" alt="" coords="1205,3080,1339,3168">
+<area shape="rect" id="node11" href="compliance_charge_rate.html" target="_top" title="compliance_charge_rate" alt="" coords="403,1232,675,1320">
+<area shape="rect" id="node12" href="compliance_earned_credit.html" target="_top" title="compliance_earned_credit" alt="" coords="2891,393,3179,481">
+<area shape="rect" id="node13" href="compliance_report_version.html" target="_top" title="compliance_report_version" alt="" coords="2435,1143,2729,1231">
+<area shape="rect" id="node20" href="compliance_report.html" target="_top" title="compliance_report" alt="" coords="1597,923,1825,1011">
+<area shape="rect" id="node21" href="report_compliance_summary.html" target="_top" title="report_compliance_summary" alt="" coords="1993,2191,2304,2279">
+<area shape="rect" id="node14" href="compliance_obligation.html" target="_top" title="compliance_obligation" alt="" coords="2906,3171,3165,3259">
+<area shape="rect" id="node15" href="elicensing_invoice.html" target="_top" title="elicensing_invoice" alt="" coords="1161,2621,1383,2709">
+<area shape="rect" id="node30" href="elicensing_client_operator.html" target="_top" title="elicensing_client_operator" alt="" coords="739,2556,1027,2644">
+<area shape="rect" id="node16" href="compliance_penalty.html" target="_top" title="compliance_penalty" alt="" coords="3299,2295,3537,2383">
+<area shape="rect" id="node17" href="compliance_penalty_accrual.html" target="_top" title="compliance_penalty_accrual" alt="" coords="3581,869,3884,957">
+<area shape="rect" id="node18" href="compliance_penalty_rate.html" target="_top" title="compliance_penalty_rate" alt="" coords="399,1745,678,1833">
+<area shape="rect" id="node19" href="compliance_period.html" target="_top" title="compliance_period" alt="" coords="424,991,653,1079">
+<area shape="rect" id="node22" href="compliance_report_version_manua_f4e36670.html" target="_top" title="compliance_report_version_manual_handling" alt="" coords="2816,785,3255,873">
+<area shape="rect" id="node23" href="contact.html" target="_top" title="contact" alt="" coords="813,3608,953,3696">
+<area shape="rect" id="node24" href="address.html" target="_top" title="address" alt="" coords="197,2367,339,2455">
+<area shape="rect" id="node25" href="business_role.html" target="_top" title="business_role" alt="" coords="445,3600,632,3688">
+<area shape="rect" id="node27" href="document.html" target="_top" title="document" alt="" coords="1191,1949,1353,2037">
+<area shape="rect" id="node28" href="elicensing_adjustment.html" target="_top" title="elicensing_adjustment" alt="" coords="2906,4057,3165,4145">
+<area shape="rect" id="node29" href="elicensing_line_item.html" target="_top" title="elicensing_line_item" alt="" coords="1592,4076,1831,4164">
+<area shape="rect" id="node31" href="elicensing_payment.html" target="_top" title="elicensing_payment" alt="" coords="2030,4147,2267,4235">
+<area shape="rect" id="node33" href="facility_designated_operation_timeline.html" target="_top" title="facility_designated_operation_timeline" alt="" coords="1517,3164,1905,3252">
+<area shape="rect" id="node34" href="facility_snapshot.html" target="_top" title="facility_snapshot" alt="" coords="1604,3383,1819,3471">
+<area shape="rect" id="node35" href="multiple_operator.html" target="_top" title="multiple_operator" alt="" coords="1160,2295,1384,2383">
+<area shape="rect" id="node37" href="operation_contacts.html" target="_top" title="operation_contacts" alt="" coords="1155,3359,1389,3447">
+<area shape="rect" id="node38" href="operation_designated_operator_timeline.html" target="_top" title="operation_designated_operator_timeline" alt="" coords="1071,2727,1473,2815">
+<area shape="rect" id="node39" href="parent_operator.html" target="_top" title="parent_operator" alt="" coords="777,581,988,669">
+<area shape="rect" id="node40" href="partner_operator.html" target="_top" title="partner_operator" alt="" coords="774,2017,991,2105">
+<area shape="rect" id="node41" href="report_activity.html" target="_top" title="report_activity" alt="" coords="2484,3525,2680,3613">
+<area shape="rect" id="node42" href="report_additional_data.html" target="_top" title="report_additional_data" alt="" coords="2018,4252,2279,4340">
+<area shape="rect" id="node43" href="report_attachment.html" target="_top" title="report_attachment" alt="" coords="2033,4357,2265,4445">
+<area shape="rect" id="node44" href="report_attachment_confirmation.html" target="_top" title="report_attachment_confirmation" alt="" coords="1977,4463,2320,4551">
+<area shape="rect" id="node45" href="report_compliance_summary_product.html" target="_top" title="report_compliance_summary_product" alt="" coords="2392,3928,2772,4016">
+<area shape="rect" id="node46" href="report_electricity_import_data.html" target="_top" title="report_electricity_import_data" alt="" coords="1988,4568,2309,4656">
+<area shape="rect" id="node47" href="report_emission.html" target="_top" title="report_emission" alt="" coords="3928,2059,4136,2147">
+<area shape="rect" id="node48" href="report_fuel.html" target="_top" title="report_fuel" alt="" coords="3649,764,3817,852">
+<area shape="rect" id="node49" href="report_source_type.html" target="_top" title="report_source_type" alt="" coords="2919,3443,3151,3531">
+<area shape="rect" id="node50" href="report_unit.html" target="_top" title="report_unit" alt="" coords="3333,3353,3503,3441">
+<area shape="rect" id="node51" href="report_emission_allocation.html" target="_top" title="report_emission_allocation" alt="" coords="2435,1833,2729,1921">
+<area shape="rect" id="node52" href="report_methodology.html" target="_top" title="report_methodology" alt="" coords="4180,5748,4423,5836">
+<area shape="rect" id="node53" href="report_new_entrant.html" target="_top" title="report_new_entrant" alt="" coords="2029,4741,2268,4829">
+<area shape="rect" id="node54" href="report_new_entrant_emission.html" target="_top" title="report_new_entrant_emission" alt="" coords="2424,4652,2740,4740">
+<area shape="rect" id="node55" href="report_new_entrant_production.html" target="_top" title="report_new_entrant_production" alt="" coords="2415,4825,2749,4913">
+<area shape="rect" id="node56" href="report_non_attributable_emissions.html" target="_top" title="report_non_attributable_emissions" alt="" coords="2403,1625,2761,1713">
+<area shape="rect" id="node57" href="report_operation.html" target="_top" title="report_operation" alt="" coords="2041,4915,2257,5003">
+<area shape="rect" id="node58" href="report_operation_representative.html" target="_top" title="report_operation_representative" alt="" coords="1979,5020,2319,5108">
+<area shape="rect" id="node59" href="report_person_responsible.html" target="_top" title="report_person_responsible" alt="" coords="1949,5125,2348,5752">
+<area shape="rect" id="node60" href="report_product.html" target="_top" title="report_product" alt="" coords="2482,1368,2682,1456">
+<area shape="rect" id="node61" href="report_product_emission_allocation.html" target="_top" title="report_product_emission_allocation" alt="" coords="2853,1323,3217,1411">
+<area shape="rect" id="node62" href="report_raw_activity_data.html" target="_top" title="report_raw_activity_data" alt="" coords="2443,1939,2721,2027">
+<area shape="rect" id="node63" href="report_sign_off.html" target="_top" title="report_sign_off" alt="" coords="2049,1436,2248,1524">
+<area shape="rect" id="node64" href="report_verification.html" target="_top" title="report_verification" alt="" coords="2034,1541,2263,1629">
+<area shape="rect" id="node65" href="restart_event.html" target="_top" title="restart_event" alt="" coords="1179,3253,1365,3341">
+<area shape="rect" id="node66" href="temporary_shutdown_event.html" target="_top" title="temporary_shutdown_event" alt="" coords="1120,3940,1424,4028">
+<area shape="rect" id="node67" href="transfer_event.html" target="_top" title="transfer_event" alt="" coords="1174,2968,1370,3056">
+<area shape="rect" id="node69" href="user_operator.html" target="_top" title="user_operator" alt="" coords="787,2363,979,2451">
+<area shape="rect" id="node70" href="well_authorization_number.html" target="_top" title="well_authorization_number" alt="" coords="389,513,688,601">
+</map>
+                                        <a name='diagram'><img id="twodegreesDegreeImg" src="../diagrams/tables/report_person_responsible.2degrees.png" usemap="#twoDegreesRelationshipsDiagram" class="diagram" border="0" align="left"></a>
+                                    </div>
+                                    <div class="chart tab-pane " id="oneimpliedDegreeImg-chart" style="position: relative; overflow-x:auto;">
+                                        <map id="oneDegreeRelationshipsDiagramImplied" name="oneDegreeRelationshipsDiagramImplied">
+<area shape="rect" id="node1" href="contact.html" target="_top" title="contact" alt="" coords="555,133,733,515">
+<area shape="rect" id="node2" href="user.html" target="_top" title="user" alt="" coords="280,385,499,737">
+<area shape="rect" id="node3" href="business_structure.html" target="_top" title="business_structure" alt="" coords="5,199,236,292">
+<area shape="rect" id="node4" href="report_person_responsible.html" target="_top" title="report_person_responsible" alt="" coords="789,56,1188,683">
+<area shape="rect" id="node5" href="report_version.html" target="_top" title="report_version" alt="" coords="543,640,745,875">
+</map>
+                                        <a name='diagram'><img id="oneimpliedDegreeImg" src="../diagrams/tables/report_person_responsible.implied1degrees.png" usemap="#oneDegreeRelationshipsDiagramImplied" class="diagram" border="0" align="left"></a>
+                                    </div>
+                                    <div class="chart tab-pane " id="twoimpliedDegreeImg-chart" style="position: relative; overflow-x:auto;">
+                                        <map id="twoDegreesRelationshipsDiagramImplied" name="twoDegreesRelationshipsDiagramImplied">
+<area shape="rect" id="node1" href="activity.html" target="_top" title="activity" alt="" coords="312,6000,451,6088">
+<area shape="rect" id="node2" href="business_structure.html" target="_top" title="business_structure" alt="" coords="5,4186,236,4274">
+<area shape="rect" id="node3" href="bc_greenhouse_gas_id.html" target="_top" title="bc_greenhouse_gas_id" alt="" coords="556,4078,809,4166">
+<area shape="rect" id="node4" href="user.html" target="_top" title="user" alt="" coords="324,3033,439,3121">
+<area shape="rect" id="node78" href="app_role.html" target="_top" title="app_role" alt="" coords="47,3030,195,3118">
+<area shape="rect" id="node5" href="bc_obps_regulated_operation.html" target="_top" title="bc_obps_regulated_operation" alt="" coords="527,3973,839,4061">
+<area shape="rect" id="node6" href="closure_event.html" target="_top" title="closure_event" alt="" coords="1321,2204,1511,2292">
+<area shape="rect" id="node7" href="operation.html" target="_top" title="operation" alt="" coords="948,3973,1105,4061">
+<area shape="rect" id="node28" href="operator.html" target="_top" title="operator" alt="" coords="608,4184,757,4272">
+<area shape="rect" id="node43" href="opted_in_operation_detail.html" target="_top" title="opted_in_operation_detail" alt="" coords="540,3744,825,3832">
+<area shape="rect" id="node8" href="comment.html" target="_top" title="comment" alt="" coords="3101,3614,3257,3702">
+<area shape="rect" id="node9" href="comment_thread.html" target="_top" title="comment_thread" alt="" coords="2618,3532,2834,3620">
+<area shape="rect" id="node10" href="report_version.html" target="_top" title="report_version" alt="" coords="1757,1940,1953,2028">
+<area shape="rect" id="node11" href="facility_report.html" target="_top" title="facility_report" alt="" coords="2197,3448,2389,3536">
+<area shape="rect" id="node12" href="report.html" target="_top" title="report" alt="" coords="1351,3204,1481,3292">
+<area shape="rect" id="node36" href="facility.html" target="_top" title="facility" alt="" coords="1349,4348,1483,4436">
+<area shape="rect" id="node13" href="compliance_charge_rate.html" target="_top" title="compliance_charge_rate" alt="" coords="547,2684,819,2772">
+<area shape="rect" id="node14" href="compliance_earned_credit.html" target="_top" title="compliance_earned_credit" alt="" coords="3035,3720,3323,3808">
+<area shape="rect" id="node15" href="compliance_report_version.html" target="_top" title="compliance_report_version" alt="" coords="2579,4980,2873,5068">
+<area shape="rect" id="node22" href="compliance_report.html" target="_top" title="compliance_report" alt="" coords="1741,5038,1969,5126">
+<area shape="rect" id="node23" href="report_compliance_summary.html" target="_top" title="report_compliance_summary" alt="" coords="2137,5425,2448,5513">
+<area shape="rect" id="node16" href="compliance_obligation.html" target="_top" title="compliance_obligation" alt="" coords="3050,1220,3309,1308">
+<area shape="rect" id="node17" href="elicensing_invoice.html" target="_top" title="elicensing_invoice" alt="" coords="1305,1512,1527,1600">
+<area shape="rect" id="node33" href="elicensing_client_operator.html" target="_top" title="elicensing_client_operator" alt="" coords="883,1518,1171,1606">
+<area shape="rect" id="node18" href="compliance_penalty.html" target="_top" title="compliance_penalty" alt="" coords="3443,1130,3681,1218">
+<area shape="rect" id="node19" href="compliance_penalty_accrual.html" target="_top" title="compliance_penalty_accrual" alt="" coords="3725,958,4028,1046">
+<area shape="rect" id="node20" href="compliance_penalty_rate.html" target="_top" title="compliance_penalty_rate" alt="" coords="543,3030,822,3118">
+<area shape="rect" id="node21" href="compliance_period.html" target="_top" title="compliance_period" alt="" coords="568,4969,797,5057">
+<area shape="rect" id="node24" href="compliance_report_version_manua_f4e36670.html" target="_top" title="compliance_report_version_manual_handling" alt="" coords="2960,5277,3399,5365">
+<area shape="rect" id="node25" href="contact.html" target="_top" title="contact" alt="" coords="957,3098,1097,3186">
+<area shape="rect" id="node26" href="address.html" target="_top" title="address" alt="" coords="311,5246,452,5334">
+<area shape="rect" id="node27" href="business_role.html" target="_top" title="business_role" alt="" coords="589,2925,776,3013">
+<area shape="rect" id="node29" href="document.html" target="_top" title="document" alt="" coords="1335,3377,1497,3465">
+<area shape="rect" id="node30" href="document_type.html" target="_top" title="document_type" alt="" coords="280,4000,483,4088">
+<area shape="rect" id="node31" href="elicensing_adjustment.html" target="_top" title="elicensing_adjustment" alt="" coords="3050,5669,3309,5757">
+<area shape="rect" id="node32" href="elicensing_line_item.html" target="_top" title="elicensing_line_item" alt="" coords="1736,2621,1975,2709">
+<area shape="rect" id="node34" href="elicensing_payment.html" target="_top" title="elicensing_payment" alt="" coords="2174,212,2411,300">
+<area shape="rect" id="node35" href="emission_category.html" target="_top" title="emission_category" alt="" coords="2179,1712,2406,1800">
+<area shape="rect" id="node37" href="facility_designated_operation_timeline.html" target="_top" title="facility_designated_operation_timeline" alt="" coords="1661,4258,2049,4346">
+<area shape="rect" id="node38" href="facility_snapshot.html" target="_top" title="facility_snapshot" alt="" coords="1748,4534,1963,4622">
+<area shape="rect" id="node39" href="fuel_type.html" target="_top" title="fuel_type" alt="" coords="3486,5992,3638,6080">
+<area shape="rect" id="node40" href="gas_type.html" target="_top" title="gas_type" alt="" coords="3803,5928,3951,6016">
+<area shape="rect" id="node41" href="methodology.html" target="_top" title="methodology" alt="" coords="4083,4153,4269,4241">
+<area shape="rect" id="node42" href="multiple_operator.html" target="_top" title="multiple_operator" alt="" coords="1304,5884,1528,5972">
+<area shape="rect" id="node44" href="operation_contacts.html" target="_top" title="operation_contacts" alt="" coords="1299,3098,1533,3186">
+<area shape="rect" id="node45" href="operation_designated_operator_timeline.html" target="_top" title="operation_designated_operator_timeline" alt="" coords="1215,3582,1617,3670">
+<area shape="rect" id="node46" href="parent_operator.html" target="_top" title="parent_operator" alt="" coords="921,4624,1132,4712">
+<area shape="rect" id="node47" href="partner_operator.html" target="_top" title="partner_operator" alt="" coords="918,4729,1135,4817">
+<area shape="rect" id="node48" href="regulated_product.html" target="_top" title="regulated_product" alt="" coords="2179,2317,2406,2405">
+<area shape="rect" id="node49" href="report_activity.html" target="_top" title="report_activity" alt="" coords="2628,4874,2824,4962">
+<area shape="rect" id="node50" href="report_additional_data.html" target="_top" title="report_additional_data" alt="" coords="2162,385,2423,473">
+<area shape="rect" id="node51" href="report_attachment.html" target="_top" title="report_attachment" alt="" coords="2177,490,2409,578">
+<area shape="rect" id="node52" href="report_attachment_confirmation.html" target="_top" title="report_attachment_confirmation" alt="" coords="2121,596,2464,684">
+<area shape="rect" id="node53" href="report_compliance_summary_product.html" target="_top" title="report_compliance_summary_product" alt="" coords="2536,5485,2916,5573">
+<area shape="rect" id="node54" href="report_electricity_import_data.html" target="_top" title="report_electricity_import_data" alt="" coords="2132,701,2453,789">
+<area shape="rect" id="node55" href="report_emission.html" target="_top" title="report_emission" alt="" coords="4072,1956,4280,2044">
+<area shape="rect" id="node56" href="report_fuel.html" target="_top" title="report_fuel" alt="" coords="3793,5356,3961,5444">
+<area shape="rect" id="node57" href="report_source_type.html" target="_top" title="report_source_type" alt="" coords="3063,4777,3295,4865">
+<area shape="rect" id="node58" href="report_unit.html" target="_top" title="report_unit" alt="" coords="3477,5122,3647,5210">
+<area shape="rect" id="node72" href="source_type.html" target="_top" title="source_type" alt="" coords="294,6105,469,6193">
+<area shape="rect" id="node59" href="report_emission_allocation.html" target="_top" title="report_emission_allocation" alt="" coords="2579,3133,2873,3221">
+<area shape="rect" id="node60" href="report_methodology.html" target="_top" title="report_methodology" alt="" coords="4324,1002,4567,1090">
+<area shape="rect" id="node61" href="report_new_entrant.html" target="_top" title="report_new_entrant" alt="" coords="2173,806,2412,894">
+<area shape="rect" id="node62" href="report_new_entrant_emission.html" target="_top" title="report_new_entrant_emission" alt="" coords="2568,532,2884,620">
+<area shape="rect" id="node63" href="report_new_entrant_production.html" target="_top" title="report_new_entrant_production" alt="" coords="2559,874,2893,962">
+<area shape="rect" id="node64" href="report_non_attributable_emissions.html" target="_top" title="report_non_attributable_emissions" alt="" coords="2547,3380,2905,3468">
+<area shape="rect" id="node65" href="report_operation.html" target="_top" title="report_operation" alt="" coords="2185,1429,2401,1517">
+<area shape="rect" id="node66" href="report_operation_representative.html" target="_top" title="report_operation_representative" alt="" coords="2123,1534,2463,1622">
+<area shape="rect" id="node67" href="report_person_responsible.html" target="_top" title="report_person_responsible" alt="" coords="2093,2458,2492,3085">
+<area shape="rect" id="node68" href="report_product.html" target="_top" title="report_product" alt="" coords="2626,3238,2826,3326">
+<area shape="rect" id="node69" href="report_product_emission_allocation.html" target="_top" title="report_product_emission_allocation" alt="" coords="2997,1796,3361,1884">
+<area shape="rect" id="node70" href="report_raw_activity_data.html" target="_top" title="report_raw_activity_data" alt="" coords="2587,4432,2865,4520">
+<area shape="rect" id="node71" href="report_sign_off.html" target="_top" title="report_sign_off" alt="" coords="2193,1048,2392,1136">
+<area shape="rect" id="node73" href="report_verification.html" target="_top" title="report_verification" alt="" coords="2178,3102,2407,3190">
+<area shape="rect" id="node74" href="reporting_field.html" target="_top" title="reporting_field" alt="" coords="283,176,480,264">
+<area shape="rect" id="node75" href="restart_event.html" target="_top" title="restart_event" alt="" coords="1323,1617,1509,1705">
+<area shape="rect" id="node76" href="temporary_shutdown_event.html" target="_top" title="temporary_shutdown_event" alt="" coords="1264,1722,1568,1810">
+<area shape="rect" id="node77" href="transfer_event.html" target="_top" title="transfer_event" alt="" coords="1318,4130,1514,4218">
+<area shape="rect" id="node79" href="user_operator.html" target="_top" title="user_operator" alt="" coords="931,3576,1123,3664">
+<area shape="rect" id="node80" href="well_authorization_number.html" target="_top" title="well_authorization_number" alt="" coords="533,1246,832,1334">
+</map>
+                                        <a name='diagram'><img id="twoimpliedDegreeImg" src="../diagrams/tables/report_person_responsible.implied2degrees.png" usemap="#twoDegreesRelationshipsDiagramImplied" class="diagram" border="0" align="left"></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div><!-- /.box-body -->
+                    </div>
+                </section>
+                <script>
+                    var config = {
+                        pagination: true
+                    }
+                </script>
+            </div>
+            <!-- /.content-wrapper -->
+            <footer class="main-footer">
+                <div>
+                    <div class="pull-right hidden-xs">
+                        <a href="https://github.com/schemaspy/schemaspy" title="GitHub for SchemaSpy"><i class="fa fa-github-square fa-2x"></i></a>
+                        <a href="http://stackoverflow.com/questions/tagged/schemaspy" title="StackOverflow for SchemaSpy"><i class="fa fa-stack-overflow fa-2x"></i></a>
+                    </div>
+                    <strong>Generated by <a href="http://schemaspy.org/" class="logo-text"><i class="fa fa-database"></i> SchemaSpy 6.2.4</a></strong>
+                </div>
+                <!-- /.container -->
+            </footer>
+        </div>
+        <!-- ./wrapper -->
+
+        <!-- jQuery 2.2.3 -->
+        <script src="../bower/admin-lte/plugins/jQuery/jquery-2.2.3.min.js"></script>
+        <script src="../bower/admin-lte/plugins/jQueryUI/jquery-ui.min.js"></script>
+        <!-- Bootstrap 3.3.5 -->
+        <script src="../bower/admin-lte/bootstrap/js/bootstrap.min.js"></script>
+        <!-- DataTables -->
+        <script src="../bower/datatables.net/jquery.dataTables.min.js"></script>
+        <script src="../bower/datatables.net-bs/js/dataTables.bootstrap.min.js"></script>
+        <script src="../bower/datatables.net-buttons/dataTables.buttons.min.js"></script>
+        <script src="../bower/datatables.net-buttons-bs/js/buttons.bootstrap.min.js"></script>
+        <script src="../bower/datatables.net-buttons/buttons.html5.min.js"></script>
+        <script src="../bower/datatables.net-buttons/buttons.print.min.js"></script>
+        <script src="../bower/datatables.net-buttons/buttons.colVis.min.js"></script>
+        <!-- SheetJS -->
+        <script src="../bower/js-xlsx/xlsx.full.min.js"></script>
+        <!-- pdfmake -->
+        <script src="../bower/pdfmake/pdfmake.min.js"></script>
+        <script src="../bower/pdfmake/vfs_fonts.js"></script>
+        <!-- SlimScroll -->
+        <script src="../bower/admin-lte/plugins/slimScroll/jquery.slimscroll.min.js"></script>
+        <!-- FastClick -->
+        <script src="../bower/admin-lte/plugins/fastclick/fastclick.js"></script>
+        <!-- Salvattore -->
+        <script src="../bower/salvattore/salvattore.min.js"></script>
+        <!-- AnchorJS -->
+        <script src="../bower/anchor-js/anchor.min.js"></script>
+        <!-- CodeMirror -->
+        <script src="../bower/codemirror/codemirror.js"></script>
+        <script src="../bower/codemirror/sql.js"></script>
+        <!-- AdminLTE App -->
+        <script src="../bower/admin-lte/dist/js/app.min.js"></script>
+        <script src="table.js"></script>
+        <script src="../schemaSpy.js"></script>
+    </body>
+</html>
