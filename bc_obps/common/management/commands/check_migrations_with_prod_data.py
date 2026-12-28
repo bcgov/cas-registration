@@ -76,6 +76,31 @@ class Command(BaseCommand):
         except subprocess.CalledProcessError as e:
             raise RuntimeError(f"Command failed: {command} - Error: {e}")
 
+    def _ensure_db_role(self) -> None:
+        self.stdout.write(
+            self.style.SUCCESS(f"👤 Ensuring role {PROD_DB_USER} exists...")
+        )
+        sql = f"""
+            \\getenv pw DB_PASSWORD
+            DO $$
+            BEGIN
+                IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '{PROD_DB_USER}') THEN
+                    CREATE ROLE {PROD_DB_USER} LOGIN SUPERUSER;
+                END IF;
+            END
+            $$;
+            ALTER ROLE {PROD_DB_USER} WITH LOGIN PASSWORD :'pw';
+        """
+        try:
+            subprocess.run(
+                ["psql", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-q"],
+                input=sql,
+                text=True,
+                check=True,
+            )
+        except subprocess.CalledProcessError as e:
+            raise RuntimeError(f"Failed to ensure role {PROD_DB_USER}: {e}")
+
     def _create_database(self) -> None:
         self.stdout.write(self.style.SUCCESS("🗄️  Creating database and schemas..."))
         self._execute_command(["createdb", PROD_DB_NAME])
@@ -259,6 +284,14 @@ class Command(BaseCommand):
         )
         self.stdout.write("═" * 60)
 
+        if not os.environ.get("DB_PASSWORD"):
+            self.stdout.write(
+                self.style.ERROR(
+                    f"DB_PASSWORD must be set; it is used as the local password for the {PROD_DB_USER} role"
+                )
+            )
+            return
+
         try:
             # Force environment variables to required values
             self._force_environment()
@@ -273,6 +306,7 @@ class Command(BaseCommand):
             self._execute_command(["oc", "project", "d193ca-dev"])
 
             # Setup database
+            self._ensure_db_role()
             self._create_database()
 
             # We need this extension since it is used in the migrations
