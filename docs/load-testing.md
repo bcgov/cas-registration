@@ -1,4 +1,4 @@
-#### k6 Load Testing
+# k6 Load Testing
 
 **IMPORTANT**: Before running load tests, notify platform services. It's okay to test that any script modifications are working with a small number of virtual users, but we should notify them when we are running heavy tests.
 

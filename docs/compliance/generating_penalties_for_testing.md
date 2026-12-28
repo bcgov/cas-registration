@@ -15,7 +15,7 @@ This document describes how to generate penalties for manual testing/QA. Because
 
 #### Example shell call:
 
-```Python
+```python
 from compliance.service.penalty_calculation_service import PenaltyCalculationService
 from datetime import date
 PenaltyCalculationService.create_penalty(obligation_id=<obligation_id>, penalty_type=<CompliancePenalty.PenaltyType>, effective_deadline=<your custom deadline date>)

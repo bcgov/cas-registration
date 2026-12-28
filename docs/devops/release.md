@@ -1,4 +1,4 @@
-## Release Process
+# Release Process
 
 To facilitate identification of the changes that are released and communication around them, we want to:
 
