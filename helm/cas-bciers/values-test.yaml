@@ -148,3 +148,6 @@ cas-logging-sidecar-071:
   enabled: false
   host: ~
   prefix: "cas-bciers-test-logs"
+
+attachmentBackup:
+  enabled: true

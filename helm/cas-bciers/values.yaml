@@ -310,3 +310,18 @@ cas-logging-sidecar-071:
             .app_name != "backend" ||
             !match(to_string!(.message), r'GET \/(liveness|readiness) HTTP.*?200')
     sinkInputs: [filter_backend_ready_live_heartbeat]
+
+attachmentBackup:
+  enabled: false
+  image:
+    repository: rclone/rclone
+    tag: "1.76.1"
+    pullPolicy: IfNotPresent
+
+  nrmEndpoint: https://nrs.objectstore.gov.bc.ca
+  secretName: nrm-attachment-backup
+
+  retries: 5
+  lowLevelRetries: 10
+  transfers: 4
+  checkers: 8

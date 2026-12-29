@@ -143,3 +143,6 @@ cas-logging-sidecar-071:
   prefix: "cas-bciers-dev-logs"
   gateway:
     debugLogsToConsole: true
+
+attachmentBackup:
+  enabled: true

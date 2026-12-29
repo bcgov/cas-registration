@@ -11,6 +11,8 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 PROCESS_DUE_TRANSFERS_DAG_NAME = "cas_bciers_process_due_transfer_events"
 NIGHTLY_BUILD_DAG_NAME = "cas_bciers_nightly_build_report"
+ATTACHMENT_BACKUP_DAG_NAME = "cas_bciers_backup_attachment_storage"
+
 BCIERS_NAMESPACE = os.getenv("BCIERS_NAMESPACE")
 START_DATE = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
@@ -84,3 +86,34 @@ def nightly_build_report(
 
 if CURRENT_ENV in ALLOWED_ENVIRONMENTS:
     nightly_build_report()  # NOSONAR
+
+
+ATTACHMENT_BACKUP_DAG_DOC = """
+Copies clean GCS attachment objects into the environment-specific NRM backup
+bucket. Destination objects are copied incrementally; destination deletion is
+not performed.
+"""
+
+
+@dag(
+    dag_id=ATTACHMENT_BACKUP_DAG_NAME,
+    schedule="0 1 * * *",
+    default_args=default_args,
+    catchup=False,
+    is_paused_upon_creation=True,
+    doc_md=ATTACHMENT_BACKUP_DAG_DOC,
+    tags=["bciers", "backup"],
+)
+def backup_attachment_storage():
+    @task
+    def trigger_backup():
+        trigger_k8s_cronjob(
+            "backup-attachment-storage",
+            BCIERS_NAMESPACE,
+        )
+
+    trigger_backup()
+
+
+if CURRENT_ENV in ALLOWED_ENVIRONMENTS:
+    backup_attachment_storage()  # NOSONAR
