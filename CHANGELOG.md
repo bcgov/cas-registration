@@ -1,5 +1,25 @@
 # Changelog
 
+# [5.27.0](https://github.com/bcgov/cas-registration/compare/v5.26.0...v5.27.0) (2026-12-29)
+
+### Bug Fixes
+
+- align inline fields with long units ([#5622](https://github.com/bcgov/cas-registration/issues/5622)) ([4fa6117](https://github.com/bcgov/cas-registration/commit/4fa6117e2145fbf1a40bc884c1b34dca1922ed5d))
+- align reporting year operator lookup with report RLS ([#5588](https://github.com/bcgov/cas-registration/issues/5588)) ([1e6de7c](https://github.com/bcgov/cas-registration/commit/1e6de7c4b214db748da379e286ee7b44b95ba0f4))
+- delete empty past-year report when its draft version is deleted ([#5628](https://github.com/bcgov/cas-registration/issues/5628)) ([7a75e67](https://github.com/bcgov/cas-registration/commit/7a75e670823f4d2386e65dfddcd077d31f622275))
+- **deps:** update dependency django to ~6.1.4 [security] ([#5614](https://github.com/bcgov/cas-registration/issues/5614)) ([01043ed](https://github.com/bcgov/cas-registration/commit/01043edef5969afb43171b250d7aa366ea9438f3))
+- grant app user permission to set database roles ([#5604](https://github.com/bcgov/cas-registration/issues/5604)) ([49f6ae8](https://github.com/bcgov/cas-registration/commit/49f6ae8ca59c3d0463c41945ab76ce23dfd8ce6c))
+- hide BORO ID on final review for reporting operations ([#5623](https://github.com/bcgov/cas-registration/issues/5623)) ([6de202c](https://github.com/bcgov/cas-registration/commit/6de202c21da122fd875a52f5254dd099014c0e68))
+- hide missing operation representative alert for internal users ([#5624](https://github.com/bcgov/cas-registration/issues/5624)) ([ed0cdf0](https://github.com/bcgov/cas-registration/commit/ed0cdf039824682bb37ac170ae6ece81b92f9a38))
+- keep allocations in shared categories when removing an activity ([#5619](https://github.com/bcgov/cas-registration/issues/5619)) ([175dfef](https://github.com/bcgov/cas-registration/commit/175dfef19596af49d442e2d598bdc4d730ffff1f))
+- keep changes without products in review changes false positive filter ([#5615](https://github.com/bcgov/cas-registration/issues/5615)) ([6e99fe9](https://github.com/bcgov/cas-registration/commit/6e99fe919b699c7c33749dadc93740fa0a0666d9))
+- report validator allocation of emmission error ([#5618](https://github.com/bcgov/cas-registration/issues/5618)) ([6e4bc32](https://github.com/bcgov/cas-registration/commit/6e4bc32d0d152568fbd247bf13eabc74966354bb))
+- reset obligation penalty status when paid on time ([#5621](https://github.com/bcgov/cas-registration/issues/5621)) ([4e53bfc](https://github.com/bcgov/cas-registration/commit/4e53bfcdd8c6477bd0ce607e2c65390d3591a97e))
+
+### Features
+
+- add solution gas fuel type ([#5608](https://github.com/bcgov/cas-registration/issues/5608)) ([4cd8f85](https://github.com/bcgov/cas-registration/commit/4cd8f85edd5a0895052d651e6436008413f1f8a6))
+
 ## [5.26.2](https://github.com/bcgov/cas-registration/compare/v5.26.0...v5.26.2) (2026-12-18)
 
 ### Bug Fixes
