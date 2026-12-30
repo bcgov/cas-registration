@@ -1,0 +1,37 @@
+# Reporting for a Reporting Operation
+
+Operations with registration purpose **Reporting Operation** can submit reports. They **cannot** generate an obligation or earn credits.
+
+## What a Reporting Operation needs to submit a report
+
+- A Verification Statement attached to the report, if Emissions Attributable for Reporting Threshold >= 25,000 tCO2e
+- The Verification page filled out, if Emissions Attributable for Reporting Threshold >= 25,000 tCO2e
+- A reason for change, if the report is a supplementary report
+- An attestation that the files on the Attachments page are still valid, if the report is a supplementary report
+
+## Report pages for a Reporting Operation (LFO vs SFO)
+
+Pages in the order users see them.
+
+| Page                         | LFO                                                                                                                                                                   | SFO                                                                                                    |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Review Operation Information | Yes                                                                                                                                                                   | Yes                                                                                                    |
+| Person Responsible           | Yes                                                                                                                                                                   | Yes                                                                                                    |
+| Review Facilities            | Yes                                                                                                                                                                   | No                                                                                                     |
+| Report Information           | Yes. They mark each facility as completed once its facility report is filled out, and can only move on to Additional Reporting Data once all facilities are completed | No                                                                                                     |
+| Review Facility Information  | Yes                                                                                                                                                                   | No                                                                                                     |
+| Activity pages               | Yes, for that facility only                                                                                                                                           | Yes, for the whole operation                                                                           |
+| Non-attributable Emissions   | Yes                                                                                                                                                                   | Yes                                                                                                    |
+| Emissions Summary            | Yes, for the facility                                                                                                                                                 | Yes, for the operation                                                                                 |
+| Production Data              | No                                                                                                                                                                    | No                                                                                                     |
+| Allocation of Emissions      | No                                                                                                                                                                    | No                                                                                                     |
+| Facility Report Completed    | Yes                                                                                                                                                                   | No                                                                                                     |
+| Additional Reporting Data    | Yes                                                                                                                                                                   | Yes                                                                                                    |
+| Operation Emission Summary   | Yes, the sum of the emissions summaries of each facility reported                                                                                                     | No                                                                                                     |
+| Compliance Summary           | No                                                                                                                                                                    | No                                                                                                     |
+| Review Changes               | Yes, for a supplementary report                                                                                                                                       | Yes, for a supplementary report                                                                        |
+| Report Validation            | Yes                                                                                                                                                                   | Yes                                                                                                    |
+| Final Review                 | Yes                                                                                                                                                                   | Yes                                                                                                    |
+| Verification                 | Yes, if Emissions Attributable for Reporting Threshold >= 25,000 tCO2e                                                                                                | Yes, if Emissions Attributable for Reporting Threshold >= 25,000 tCO2e                                 |
+| Attachments                  | Yes. Verification Statement required if Emissions Attributable for Reporting Threshold >= 25,000 tCO2e                                                                | Yes. Verification Statement required if Emissions Attributable for Reporting Threshold >= 25,000 tCO2e |
+| Sign-off                     | Yes                                                                                                                                                                   | Yes                                                                                                    |
