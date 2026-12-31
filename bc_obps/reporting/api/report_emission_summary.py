@@ -38,11 +38,11 @@ def get_emission_category(request: HttpRequest) -> tuple[int, list[EmissionCateg
 def get_emission_summary_totals(
     request: HttpRequest, version_id: int, facility_id: UUID
 ) -> tuple[int, dict]:
-    facility_report_id = FacilityReport.objects.get(
+    facility_report = FacilityReport.objects.get(
         report_version_id=version_id, facility_id=facility_id
-    ).pk
+    )
     return 200, EmissionCategoryService.get_facility_emission_summary_form_data(
-        facility_report_id
+        facility_report
     )
 
 

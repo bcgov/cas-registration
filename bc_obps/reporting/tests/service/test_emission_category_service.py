@@ -59,9 +59,9 @@ class TestEmissionCategoryService(TestCase):
         report_emission_2.emission_categories.set([1])
 
         flaring_return_value = (
-            EmissionCategoryService.get_total_emissions_by_emission_category(
-                report_activity.facility_report.id, 1
-            )
+            EmissionCategoryService.get_emission_totals_by_category_id(
+                report_activity.facility_report
+            ).get(1)
         )
         assert flaring_return_value == Decimal("200.4151")
 
@@ -130,20 +130,18 @@ class TestEmissionCategoryService(TestCase):
         report_emission_2.emission_categories.set([1, 12])
 
         # ACT: get values using facility report
-        flaring_value = (
-            EmissionCategoryService.get_total_emissions_by_emission_category(
-                report_activity.facility_report.id, 1
-            )
-        )
+        flaring_value = EmissionCategoryService.get_emission_totals_by_category_id(
+            report_activity.facility_report
+        ).get(1)
         woody_biomass_value = (
-            EmissionCategoryService.get_total_emissions_by_emission_category(
-                report_activity.facility_report.id, 10
-            )
+            EmissionCategoryService.get_emission_totals_by_category_id(
+                report_activity.facility_report
+            ).get(10)
         )
         excluded_non_biomass_value = (
-            EmissionCategoryService.get_total_emissions_by_emission_category(
-                report_activity.facility_report.id, 12
-            )
+            EmissionCategoryService.get_emission_totals_by_category_id(
+                report_activity.facility_report
+            ).get(12)
         )
         assert flaring_value == Decimal("300.0003")
         assert woody_biomass_value == Decimal("100.0001")
@@ -166,11 +164,9 @@ class TestEmissionCategoryService(TestCase):
         report_emission_3.emission_categories.set([2])
         report_emission_4.emission_categories.set([2])
 
-        fugitive_value = (
-            EmissionCategoryService.get_total_emissions_by_emission_category(
-                report_activity.facility_report.id, 2
-            )
-        )
+        fugitive_value = EmissionCategoryService.get_emission_totals_by_category_id(
+            report_activity.facility_report
+        ).get(2)
         assert fugitive_value == Decimal("700.0007")
 
         fugitive_value = EmissionCategoryService.get_total_emissions_by_emission_category_and_version(
@@ -201,7 +197,7 @@ class TestEmissionCategoryService(TestCase):
             ),  # fugitive + fuel_excluded + other_excluded - overlap (no overlaps in this scenario)
         }
         all_categories = EmissionCategoryService.get_all_category_totals(
-            report_activity.facility_report.id
+            report_activity.facility_report
         )
         assert all_categories == all_categories_expected
 
@@ -271,7 +267,7 @@ class TestEmissionCategoryService(TestCase):
         report_emission_3.emission_categories.set([12, 13, 14])
         report_emission_4.emission_categories.set([7])
         reporting_only_emisisons = EmissionCategoryService.get_reporting_only_emissions(
-            report_activity.facility_report.id
+            report_activity.facility_report
         )
         # Each report_emission record was counted only once despite sharing categories that contribue to the reporting_only emissions total
         # Should be: (report_emission_1 + report_emission_2 + report_emission_3 + report_emission_4)
@@ -377,14 +373,14 @@ class TestEmissionCategoryService(TestCase):
 
         # assert that emissions are properly aggregated by faclity before checking operation
         ti1_flaring_return_value = (
-            EmissionCategoryService.get_total_emissions_by_emission_category(
-                report_activity.facility_report.id, 1
-            )
+            EmissionCategoryService.get_emission_totals_by_category_id(
+                report_activity.facility_report
+            ).get(1)
         )
         ti2_flaring_return_value = (
-            EmissionCategoryService.get_total_emissions_by_emission_category(
-                report_activity_2.facility_report.id, 1
-            )
+            EmissionCategoryService.get_emission_totals_by_category_id(
+                report_activity_2.facility_report
+            ).get(1)
         )
         assert ti1_flaring_return_value == Decimal(101)
         assert ti2_flaring_return_value == Decimal(45)

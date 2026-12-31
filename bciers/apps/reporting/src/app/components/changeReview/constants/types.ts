@@ -20,7 +20,6 @@ export interface ChangeItem {
 
 export interface ReviewChangesDiffData {
   changed: ChangeItem[];
-  changed_facility_count: number;
   facility_changes_exceed_limit: boolean;
 }
 

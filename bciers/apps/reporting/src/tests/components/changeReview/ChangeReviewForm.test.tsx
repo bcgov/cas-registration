@@ -102,7 +102,6 @@ describe("ChangeReviewForm", () => {
     registrationPurpose: "",
     changesData: Promise.resolve({
       changed: [],
-      changed_facility_count: 0,
       facility_changes_exceed_limit: false,
     }),
   };
@@ -135,7 +134,6 @@ describe("ChangeReviewForm", () => {
           {...defaultProps}
           changesData={Promise.resolve({
             changed: [nonFacilityChange, facilityChange],
-            changed_facility_count: 1,
             facility_changes_exceed_limit: false,
           })}
         />,
@@ -158,7 +156,6 @@ describe("ChangeReviewForm", () => {
           {...defaultProps}
           changesData={Promise.resolve({
             changed: [nonFacilityChange],
-            changed_facility_count: 20,
             facility_changes_exceed_limit: true,
           })}
         />,
@@ -170,6 +167,23 @@ describe("ChangeReviewForm", () => {
     expect(vi.mocked(ReviewChanges).mock.lastCall?.[0]).toEqual(
       expect.objectContaining({ changes: [nonFacilityChange] }),
     );
+  });
+
+  it("shows only the banner when the limit is exceeded and nothing else changed", async () => {
+    await act(async () => {
+      render(
+        <ChangeReviewForm
+          {...defaultProps}
+          changesData={Promise.resolve({
+            changed: [],
+            facility_changes_exceed_limit: true,
+          })}
+        />,
+      );
+    });
+
+    expect(await screen.findByText(exceededLimitBanner)).toBeVisible();
+    expect(screen.queryByText("Mocked ReviewChanges")).not.toBeInTheDocument();
   });
 
   it("renders the reason for change form while the changes are still loading", () => {

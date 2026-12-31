@@ -13,7 +13,7 @@ from .diff_helpers import (
 )
 
 FACILITY_REPORTS_PATH_ROOT = "root['facility_reports']"
-MAX_DISPLAYED_CHANGED_FACILITY_REPORTS = 20
+MAX_DISPLAYED_CHANGED_FACILITY_REPORTS = 80
 
 NOISY_DIFF_KEYS = {
     "report_version",
@@ -213,9 +213,9 @@ class ReportReviewChangesService:
         cls, previous: dict, current: dict
     ) -> dict[str, Any]:
         """
-        Diff two serialized report versions and count the facility reports that changed.
-        When the count reaches MAX_DISPLAYED_CHANGED_FACILITY_REPORTS, facility report changes
-        are left out of "changed" and facility_changes_exceed_limit is True.
+        Diff two serialized report versions.
+        When the number of changed facility reports reaches MAX_DISPLAYED_CHANGED_FACILITY_REPORTS,
+        facility report changes are left out of "changed" and facility_changes_exceed_limit is True.
         """
         previous, current = previous or {}, current or {}
         changes = cls.get_report_version_diff_changes(previous, current)
@@ -233,8 +233,9 @@ class ReportReviewChangesService:
             for prefix in facility_prefixes
             if change["field"].startswith(prefix)
         }
-        changed_facility_count = len(changed_facility_prefixes)
-        exceeds_limit = changed_facility_count >= MAX_DISPLAYED_CHANGED_FACILITY_REPORTS
+        exceeds_limit = (
+            len(changed_facility_prefixes) >= MAX_DISPLAYED_CHANGED_FACILITY_REPORTS
+        )
 
         if exceeds_limit:
             changes = [
@@ -245,6 +246,5 @@ class ReportReviewChangesService:
 
         return {
             "changed": changes,
-            "changed_facility_count": changed_facility_count,
             "facility_changes_exceed_limit": exceeds_limit,
         }

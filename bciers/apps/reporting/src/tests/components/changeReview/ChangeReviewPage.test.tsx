@@ -83,7 +83,6 @@ describe("The ChangeReviewPage component", () => {
 
   const mockChangesData = {
     changed: [],
-    changed_facility_count: 0,
     facility_changes_exceed_limit: false,
   };
 
