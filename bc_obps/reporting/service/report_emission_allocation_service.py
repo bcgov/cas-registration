@@ -288,16 +288,14 @@ class ReportEmissionAllocationService:
             dict: emission_category_id -> {category_name, total_category_allocations, emission_category_type}
         """
         emission_categories = EmissionCategoryDataAccessService.get_all()
+        emission_totals = EmissionCategoryService.get_emission_totals_by_category_id(
+            facility_report
+        )
         emission_categories_totals = {}
         for category in emission_categories:
-            emission_total = (
-                EmissionCategoryService.get_total_emissions_by_emission_category(
-                    facility_report, category.pk
-                )
-            )
             emission_categories_totals[category.pk] = {
                 "category_name": category.category_name,
-                "total_category_allocations": emission_total,
+                "total_category_allocations": emission_totals.get(category.pk, 0),
                 "emission_category_type": category.category_type,
             }
 
