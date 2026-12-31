@@ -102,7 +102,6 @@ describe("ChangeReviewForm", () => {
     registrationPurpose: "",
     changesData: Promise.resolve({
       changed: [],
-      changed_facility_count: 0,
       facility_changes_exceed_limit: false,
     }),
   };
@@ -135,7 +134,6 @@ describe("ChangeReviewForm", () => {
           {...defaultProps}
           changesData={Promise.resolve({
             changed: [nonFacilityChange, facilityChange],
-            changed_facility_count: 1,
             facility_changes_exceed_limit: false,
           })}
         />,
@@ -158,7 +156,6 @@ describe("ChangeReviewForm", () => {
           {...defaultProps}
           changesData={Promise.resolve({
             changed: [nonFacilityChange],
-            changed_facility_count: 20,
             facility_changes_exceed_limit: true,
           })}
         />,
