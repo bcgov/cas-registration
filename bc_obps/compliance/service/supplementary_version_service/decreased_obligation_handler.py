@@ -870,24 +870,22 @@ class DecreasedObligationHandler:
         invoice_adjustments: list[InvoiceAdjustment],
     ) -> bool:
         """
-        Return True if the decrease pushes the compliance units already applied to any target obligation
-        over the allowed cap (the decrease shrinks the cap). The invoice_adjustments decrease amount is passed as
-        the pending supplementary adjustment, so the cap reflects the decrease before it is posted
+        Return True if the decrease pushes report-wide unit usage over the reduced cap.
         """
+        if not invoice_adjustments:
+            return False
+
         from compliance.service.bc_carbon_registry.apply_compliance_units_service import (
             ApplyComplianceUnitsService,
         )
 
-        return any(
-            ApplyComplianceUnitsService.is_credit_usage_over_cap(
-                invoice_adjustment.version_id,
-                pending_supplementary_adjustment=(
-                    ZERO_DECIMAL
-                    if invoice_adjustment.should_void_invoice
-                    else invoice_adjustment.applied
-                ),
-            )
-            for invoice_adjustment in invoice_adjustments
+        pending_supplementary_adjustment = sum(
+            (invoice_adjustment.applied for invoice_adjustment in invoice_adjustments),
+            ZERO_DECIMAL,
+        )
+        return ApplyComplianceUnitsService.is_credit_usage_over_cap(
+            invoice_adjustments[0].version_id,
+            pending_supplementary_adjustment=pending_supplementary_adjustment,
         )
 
     @staticmethod

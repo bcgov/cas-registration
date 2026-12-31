@@ -12,6 +12,7 @@ from compliance.dataclass import (
 from compliance.models.compliance_obligation import ComplianceObligation
 from compliance.models.compliance_report_version import ComplianceReportVersion
 from compliance.models.elicensing_adjustment import ElicensingAdjustment
+from compliance.models.elicensing_line_item import ElicensingLineItem
 from compliance.service.bc_carbon_registry.account_service import (
     BCCarbonRegistryAccountService,
 )
@@ -33,28 +34,68 @@ bccr_account_service = BCCarbonRegistryAccountService()
 
 class ApplyComplianceUnitsService:
     @classmethod
-    def _get_total_adjustments_for_report_version_by_reason(
-        cls, compliance_report_version_id: int, reason: str
-    ) -> Decimal:
+    def _get_report_obligation_version_ids(
+        cls, compliance_report_version_id: int
+    ) -> list[int]:
         """
-        Helper to retrieve total adjustments (value already applied) for a compliance report version.
-        Results filtered on "reason" as adjustments from supplementary reports need to be considered when calculating the overall cap
-        where adjustments from compliance units are to be considered when determining the cap remaining
+        Return active obligation version IDs for the report containing the given version.
         """
-        refresh_result = ElicensingDataRefreshService.refresh_data_wrapper_by_compliance_report_version_id(
-            compliance_report_version_id=compliance_report_version_id
+        compliance_report_id = ComplianceReportVersion.objects.values_list(
+            "compliance_report_id", flat=True
+        ).get(id=compliance_report_version_id)
+        return list(
+            ComplianceObligation.objects.filter(
+                compliance_report_version__compliance_report_id=compliance_report_id,
+            )
+            .exclude(
+                compliance_report_version__status=ComplianceReportVersion.ComplianceStatus.SUPERCEDED
+            )
+            .order_by("compliance_report_version_id")
+            .values_list("compliance_report_version_id", flat=True)
         )
 
-        invoice = refresh_result.invoice
-        if not invoice:
+    @classmethod
+    def _get_total_adjustments_for_report_by_reason(
+        cls, compliance_report_version_id: int, reason: str | tuple[str, ...]
+    ) -> Decimal:
+        """
+        Retrieve adjustments across the report's obligation invoices.
+
+        Refresh each invoice first because eLicensing adjustments can be recorded against
+        an earlier obligation when a supplementary report changes the report-wide total.
+        """
+        version_ids = cls._get_report_obligation_version_ids(
+            compliance_report_version_id
+        )
+        obligations = ComplianceObligation.objects.filter(
+            compliance_report_version_id__in=version_ids,
+            elicensing_invoice__isnull=False,
+        ).select_related("elicensing_invoice")
+
+        invoice_ids: set[int] = set()
+        for obligation in obligations:
+            refresh_result = ElicensingDataRefreshService.refresh_data_wrapper_by_compliance_report_version_id(
+                compliance_report_version_id=obligation.compliance_report_version_id
+            )
+            if not refresh_result.data_is_fresh:
+                raise UserError(
+                    "Unable to calculate unit cap: e-Licensing data is not up to date."
+                )
+            if refresh_result.invoice:
+                invoice_ids.add(refresh_result.invoice.id)
+
+        if not invoice_ids:
             return Decimal(0)
 
-        line_items = invoice.elicensing_line_items.all()
+        line_item_ids = ElicensingLineItem.objects.filter(
+            elicensing_invoice_id__in=invoice_ids
+        ).values_list("id", flat=True)
         total_adjustments = ElicensingAdjustment.objects.filter(
-            elicensing_line_item__in=line_items, reason=reason
-        ).aggregate(total=Sum("amount"))["total"] or Decimal(0)
+            elicensing_line_item_id__in=line_item_ids,
+            reason__in=(reason,) if isinstance(reason, str) else reason,
+        ).aggregate(total=Sum("amount"))["total"]
 
-        return total_adjustments
+        return total_adjustments or Decimal(0)
 
     @classmethod
     def _calculate_apply_units_cap(
@@ -63,9 +104,8 @@ class ApplyComplianceUnitsService:
         pending_supplementary_adjustment: Decimal = Decimal(0),
     ) -> Decimal:
         """
-        Retrieves the obligation for the given compliance report version ID and calculates the maximum
-        allowable value for applied compliance units based on the max_credit_usage_percentage
-        configured on the associated CompliancePeriod.
+        Calculates the report-wide maximum value for applied compliance units using
+        all non-superseded obligations and their supplementary adjustments.
 
         Args:
             compliance_report_version_id: The ID of the compliance report version for which the credit usage cap is being checked
@@ -83,10 +123,20 @@ class ApplyComplianceUnitsService:
             raise UserError(
                 "Unable to calculate unit cap: missing obligation or fee amount."
             )
+
+        compliance_report_version_ids = cls._get_report_obligation_version_ids(
+            compliance_report_version_id
+        )
+        total_fee_amount_dollars = ComplianceObligation.objects.filter(
+            compliance_report_version_id__in=compliance_report_version_ids,
+        ).aggregate(total=Sum("fee_amount_dollars"))["total"] or Decimal(0)
+        supplementary_adjustment_reasons = (
+            ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT,
+            ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT_TO_VOID_INVOICE,
+        )
         total_supplementary_report_adjustments = (
-            cls._get_total_adjustments_for_report_version_by_reason(
-                compliance_report_version_id=compliance_report_version_id,
-                reason=ElicensingAdjustment.Reason.SUPPLEMENTARY_REPORT_ADJUSTMENT,
+            cls._get_total_adjustments_for_report_by_reason(
+                compliance_report_version_id, supplementary_adjustment_reasons
             )
             + pending_supplementary_adjustment
         )
@@ -97,15 +147,19 @@ class ApplyComplianceUnitsService:
             crv.compliance_report.compliance_period.max_credit_usage_percentage
         )
         return (
-            obligation.fee_amount_dollars + total_supplementary_report_adjustments
-        ) * max_credit_usage_percentage
+            max(
+                Decimal(0),
+                total_fee_amount_dollars + total_supplementary_report_adjustments,
+            )
+            * max_credit_usage_percentage
+        )
 
     @classmethod
     def _compute_compliance_unit_caps(
         cls, compliance_report_version_id: int
     ) -> tuple[Decimal, Decimal]:
         """
-        Returns (compliance_unit_cap_limit, compliance_unit_cap_remaining).
+        Returns (report_wide_cap_limit, amount_available_for_this_obligation).
         """
         obligation_data = (
             ComplianceObligationService.get_obligation_data_by_report_version(
@@ -121,25 +175,21 @@ class ApplyComplianceUnitsService:
         )
 
         total_compliance_unit_adjustments = (
-            cls._get_total_adjustments_for_report_version_by_reason(
+            cls._get_total_adjustments_for_report_by_reason(
                 compliance_report_version_id=compliance_report_version_id,
-                reason="Compliance Units Applied",
+                reason=ElicensingAdjustment.Reason.COMPLIANCE_UNITS_APPLIED,
             )
         )
 
-        if (
-            ComplianceReportVersion.objects.get(
-                id=compliance_report_version_id
-            ).report_compliance_summary.report_version_id
-            == 1096
-        ):
-            outstanding_balance = max(
-                Decimal(0), obligation_data.equivalent_value or Decimal(0)
-            )
-            return outstanding_balance, outstanding_balance
-
+        outstanding_balance = max(
+            Decimal(0), obligation_data.equivalent_value or Decimal(0)
+        )
         compliance_unit_cap_remaining = max(
-            Decimal(0), compliance_unit_cap_limit + total_compliance_unit_adjustments
+            Decimal(0),
+            min(
+                outstanding_balance,
+                compliance_unit_cap_limit + total_compliance_unit_adjustments,
+            ),
         )
 
         return compliance_unit_cap_limit, compliance_unit_cap_remaining
@@ -151,9 +201,7 @@ class ApplyComplianceUnitsService:
         pending_supplementary_adjustment: Decimal = Decimal(0),
     ) -> bool:
         """
-        Returns True if the compliance units already applied to this report version now exceed the
-        allowed cap. This happens when a supplementary report decreases the obligation, shrinking the
-        cap (max_credit_usage_percentage of the reduced obligation) below the units already applied.
+        Returns True if units applied across the report exceed the adjusted report-wide cap.
 
         Args:
             compliance_report_version_id: The ID of the compliance report version for which the credit usage cap is being checked
@@ -177,9 +225,9 @@ class ApplyComplianceUnitsService:
         )
         # Negative value (applications reduce the balance)
         total_compliance_unit_adjustments = (
-            cls._get_total_adjustments_for_report_version_by_reason(
+            cls._get_total_adjustments_for_report_by_reason(
                 compliance_report_version_id=compliance_report_version_id,
-                reason="Compliance Units Applied",
+                reason=ElicensingAdjustment.Reason.COMPLIANCE_UNITS_APPLIED,
             )
         )
         return (cap_limit + total_compliance_unit_adjustments) < Decimal(0)
@@ -190,19 +238,8 @@ class ApplyComplianceUnitsService:
         Returns True if:
         * There is a valid obligation with a fee > 0.
         * Outstanding balance / equivalent value is > 0.
-        * There is a remaining cap to apply (max_credit_usage_percentage of original fee minus already applied adjustments).
+        * There is a remaining report-wide cap, bounded by this obligation's outstanding balance.
         """
-
-        ## TEMPORARY
-        ## This is a fix to allow supplementary reports with obligations to be paid with credits in full when appropriate for a specific report in this situation
-        ## A more permanent solution should replaice this later
-        if (
-            ComplianceReportVersion.objects.get(
-                id=compliance_report_version_id
-            ).report_compliance_summary.report_version_id
-            == 1096
-        ):
-            return True
 
         # Get cap limit and remaining (handles missing obligation or fee internally).
         cap_limit, cap_remaining = cls._compute_compliance_unit_caps(
@@ -210,7 +247,7 @@ class ApplyComplianceUnitsService:
         )
 
         if cap_limit <= 0:
-            return False  # no original fee or fee was zero
+            return False  # no report-wide allowance is available
         if cap_remaining <= 0:
             return False  # cap already exhausted
 
@@ -233,7 +270,7 @@ class ApplyComplianceUnitsService:
         """
         Validates two things:
         1. That the total equivalent value in the payload does not exceed the remaining cap
-        (max_credit_usage_percentage of the original fee minus already applied adjustments).
+        (the report-wide allowance, bounded by this obligation's outstanding balance).
         2. That for each unit in the payload, the quantity to be applied does not exceed the available quantity.
 
         Args:
@@ -429,7 +466,7 @@ class ApplyComplianceUnitsService:
         # Check overall eligibility for applying compliance units.
         if not cls.can_apply_compliance_units(compliance_report_version_id):
             raise UserError(
-                "Quantity to be applied exceeds the maximum credit usage percentage of the original obligation fee."
+                "Quantity to be applied exceeds the maximum credit usage percentage for the total obligation."
             )
 
         # Validate the payload against global and per-unit limits.
