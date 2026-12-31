@@ -245,6 +245,24 @@ def add_fuel_units(value: Any, fuel_units: dict[str, str] | None = None) -> Any:
 FUEL_UNITS_ATTR = "_fuel_units"
 
 
+def remove_record_ids(value: Any) -> Any:
+    """
+    Removes the database ids stored in raw activity json. They are regenerated every time
+    an activity is saved, so they would show up as changes when comparing report versions
+    """
+    if isinstance(value, dict):
+        return {
+            key: remove_record_ids(child_value)
+            for key, child_value in value.items()
+            if key != "id"
+        }
+
+    if isinstance(value, list):
+        return [remove_record_ids(item) for item in value]
+
+    return value
+
+
 class ReportRawActivityDataSchema(ModelSchema):
     activity: str
     source_types: dict
@@ -255,7 +273,7 @@ class ReportRawActivityDataSchema(ModelSchema):
 
     @staticmethod
     def resolve_source_types(obj: ReportRawActivityData) -> dict:
-        json_data = obj.json_data
+        json_data = remove_record_ids(obj.json_data)
 
         field_titles = get_reporting_field_display_titles()
 
@@ -283,7 +301,7 @@ class ReportRawActivityDataSchema(ModelSchema):
             if st.json_key in json_data
         }
         _excluded = (
-            {"sourceTypes", "id", "activity", "activityId"}
+            {"sourceTypes", "activity", "activityId"}
             | source_type_json_keys
             | source_type_section_keys
         )
@@ -646,7 +664,7 @@ class FinalReviewVersionSchema(BaseReportVersionSchema):
         if obj.report_operation.operation_type == Operation.Types.LFO:
             return list(obj.facility_reports.all())
 
-        facility = obj.facility_reports.first()
+        facility = next(iter(obj.facility_reports.all()), None)
         return {facility.facility_name: facility} if facility else {}
 
     @staticmethod

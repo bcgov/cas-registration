@@ -7,7 +7,9 @@ from reporting.schema.report_final_review import (
     BaseReportVersionSchema,
     FacilityReportSchema,
     FinalReviewVersionSchema,
+    ReportRawActivityDataSchema,
 )
+from reporting.service.report_version_service import ReportVersionService
 
 
 @pytest.mark.django_db
@@ -44,6 +46,57 @@ class TestReportFinalReviewSchema:
             "Regulated Product 1": report_products[0],
             "Regulated Product 2": report_products[1],
         }
+
+    def test_source_types_are_equal_when_only_record_ids_differ(self):
+        def json_data(first_id: int) -> dict:
+            return {
+                "id": first_id,
+                "sourceTypes": {
+                    "someSourceType": {
+                        "id": first_id + 1,
+                        "units": [
+                            {
+                                "id": first_id + 2,
+                                "fuels": [{"id": first_id + 3, "amount": 10}],
+                            }
+                        ],
+                    }
+                },
+            }
+
+        previous, current = (
+            baker.make_recipe(
+                "reporting.tests.utils.report_raw_activity_data",
+                json_data=json_data(first_id),
+            )
+            for first_id in (1, 100)
+        )
+
+        resolved = ReportRawActivityDataSchema.resolve_source_types(current)
+
+        assert resolved == {"someSourceType": {"units": [{"fuels": [{"amount": 10}]}]}}
+        assert resolved == ReportRawActivityDataSchema.resolve_source_types(previous)
+
+    def test_final_review_uses_prefetched_facility_report_for_sfo(
+        self, django_assert_num_queries
+    ):
+        report_version = baker.make_recipe("reporting.tests.utils.report_version")
+        baker.make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=report_version,
+            operation_type=Operation.Types.SFO,
+        )
+        facility_report = baker.make_recipe(
+            "reporting.tests.utils.facility_report", report_version=report_version
+        )
+        fetched = ReportVersionService.fetch_full_report_version(
+            report_version.id, prefetch_full_facility_report=False
+        )
+
+        with django_assert_num_queries(0):
+            resolved = FinalReviewVersionSchema.resolve_facility_reports(fetched)
+
+        assert resolved == {facility_report.facility_name: facility_report}
 
 
 class TestFinalReviewComplianceSummaryResolver:
