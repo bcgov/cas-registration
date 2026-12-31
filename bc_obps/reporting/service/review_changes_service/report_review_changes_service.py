@@ -13,7 +13,7 @@ from .diff_helpers import (
 )
 
 FACILITY_REPORTS_PATH_ROOT = "root['facility_reports']"
-MAX_DISPLAYED_CHANGED_FACILITY_REPORTS = 20
+MAX_DISPLAYED_CHANGED_FACILITY_REPORTS = 80
 
 NOISY_DIFF_KEYS = {
     "report_version",
