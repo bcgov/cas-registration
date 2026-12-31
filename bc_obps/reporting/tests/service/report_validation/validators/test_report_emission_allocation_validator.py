@@ -166,10 +166,10 @@ class TestReportEmissionAllocationValidator(TestCase):
 
     def test_no_validation_for_non_regulated_operations(self):
         """Test that validation is skipped for non-regulated operations."""
-        # Change the operation to a non-regulated one (e.g., REPORTING_OPERATION)
-        operation = self.test_infrastructure.report_version.report.operation
-        operation.registration_purpose = Operation.Purposes.REPORTING_OPERATION
-        operation.save()
+        # Change the report operation to a non-regulated one (e.g., REPORTING_OPERATION)
+        report_operation = self.test_infrastructure.report_version.report_operation
+        report_operation.registration_purpose = Operation.Purposes.REPORTING_OPERATION
+        report_operation.save()
 
         report_emission_allocation = make_recipe(
             "reporting.tests.utils.report_emission_allocation",

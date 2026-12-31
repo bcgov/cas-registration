@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from model_bakery.baker import make_recipe
+from registration.models import Operation
 from reporting.models.report_version import ReportVersion
 from reporting.service.exceptions import ReportValidationException
 from reporting.service.report_sign_off_service import (
@@ -46,13 +47,13 @@ class TestReportSubmissionService:
         mock_validate_report_version.return_value = {}
 
         # Create a fake Report instance object
-        fake_operation = MagicMock()
-        fake_operation.is_regulated_operation = True
         fake_report = MagicMock()
         fake_report.id = 1
-        fake_report.operation = fake_operation
         fake_report_version = MagicMock()
         fake_report_version.report = fake_report
+        fake_report_version.report_operation.registration_purpose = (
+            Operation.Purposes.OBPS_REGULATED_OPERATION
+        )
         fake_report_version.is_latest_submitted = False
         fake_report_version.status = ReportVersion.ReportVersionStatus.Draft
 

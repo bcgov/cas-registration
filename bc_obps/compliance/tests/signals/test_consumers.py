@@ -37,16 +37,15 @@ class TestComplianceSignalConsumer:
     def test_handle_report_submission_non_regulated_operation(self):
         """Test that function returns early for non-regulated operations."""
         # Arrange
-        operation = baker.make_recipe(
-            "registration.tests.utils.operation",
-            registration_purpose=Operation.Purposes.REPORTING_OPERATION,
-        )  # This will make is_regulated_operation return False
-
         report_version = baker.make_recipe(
             "reporting.tests.utils.report_version",
             report__reporting_year_id=2024,
-            report__operation=operation,
         )
+        baker.make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=report_version,
+            registration_purpose=Operation.Purposes.REPORTING_OPERATION,
+        )  # Makes the report non-regulated
 
         # Act
         result = handle_report_submission(sender=object(), version_id=report_version.id)
@@ -68,16 +67,15 @@ class TestComplianceSignalConsumer:
         baker.make_recipe(
             "compliance.tests.utils.compliance_period", reporting_year=reporting_year
         )
-        operation = baker.make_recipe(
-            "registration.tests.utils.operation",
-            registration_purpose=Operation.Purposes.OBPS_REGULATED_OPERATION,
-        )  # This will make is_regulated_operation return True
-
         report_version = baker.make_recipe(
             "reporting.tests.utils.report_version",
             report__reporting_year=reporting_year,
-            report__operation=operation,
         )
+        baker.make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=report_version,
+            registration_purpose=Operation.Purposes.OBPS_REGULATED_OPERATION,
+        )  # Makes the report regulated
 
         # Act
         handle_report_submission(sender=object(), version_id=report_version.id)
@@ -108,16 +106,15 @@ class TestComplianceSignalConsumer:
         baker.make_recipe(
             "compliance.tests.utils.compliance_period", reporting_year=reporting_year
         )
-        operation = baker.make_recipe(
-            "registration.tests.utils.operation",
-            registration_purpose=Operation.Purposes.OBPS_REGULATED_OPERATION,
-        )  # This will make is_regulated_operation return True
-
         report_version = baker.make_recipe(
             "reporting.tests.utils.report_version",
             report__reporting_year=reporting_year,
-            report__operation=operation,
         )
+        baker.make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=report_version,
+            registration_purpose=Operation.Purposes.OBPS_REGULATED_OPERATION,
+        )  # Makes the report regulated
 
         # Create a compliance report and existing compliance report version
         # Reuse the existing compliance_period instead of creating a new one
@@ -156,15 +153,9 @@ class TestComplianceSignalConsumer:
         baker.make_recipe(
             "compliance.tests.utils.compliance_period", reporting_year=reporting_year
         )
-        operation = baker.make_recipe(
-            "registration.tests.utils.operation",
-            registration_purpose=Operation.Purposes.OBPS_REGULATED_OPERATION,
-        )  # This will make is_regulated_operation return True
-
         report = baker.make_recipe(
             "reporting.tests.utils.report",
             reporting_year=reporting_year,
-            operation=operation,
         )
 
         # Create multiple report versions but no compliance report versions
@@ -174,6 +165,11 @@ class TestComplianceSignalConsumer:
         current_report_version = baker.make_recipe(
             "reporting.tests.utils.report_version", report=report
         )
+        baker.make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=current_report_version,
+            registration_purpose=Operation.Purposes.OBPS_REGULATED_OPERATION,
+        )  # Makes the report regulated
 
         # Act
         handle_report_submission(sender=object(), version_id=current_report_version.id)
@@ -199,16 +195,15 @@ class TestComplianceSignalConsumer:
         baker.make_recipe(
             "compliance.tests.utils.compliance_period", reporting_year=reporting_year
         )
-        operation = baker.make_recipe(
-            "registration.tests.utils.operation",
-            registration_purpose=Operation.Purposes.OBPS_REGULATED_OPERATION,
-        )  # This will make is_regulated_operation return True
-
         report_version = baker.make_recipe(
             "reporting.tests.utils.report_version",
             report__reporting_year=reporting_year,
-            report__operation=operation,
         )
+        baker.make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=report_version,
+            registration_purpose=Operation.Purposes.OBPS_REGULATED_OPERATION,
+        )  # Makes the report regulated
 
         # Act
         handle_report_submission(sender=object(), version_id=report_version.id)

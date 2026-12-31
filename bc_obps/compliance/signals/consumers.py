@@ -13,6 +13,7 @@ from compliance.service.supplementary_version_service.service import (
     SupplementaryVersionService,
 )
 from django.dispatch import receiver
+from registration.models import Operation
 from reporting.models import ReportVersion
 from reporting.signals.signals import report_submitted
 
@@ -33,14 +34,18 @@ def handle_report_submission(sender: type[Any], **kwargs: Any) -> None:
         return
 
     report_version = ReportVersion.objects.select_related(
-        "report", "report__operation"
+        "report", "report_operation"
     ).get(id=version_id)
 
     if report_version.report.reporting_year_id < 2024:
         logger.info("Compliance module is not enabled for reports before 2024")
         return
 
-    if not report_version.report.operation.is_regulated_operation:
+    if report_version.report_operation.registration_purpose not in [
+        Operation.Purposes.OBPS_REGULATED_OPERATION,
+        Operation.Purposes.OPTED_IN_OPERATION,
+        Operation.Purposes.NEW_ENTRANT_OPERATION,
+    ]:
         logger.info(
             f"Non-regulated operation: Ignoring compliance summary for version id {version_id}"
         )

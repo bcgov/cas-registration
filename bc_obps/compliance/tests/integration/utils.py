@@ -162,6 +162,10 @@ class ComplianceIntegrationTestBase:
             report=self.report,
         )
         make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=self.initial_report_version,
+        )
+        make_recipe(
             "reporting.tests.utils.report_compliance_summary",
             report_version=self.initial_report_version,
             excess_emissions=excess_emissions,
@@ -257,6 +261,10 @@ class ComplianceIntegrationTestBase:
         supplementary_report_version = make_recipe(
             "reporting.tests.utils.report_version",
             report=self.report,
+        )
+        make_recipe(
+            "reporting.tests.utils.report_operation",
+            report_version=supplementary_report_version,
         )
         make_recipe(
             "reporting.tests.utils.report_compliance_summary",

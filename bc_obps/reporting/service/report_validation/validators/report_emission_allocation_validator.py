@@ -1,3 +1,4 @@
+from registration.models.operation import Operation
 from reporting.models.facility_report import FacilityReport
 from reporting.models.report_emission_allocation import ReportEmissionAllocation
 from reporting.models.report_version import ReportVersion
@@ -34,7 +35,11 @@ def validate(report_version: ReportVersion) -> dict[str, ReportValidationError]:
     errors: dict[str, ReportValidationError] = {}
 
     # Only validate for regulated operations
-    if not report_version.report.operation.is_regulated_operation:
+    if report_version.report_operation.registration_purpose not in [
+        Operation.Purposes.OBPS_REGULATED_OPERATION,
+        Operation.Purposes.OPTED_IN_OPERATION,
+        Operation.Purposes.NEW_ENTRANT_OPERATION,
+    ]:
         return errors
 
     facility_reports = FacilityReport.objects.filter(report_version=report_version)
