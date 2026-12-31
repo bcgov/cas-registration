@@ -8,11 +8,7 @@ from reporting.constants import EMISSIONS_REPORT_TAGS
 from reporting.schema.generic import Message
 from reporting.schema.report_review_changes import DiffDataSchema
 from reporting.service.report_version_service import ReportVersionService
-from reporting.service.review_changes_service.changes_detection import (
-    compare_report_version_facility_hashes,
-)
 from reporting.service.review_changes_service.report_review_changes_service import (
-    MAX_DISPLAYED_CHANGED_FACILITY_REPORTS,
     ReportReviewChangesService,
 )
 
@@ -50,16 +46,6 @@ def get_report_version_diff_data(
 
     if not previous_version_id:
         raise UserError("No previous report version found for the given report_id.")
-
-    changed_facility_count = len(
-        compare_report_version_facility_hashes(current_version.id, previous_version_id)
-    )
-
-    if changed_facility_count > MAX_DISPLAYED_CHANGED_FACILITY_REPORTS:
-        return 200, {
-            "changed_facility_count": changed_facility_count,
-            "facility_changes_exceed_limit": True,
-        }
 
     previous_version = ReportVersionService.fetch_full_report_version(
         previous_version_id, prefetch_full_facility_report=True
