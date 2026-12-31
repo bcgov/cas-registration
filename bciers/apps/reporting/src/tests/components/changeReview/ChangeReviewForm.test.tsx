@@ -169,6 +169,23 @@ describe("ChangeReviewForm", () => {
     );
   });
 
+  it("shows only the banner when the limit is exceeded and nothing else changed", async () => {
+    await act(async () => {
+      render(
+        <ChangeReviewForm
+          {...defaultProps}
+          changesData={Promise.resolve({
+            changed: [],
+            facility_changes_exceed_limit: true,
+          })}
+        />,
+      );
+    });
+
+    expect(await screen.findByText(exceededLimitBanner)).toBeVisible();
+    expect(screen.queryByText("Mocked ReviewChanges")).not.toBeInTheDocument();
+  });
+
   it("renders the reason for change form while the changes are still loading", () => {
     render(
       <ChangeReviewForm

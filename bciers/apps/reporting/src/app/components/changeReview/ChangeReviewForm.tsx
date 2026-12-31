@@ -40,10 +40,12 @@ function ReviewChangesSection({
           can be displayed. Please refer to the final review page.
         </AlertNote>
       )}
-      <ReviewChanges
-        changes={changed}
-        registrationPurpose={registrationPurpose}
-      />
+      {(!facility_changes_exceed_limit || changed.length > 0) && (
+        <ReviewChanges
+          changes={changed}
+          registrationPurpose={registrationPurpose}
+        />
+      )}
     </>
   );
 }
