@@ -57,6 +57,28 @@ def detect_renames(
     return changes
 
 
+def _without_report_product_ids(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            key: _without_report_product_ids(child_value)
+            for key, child_value in value.items()
+            if key != "report_product_id"
+        }
+
+    if isinstance(value, list):
+        return [_without_report_product_ids(item) for item in value]
+
+    return value
+
+
+def _is_unchanged(prev: dict, curr: dict) -> bool:
+    """
+    Cheap check to avoid running DeepDiff on identical sections. report_product_id is ignored
+    because a supplementary report regenerates it for every facility
+    """
+    return bool(_without_report_product_ids(prev) == _without_report_product_ids(curr))
+
+
 def diff_sections(
     prev: dict[str, dict], curr: dict[str, dict], path_root: str
 ) -> list[dict[str, Any]]:
@@ -84,6 +106,9 @@ def diff_sections(
         )
 
     for name in prev.keys() & curr.keys():
+        if _is_unchanged(prev[name], curr[name]):
+            continue
+
         for diff_key, items in DeepDiff(prev[name], curr[name], **_DIFF_KWARGS).items():
             changes = changes + [
                 {
